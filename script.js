@@ -5,17 +5,15 @@ const navItems = document.querySelectorAll('.nav-item');
 function movePill(el) {
   if (!el || !pill) return;
   pill.style.width = `${el.offsetWidth}px`;
-  pill.style.transform = `translateX(${el.offsetLeft - 6}px)`;
+  pill.style.transform = `translate3d(${el.offsetLeft - 6}px, 0, 0)`;
 }
 
 window.addEventListener('load', () => {
-  const active = document.querySelector('.nav-item.active') || navItems[0];
-  movePill(active);
+  movePill(document.querySelector('.nav-item.active') || navItems[0]);
 });
 
 window.addEventListener('resize', () => {
-  const active = document.querySelector('.nav-item.active') || navItems[0];
-  movePill(active);
+  movePill(document.querySelector('.nav-item.active') || navItems[0]);
 });
 
 navItems.forEach(item => {
@@ -28,37 +26,69 @@ navItems.forEach(item => {
 });
 
 nav.addEventListener('mouseleave', () => {
-  const active = document.querySelector('.nav-item.active') || navItems[0];
-  movePill(active);
+  movePill(document.querySelector('.nav-item.active') || navItems[0]);
 });
 
 const sections = document.querySelectorAll('section[id]');
+const progressBar = document.getElementById('scrollProgress');
+let scrollTicking = false;
+
 window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(sec => {
-    if (window.scrollY >= sec.offsetTop - 220) {
-      current = sec.getAttribute('id');
-    }
-  });
-  if (current) {
-    navItems.forEach(item => {
-      item.classList.toggle('active', item.dataset.section === current);
+  if (!scrollTicking) {
+    requestAnimationFrame(() => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0) {
+        progressBar.style.width = `${(window.scrollY / maxScroll) * 100}%`;
+      }
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 220) {
+          current = sec.getAttribute('id');
+        }
+      });
+      if (current) {
+        navItems.forEach(item => {
+          item.classList.toggle('active', item.dataset.section === current);
+        });
+        const active = document.querySelector('.nav-item.active');
+        if (active && !nav.matches(':hover')) movePill(active);
+      }
+      scrollTicking = false;
     });
-    const active = document.querySelector('.nav-item.active');
-    if (active && !nav.matches(':hover')) movePill(active);
+    scrollTicking = true;
   }
-});
+}, { passive: true });
 
 const glow = document.getElementById('cursorGlow');
+let mouseX = -500, mouseY = -500, glowTicking = false;
+
 window.addEventListener('mousemove', e => {
-  glow.style.left = `${e.clientX}px`;
-  glow.style.top = `${e.clientY}px`;
+  mouseX = e.clientX - 180;
+  mouseY = e.clientY - 180;
+  if (!glowTicking && !document.body.classList.contains('lite-mode')) {
+    requestAnimationFrame(() => {
+      glow.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      glowTicking = false;
+    });
+    glowTicking = true;
+  }
+}, { passive: true });
+
+document.querySelectorAll('.tilt-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    if (document.body.classList.contains('lite-mode')) return;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-3px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
 });
 
 const words = ['Web Modern', 'Game Android', 'UI Interaktif', 'Aplikasi Kreatif'];
-let wordIdx = 0;
-let charIdx = 0;
-let deleting = false;
+let wordIdx = 0, charIdx = 0, deleting = false;
 const typingEl = document.getElementById('typingText');
 
 function typeLoop() {
@@ -90,8 +120,7 @@ filterBtns.forEach(btn => {
     btn.classList.add('active');
     const filter = btn.dataset.filter;
     cards.forEach(card => {
-      const show = filter === 'all' || card.dataset.category === filter;
-      card.style.display = show ? 'block' : 'none';
+      card.style.display = (filter === 'all' || card.dataset.category === filter) ? 'block' : 'none';
     });
   });
 });
@@ -106,19 +135,49 @@ document.querySelectorAll('.lightbox-trigger').forEach(img => {
 });
 lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
 
+const tracks = [
+  { name: 'Space', src: 'galery/audio/space.mp3' },
+  { name: 'Theme 2', src: 'galery/audio/Audio.mp3' }
+];
+let trackIdx = 0;
 const audio = document.getElementById('bgAudio');
 const audioToggle = document.getElementById('audioToggle');
 const audioLabel = document.getElementById('audioLabel');
+const trackSwitch = document.getElementById('trackSwitch');
+const trackName = document.getElementById('trackName');
 
 audioToggle.addEventListener('click', () => {
   if (audio.paused) {
     audio.play();
-    audioToggle.classList.add('playing');
+    audioToggle.classList.add('active');
     audioLabel.textContent = 'Audio: On';
   } else {
     audio.pause();
-    audioToggle.classList.remove('playing');
+    audioToggle.classList.remove('active');
     audioLabel.textContent = 'Audio: Off';
+  }
+});
+
+trackSwitch.addEventListener('click', () => {
+  const wasPlaying = !audio.paused;
+  trackIdx = (trackIdx + 1) % tracks.length;
+  audio.src = tracks[trackIdx].src;
+  trackName.textContent = tracks[trackIdx].name;
+  if (wasPlaying) audio.play();
+});
+
+const liteToggle = document.getElementById('liteToggle');
+const liteLabel = document.getElementById('liteLabel');
+const bgVideo = document.getElementById('bgVideo');
+
+liteToggle.addEventListener('click', () => {
+  const isLite = document.body.classList.toggle('lite-mode');
+  liteToggle.classList.toggle('active', isLite);
+  liteLabel.textContent = isLite ? 'Mode Ringan: On' : 'Mode Ringan: Off';
+  if (isLite) {
+    bgVideo.pause();
+  } else {
+    bgVideo.play().catch(() => {});
   }
 });
 
@@ -134,6 +193,6 @@ const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) entry.target.classList.add('visible');
   });
-}, { threshold: 0.12 });
+}, { threshold: 0.1 });
 
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));

@@ -7,15 +7,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress"></div>
   <div class="cursor-glow" id="cursorGlow"></div>
 
-  <video class="bg-video" autoplay muted loop playsinline>
-    <source src="public/video/galaxy.mp4" type="video/mp4">
+  <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="metadata">
+    <source src="galery/video/galaxy.mp4" type="video/mp4">
   </video>
   <div class="bg-overlay"></div>
 
-  <audio id="bgAudio" loop>
-    <source src="public/audio/space.mp3" type="audio/mpeg">
+  <audio id="bgAudio" loop preload="none">
+    <source src="galery/audio/space.mp3" type="audio/mpeg">
   </audio>
 
   <nav class="liquid-nav" id="liquidNav">
@@ -27,10 +28,19 @@
     <a href="#kontak" class="nav-item" data-section="kontak">Kontak</a>
   </nav>
 
-  <button class="audio-btn" id="audioToggle" title="Putar/Jeda Musik">
-    <span class="audio-dot"></span>
-    <span id="audioLabel">Audio: Off</span>
-  </button>
+  <div class="floating-controls">
+    <button class="control-pill" id="liteToggle" title="Matikan video/blur berat agar mulus di Linux">
+      <span class="dot"></span>
+      <span id="liteLabel">Mode Ringan: Off</span>
+    </button>
+    <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
+      <span id="trackName">Space</span>
+    </button>
+    <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
+      <span class="dot" id="audioDot"></span>
+      <span id="audioLabel">Audio: Off</span>
+    </button>
+  </div>
 
   <main>
     <section id="beranda" class="hero reveal">
@@ -49,20 +59,18 @@
         <span class="tag">PROFIL</span>
         <h2>Tentang DMSdev</h2>
       </div>
-      <div class="about-grid">
-        <div class="glass-card about-profile">
-          <img src="public/foto/foto.png" alt="Dimas" onerror="this.src='assets/foto1.png'">
-          <div>
-            <h3>Dimas Abdurahman</h3>
-            <p>Web Developer, Network Enthusiast (TKJ), & Indie Game Creator. Fokus pada antarmuka modern, performa ringan, dan pengalaman pengguna yang responsif.</p>
-            <div class="skill-chips">
-              <span>HTML5</span>
-              <span>CSS3</span>
-              <span>JavaScript</span>
-              <span>PHP</span>
-              <span>Networking</span>
-              <span>Android APK</span>
-            </div>
+      <div class="glass-card about-profile tilt-card">
+        <img src="galery/foto/foto.png" alt="Dimas" onerror="this.src='assets/foto/foto1.png'">
+        <div>
+          <h3>Dimas Abdurahman</h3>
+          <p>Web Developer, Network Enthusiast (TKJ), & Indie Game Creator. Fokus pada antarmuka modern, performa ringan, dan pengalaman pengguna yang responsif.</p>
+          <div class="skill-chips">
+            <span>HTML5</span>
+            <span>CSS3</span>
+            <span>JavaScript</span>
+            <span>PHP</span>
+            <span>Networking</span>
+            <span>Android APK</span>
           </div>
         </div>
       </div>
@@ -81,8 +89,8 @@
       </div>
 
       <div class="project-grid">
-        <article class="glass-card project-card" data-category="game">
-          <img src="public/foto/foto1.png" alt="Rimba Angker" class="lightbox-trigger">
+        <article class="glass-card project-card tilt-card" data-category="game">
+          <img src="galery/foto/foto1.png" alt="Rimba Angker" loading="lazy" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">GAME DEV</span>
             <h3>Rimba Angker</h3>
@@ -90,8 +98,8 @@
           </div>
         </article>
 
-        <article class="glass-card project-card" data-category="web">
-          <img src="public/foto/foto2.png" alt="DMSdev Portfolio" class="lightbox-trigger">
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="galery/foto/foto2.png" alt="DMSdev Portfolio" loading="lazy" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">WEB DEV</span>
             <h3>DMSdev Interactive Web</h3>
@@ -99,8 +107,8 @@
           </div>
         </article>
 
-        <article class="glass-card project-card" data-category="web">
-          <img src="public/foto/foto3.png" alt="CyberX Site" class="lightbox-trigger">
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="galery/foto/foto3.png" alt="CyberX Site" loading="lazy" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">WEB DEV</span>
             <h3>Dimas CyberX Portal</h3>
@@ -108,8 +116,8 @@
           </div>
         </article>
 
-        <article class="glass-card project-card" data-category="game">
-          <img src="public/foto/foto4.png" alt="Dark Knight GDD" class="lightbox-trigger">
+        <article class="glass-card project-card tilt-card" data-category="game">
+          <img src="galery/foto/foto4.png" alt="Dark Knight GDD" loading="lazy" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">GAME DEV</span>
             <h3>Dark Knight Concept</h3>
@@ -117,8 +125,8 @@
           </div>
         </article>
 
-        <article class="glass-card project-card" data-category="web">
-          <img src="public/foto/foto5.png" alt="Squad Gallery" class="lightbox-trigger">
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="galery/foto/foto5.png" alt="Squad Gallery" loading="lazy" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">WEB DEV</span>
             <h3>Gaming Squad Hub</h3>
@@ -126,8 +134,8 @@
           </div>
         </article>
 
-        <article class="glass-card project-card" data-category="web">
-          <img src="public/foto/foto6.png" alt="Database Showcase" class="lightbox-trigger">
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="galery/foto/foto6.png" alt="Database Showcase" loading="lazy" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">WEB DEV</span>
             <h3>Web & Database System</h3>
@@ -138,10 +146,10 @@
     </section>
 
     <section id="game" class="section reveal">
-      <div class="glass-card game-showcase">
+      <div class="glass-card game-showcase tilt-card">
         <div class="game-media">
-          <video controls playsinline poster="public/foto/foto1.png">
-            <source src="public/video/video.mp4" type="video/mp4">
+          <video controls playsinline preload="metadata" poster="galery/foto/foto1.png">
+            <source src="galery/video/video.mp4" type="video/mp4">
           </video>
         </div>
         <div class="game-details">

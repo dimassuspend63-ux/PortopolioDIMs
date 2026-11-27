@@ -698,3 +698,25 @@ body.lite-mode .btn-download {
 .galeri-photo-card img:hover {
   transform: scale(1.04);
 }
+
+/* === OVERRIDE FINAL: LOGO DARK KNIGHT & LIGHTBOX UTUH 100% === */
+.project-card img,
+.project-grid img,
+img[src*="dark knight"] {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 360px !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  background: #0a0c14 !important;
+  padding: 12px !important;
+  display: block !important;
+}
+
+.lightbox img {
+  max-width: 92vw !important;
+  max-height: 85vh !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}

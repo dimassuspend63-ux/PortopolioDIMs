@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portofolio Dimas Abdurahman (DMSdev) — web developer dan indie game creator dari Cianjur. Download game Android Rimba Angker.">
+  <meta name="theme-color" content="#07070b">
+  <title>Detail Proyek — DMSdev</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Proyek — DMSdev">
+  <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
+  <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Proyek — DMSdev">
+  <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
+  <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <video class="bg-video" id="bgVideo" muted loop playsinline preload="none" data-src="assets/video/galaxy.mp4"></video>
+  <div class="bg-overlay"></div>
+
+  <audio id="bgAudio" loop preload="none">
+    <source src="assets/audio/space.mp3" type="audio/mpeg">
+  </audio>
+
+  <nav class="liquid-nav" id="liquidNav">
+    <div class="liquid-pill" id="liquidPill"></div>
+    <a href="index.html" class="nav-item" data-section="beranda">Beranda</a>
+    <a href="tentang.html" class="nav-item" data-section="tentang">Tentang</a>
+    <a href="proyek.html" class="nav-item active" data-section="proyek">Proyek</a>
+    <a href="galeri.html" class="nav-item" data-section="galeri">Galeri</a>
+    <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
+    <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
+  </nav>
+
+  <div class="floating-controls">
+    <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
+      <span class="dot"></span>
+      <span id="liteLabel">Mode Ringan: Off</span>
+    </button>
+    <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
+      <span class="dot"></span>
+      <span id="accentLabel">Warna: Indigo</span>
+    </button>
+    <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
+      <span class="dot"></span>
+      <span id="accentLabel">Warna: Indigo</span>
+    </button>
+    <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
+      <span id="trackName">Space</span>
+    </button>
+    <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
+      <span class="dot" id="audioDot"></span>
+      <span id="audioLabel">Audio: Off</span>
+    </button>
+  </div>
+
+  <main>
+    <section id="proyek" class="section"><div id="detail"></div></section>
+  </main>
+
+  <footer>
+    <p>© 2026 DMSdev — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Preview" id="lightboxImg">
+  </div>
+
+  <div class="toast" id="toast">Email berhasil disalin!</div>
+
+  <script src="site-config.js"></script>
+  <script src="site-config.js"></script>
+  <script src="data-proyek.js"></script>
+  <script src="script.js"></script>
+  <script src="fitur.js"></script>
+  <script src="fitur.js"></script>
+</body>
+</html>

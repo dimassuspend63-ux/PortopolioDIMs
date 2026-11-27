@@ -109,7 +109,7 @@ function typeLoop() {
   }
   setTimeout(typeLoop, deleting ? 45 : 90);
 }
-typeLoop();
+if (typingEl) typeLoop();
 
 const filterBtns = document.querySelectorAll('.filter-btn');
 const cards = document.querySelectorAll('.project-card');
@@ -213,7 +213,7 @@ document.addEventListener('visibilitychange', () => {
 
 const copyBtn = document.getElementById('copyEmailBtn');
 const toast = document.getElementById('toast');
-copyBtn.addEventListener('click', () => {
+if (copyBtn) copyBtn.addEventListener('click', () => {
   if (navigator.clipboard) navigator.clipboard.writeText(copyBtn.dataset.email).catch(() => {});
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 2500);
@@ -237,3 +237,24 @@ document.addEventListener('click', e => {
     }
   }
 });
+
+// Lanjutkan musik saat pindah halaman
+(function () {
+  let st = null;
+  try { st = JSON.parse(sessionStorage.getItem('audioState')); } catch (e) {}
+  if (st && st.on) {
+    trackIdx = Math.min(st.idx || 0, tracks.length - 1);
+    audio.src = tracks[trackIdx].src;
+    trackName.textContent = tracks[trackIdx].name;
+    audio.addEventListener('loadedmetadata', () => { if (st.t) audio.currentTime = st.t; }, { once: true });
+    audio.play().then(() => {
+      audioToggle.classList.add('active');
+      audioLabel.textContent = 'Audio: On';
+    }).catch(() => {});
+  }
+  window.addEventListener('pagehide', () => {
+    try {
+      sessionStorage.setItem('audioState', JSON.stringify({ on: !audio.paused, t: audio.currentTime, idx: trackIdx }));
+    } catch (e) {}
+  });
+})();

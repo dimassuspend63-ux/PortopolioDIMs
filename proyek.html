@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portofolio Dimas Abdurahman (DMSdev) — web developer dan indie game creator dari Cianjur. Download game Android Rimba Angker.">
+  <meta name="theme-color" content="#07070b">
+  <title>Proyek — DMSdev</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Proyek — DMSdev">
+  <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
+  <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <video class="bg-video" id="bgVideo" muted loop playsinline preload="none" data-src="assets/video/galaxy.mp4"></video>
+  <div class="bg-overlay"></div>
+
+  <audio id="bgAudio" loop preload="none">
+    <source src="assets/audio/space.mp3" type="audio/mpeg">
+  </audio>
+
+  <nav class="liquid-nav" id="liquidNav">
+    <div class="liquid-pill" id="liquidPill"></div>
+    <a href="index.html" class="nav-item" data-section="beranda">Beranda</a>
+    <a href="tentang.html" class="nav-item" data-section="tentang">Tentang</a>
+    <a href="proyek.html" class="nav-item active" data-section="proyek">Proyek</a>
+    <a href="galeri.html" class="nav-item" data-section="galeri">Galeri</a>
+    <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
+    <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
+  </nav>
+
+  <div class="floating-controls">
+    <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
+      <span class="dot"></span>
+      <span id="liteLabel">Mode Ringan: Off</span>
+    </button>
+    <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
+      <span class="dot"></span>
+      <span id="accentLabel">Warna: Indigo</span>
+    </button>
+    <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
+      <span id="trackName">Space</span>
+    </button>
+    <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
+      <span class="dot" id="audioDot"></span>
+      <span id="audioLabel">Audio: Off</span>
+    </button>
+  </div>
+
+  <main>
+    <section id="proyek" class="section reveal">
+      <div class="section-header">
+        <span class="tag">KARYA</span>
+        <h2>Proyek Pilihan</h2>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">Semua</button>
+        <button class="filter-btn" data-filter="web">Web Dev</button>
+        <button class="filter-btn" data-filter="game">Game Dev</button>
+      </div>
+
+      <div class="project-grid">
+        <article class="glass-card project-card tilt-card" data-category="game">
+          <img src="assets/foto/icon.rimba.jpg" alt="Rimba Angker" loading="lazy" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">GAME DEV</span>
+            <h3>Rimba Angker</h3>
+            <p>Game horor petualangan Android dengan atmosfer hutan misterius dan eksplorasi menegangkan.</p>
+            <a class="card-link" href="detail.html?p=rimba">Lihat detail →</a>
+          </div>
+        </article>
+
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="assets/foto/DMsDevPortofolio.jpeg" alt="DMSdev Portfolio" loading="lazy" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>DMSdev Interactive Web</h3>
+            <p>Website portofolio pribadi dengan desain Liquid Glass dan animasi interaktif berbasis web statis.</p>
+            <a class="card-link" href="detail.html?p=dmsdev">Lihat detail →</a>
+          </div>
+        </article>
+
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="assets/foto/cyberx.webp" alt="CyberX Site" width="640" height="640" loading="lazy" decoding="async" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>Dimas CyberX Portal</h3>
+            <p>Halaman profil komunitas dan informasi proyek digital dengan antarmuka gelap modern.</p>
+            <a class="card-link" href="detail.html?p=cyberx">Lihat detail →</a>
+          </div>
+        </article>
+
+        <article class="glass-card project-card tilt-card" data-category="game">
+          <img src="assets/foto/darkknight.webp" alt="Dark Knight GDD" width="600" height="894" loading="lazy" decoding="async" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">GAME DEV</span>
+            <h3>Dark Knight Concept</h3>
+            <p>Dokumen desain dan konsep visual game aksi-petualangan bergaya pixel-art monokrom.</p>
+            <a class="card-link" href="detail.html?p=darkknight">Lihat detail →</a>
+          </div>
+        </article>
+
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="assets/foto/squad.webp" alt="Squad Gallery" width="640" height="640" loading="lazy" decoding="async" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>Gaming Squad Hub</h3>
+            <p>Website tim gaming dengan galeri foto interaktif dan pemutar audio latar terintegrasi.</p>
+            <a class="card-link" href="detail.html?p=squad">Lihat detail →</a>
+          </div>
+        </article>
+
+        <article class="glass-card project-card tilt-card" data-category="web">
+          <img src="assets/foto/database.webp" alt="Database Showcase" width="640" height="640" loading="lazy" decoding="async" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>Web & Database System</h3>
+            <p>Eksplorasi arsitektur web dinamis menggunakan PHP dan pengelolaan basis data lokal.</p>
+            <a class="card-link" href="detail.html?p=database">Lihat detail →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 DMSdev — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Preview" id="lightboxImg">
+  </div>
+
+  <div class="toast" id="toast">Email berhasil disalin!</div>
+
+  <script src="site-config.js"></script>
+  <script src="script.js"></script>
+  <script src="fitur.js"></script>
+</body>
+</html>

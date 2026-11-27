@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portofolio Dimas Abdurahman (DMSdev) — web developer dan indie game creator dari Cianjur. Download game Android Rimba Angker.">
+  <meta name="theme-color" content="#07070b">
   <title>DMSdev — Dimas Abdurahman</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -10,13 +12,11 @@
   <div class="scroll-progress" id="scrollProgress"></div>
   <div class="cursor-glow" id="cursorGlow"></div>
 
-  <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="metadata">
-    <source src="galery/video/galaxy.mp4" type="video/mp4">
-  </video>
+  <video class="bg-video" id="bgVideo" muted loop playsinline preload="none" data-src="assets/video/galaxy.mp4"></video>
   <div class="bg-overlay"></div>
 
   <audio id="bgAudio" loop preload="none">
-    <source src="galery/audio/space.mp3" type="audio/mpeg">
+    <source src="assets/audio/space.mp3" type="audio/mpeg">
   </audio>
 
   <nav class="liquid-nav" id="liquidNav">
@@ -29,7 +29,7 @@
   </nav>
 
   <div class="floating-controls">
-    <button class="control-pill" id="liteToggle" title="Matikan video/blur berat agar mulus di Linux">
+    <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
       <span class="dot"></span>
       <span id="liteLabel">Mode Ringan: Off</span>
     </button>
@@ -60,7 +60,7 @@
         <h2>Tentang DMSdev</h2>
       </div>
       <div class="glass-card about-profile tilt-card">
-        <img src="galery/foto/foto.png" alt="Dimas" onerror="this.src='assets/foto/foto1.png'">
+        <img src="galery/foto/foto.png" alt="Dimas" width="110" height="110">
         <div>
           <h3>Dimas Abdurahman</h3>
           <p>Web Developer, Network Enthusiast (TKJ), & Indie Game Creator. Fokus pada antarmuka modern, performa ringan, dan pengalaman pengguna yang responsif.</p>
@@ -108,7 +108,7 @@
         </article>
 
         <article class="glass-card project-card tilt-card" data-category="web">
-          <img src="galery/foto/foto3.png" alt="CyberX Site" loading="lazy" class="lightbox-trigger">
+          <img src="galery/foto/cyberx.webp" alt="CyberX Site" width="640" height="396" loading="lazy" decoding="async" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">WEB DEV</span>
             <h3>Dimas CyberX Portal</h3>
@@ -117,7 +117,7 @@
         </article>
 
         <article class="glass-card project-card tilt-card" data-category="game">
-          <img src="galery/foto/foto4.png" alt="Dark Knight GDD" loading="lazy" class="lightbox-trigger">
+          <img src="galery/foto/darkknight.webp" alt="Dark Knight GDD" width="640" height="396" loading="lazy" decoding="async" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">GAME DEV</span>
             <h3>Dark Knight Concept</h3>
@@ -126,7 +126,7 @@
         </article>
 
         <article class="glass-card project-card tilt-card" data-category="web">
-          <img src="galery/foto/foto5.png" alt="Squad Gallery" loading="lazy" class="lightbox-trigger">
+          <img src="galery/foto/squad.webp" alt="Squad Gallery" width="640" height="396" loading="lazy" decoding="async" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">WEB DEV</span>
             <h3>Gaming Squad Hub</h3>
@@ -135,7 +135,7 @@
         </article>
 
         <article class="glass-card project-card tilt-card" data-category="web">
-          <img src="galery/foto/foto6.png" alt="Database Showcase" loading="lazy" class="lightbox-trigger">
+          <img src="galery/foto/database.webp" alt="Database Showcase" width="640" height="396" loading="lazy" decoding="async" class="lightbox-trigger">
           <div class="card-body">
             <span class="card-cat">WEB DEV</span>
             <h3>Web & Database System</h3>
@@ -148,8 +148,8 @@
     <section id="game" class="section reveal">
       <div class="glass-card game-showcase tilt-card">
         <div class="game-media">
-          <video controls playsinline preload="metadata" poster="galery/foto/foto1.png">
-            <source src="galery/video/video.mp4" type="video/mp4">
+          <video controls playsinline preload="none" poster="assets/foto/trailer-poster.jpg">
+            <source src="assets/video/trailer.mp4" type="video/mp4">
           </video>
         </div>
         <div class="game-details">

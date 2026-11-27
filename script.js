@@ -136,8 +136,9 @@ document.querySelectorAll('.lightbox-trigger').forEach(img => {
 lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
 
 const tracks = [
-  { name: 'Space', src: 'galery/audio/space.mp3' },
-  { name: 'Theme 2', src: 'galery/audio/Audio.mp3' }
+  { name: 'Space', src: 'assets/audio/space.mp3' }
+  // Tambah lagu baru di sini, contoh:
+  // { name: 'Theme 2', src: 'assets/audio/theme2.mp3' }
 ];
 let trackIdx = 0;
 const audio = document.getElementById('bgAudio');
@@ -146,11 +147,14 @@ const audioLabel = document.getElementById('audioLabel');
 const trackSwitch = document.getElementById('trackSwitch');
 const trackName = document.getElementById('trackName');
 
+if (tracks.length < 2) trackSwitch.style.display = 'none';
+
 audioToggle.addEventListener('click', () => {
   if (audio.paused) {
-    audio.play();
-    audioToggle.classList.add('active');
-    audioLabel.textContent = 'Audio: On';
+    audio.play().then(() => {
+      audioToggle.classList.add('active');
+      audioLabel.textContent = 'Audio: On';
+    }).catch(() => {});
   } else {
     audio.pause();
     audioToggle.classList.remove('active');
@@ -163,20 +167,46 @@ trackSwitch.addEventListener('click', () => {
   trackIdx = (trackIdx + 1) % tracks.length;
   audio.src = tracks[trackIdx].src;
   trackName.textContent = tracks[trackIdx].name;
-  if (wasPlaying) audio.play();
+  if (wasPlaying) audio.play().catch(() => {});
 });
 
 const liteToggle = document.getElementById('liteToggle');
 const liteLabel = document.getElementById('liteLabel');
 const bgVideo = document.getElementById('bgVideo');
 
-liteToggle.addEventListener('click', () => {
-  const isLite = document.body.classList.toggle('lite-mode');
-  liteToggle.classList.toggle('active', isLite);
-  liteLabel.textContent = isLite ? 'Mode Ringan: On' : 'Mode Ringan: Off';
-  if (isLite) {
+function setLite(on, save = true) {
+  document.body.classList.toggle('lite-mode', on);
+  liteToggle.classList.toggle('active', on);
+  liteLabel.textContent = on ? 'Mode Ringan: On' : 'Mode Ringan: Off';
+  if (save) {
+    try { localStorage.setItem('lite', on ? '1' : '0'); } catch (e) {}
+  }
+  if (on) {
     bgVideo.pause();
   } else {
+    if (!bgVideo.getAttribute('src')) bgVideo.src = bgVideo.dataset.src;
+    bgVideo.play().catch(() => {});
+  }
+}
+
+liteToggle.addEventListener('click', () => {
+  setLite(!document.body.classList.contains('lite-mode'));
+});
+
+// Otomatis aktif di HP lemah / hemat data, kecuali pengguna sudah memilih sendiri.
+let savedLite = null;
+try { savedLite = localStorage.getItem('lite'); } catch (e) {}
+const weakDevice =
+  (navigator.connection && navigator.connection.saveData) ||
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+  (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+  (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+setLite(savedLite !== null ? savedLite === '1' : !!weakDevice, false);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    bgVideo.pause();
+  } else if (!document.body.classList.contains('lite-mode')) {
     bgVideo.play().catch(() => {});
   }
 });
@@ -184,7 +214,7 @@ liteToggle.addEventListener('click', () => {
 const copyBtn = document.getElementById('copyEmailBtn');
 const toast = document.getElementById('toast');
 copyBtn.addEventListener('click', () => {
-  navigator.clipboard.writeText(copyBtn.dataset.email);
+  if (navigator.clipboard) navigator.clipboard.writeText(copyBtn.dataset.email).catch(() => {});
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 2500);
 });

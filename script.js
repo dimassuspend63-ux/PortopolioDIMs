@@ -226,3 +226,14 @@ const observer = new IntersectionObserver(entries => {
 }, { threshold: 0.1 });
 
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('lightbox-trigger')) {
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    if (lb && lbImg) {
+      lbImg.src = e.target.src;
+      lb.classList.add('open');
+    }
+  }
+});

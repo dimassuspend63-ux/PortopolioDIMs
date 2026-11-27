@@ -598,3 +598,103 @@ body.lite-mode .btn-download {
     scroll-behavior: auto;
   }
 }
+
+
+/* === FIX LOGO DARK KNIGHT & GALERI MEDIA === */
+.project-card img {
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  max-height: 290px !important;
+  object-fit: contain !important;
+  background: #0a0c14 !important;
+  padding: 10px !important;
+  cursor: zoom-in;
+  display: block;
+}
+
+.galeri-subtitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 28px 0 14px;
+  color: #e4e4e7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.media-video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.media-video-card {
+  padding: 14px;
+  overflow: hidden;
+}
+
+.media-video-card video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #000;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.media-video-card h4 {
+  font-size: 14px;
+  color: #f4f4f8;
+}
+
+.audio-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.audio-item-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.audio-item-card span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #c7d2fe;
+}
+
+.audio-item-card audio {
+  width: 100%;
+  height: 38px;
+}
+
+.galeri-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 14px;
+}
+
+.galeri-photo-card {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0a0c14;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.galeri-photo-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  padding: 6px;
+  display: block;
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+
+.galeri-photo-card img:hover {
+  transform: scale(1.04);
+}

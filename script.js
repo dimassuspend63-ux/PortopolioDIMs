@@ -1,136 +1,139 @@
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
-const navItems = document.querySelectorAll(".nav-item");
-const filterButtons = document.querySelectorAll(".filter-btn");
-const projectCards = document.querySelectorAll(".project-card");
-const yearSpan = document.getElementById("year");
-const roleText = document.getElementById("roleText");
-const copyGmailBtn = document.getElementById("copyGmailBtn");
-const toast = document.getElementById("toast");
-const projectModal = document.getElementById("projectModal");
-const closeModal = document.getElementById("closeModal");
-const modalTitle = document.getElementById("modalTitle");
-const modalDesc = document.getElementById("modalDesc");
-const modalTech = document.getElementById("modalTech");
+const nav = document.getElementById('liquidNav');
+const pill = document.getElementById('liquidPill');
+const navItems = document.querySelectorAll('.nav-item');
 
-if (yearSpan) {
-  yearSpan.textContent = new Date().getFullYear();
+function movePill(el) {
+  if (!el || !pill) return;
+  pill.style.width = `${el.offsetWidth}px`;
+  pill.style.transform = `translateX(${el.offsetLeft - 6}px)`;
 }
 
-const roles = [
-  "Aspiring Pro Programmer",
-  "YouTuber Gaming Creator",
-  "Front-End Web Developer"
-];
-let roleIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
+window.addEventListener('load', () => {
+  const active = document.querySelector('.nav-item.active') || navItems[0];
+  movePill(active);
+});
 
-function typeEffect() {
-  if (!roleText) return;
-  const currentRole = roles[roleIndex];
+window.addEventListener('resize', () => {
+  const active = document.querySelector('.nav-item.active') || navItems[0];
+  movePill(active);
+});
 
-  if (isDeleting) {
-    roleText.textContent = currentRole.substring(0, charIndex - 1);
-    charIndex--;
-  } else {
-    roleText.textContent = currentRole.substring(0, charIndex + 1);
-    charIndex++;
-  }
-
-  let speed = isDeleting ? 45 : 85;
-
-  if (!isDeleting && charIndex === currentRole.length) {
-    speed = 1800;
-    isDeleting = true;
-  } else if (isDeleting && charIndex === 0) {
-    isDeleting = false;
-    roleIndex = (roleIndex + 1) % roles.length;
-    speed = 350;
-  }
-
-  setTimeout(typeEffect, speed);
-}
-
-typeEffect();
-
-if (menuToggle && navLinks) {
-  menuToggle.addEventListener("click", () => {
-    navLinks.classList.toggle("open");
+navItems.forEach(item => {
+  item.addEventListener('mouseenter', () => movePill(item));
+  item.addEventListener('click', () => {
+    navItems.forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    movePill(item);
   });
+});
 
-  navItems.forEach((link) => {
-    link.addEventListener("click", () => {
-      navLinks.classList.remove("open");
+nav.addEventListener('mouseleave', () => {
+  const active = document.querySelector('.nav-item.active') || navItems[0];
+  movePill(active);
+});
+
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - 220) {
+      current = sec.getAttribute('id');
+    }
+  });
+  if (current) {
+    navItems.forEach(item => {
+      item.classList.toggle('active', item.dataset.section === current);
     });
-  });
+    const active = document.querySelector('.nav-item.active');
+    if (active && !nav.matches(':hover')) movePill(active);
+  }
+});
+
+const glow = document.getElementById('cursorGlow');
+window.addEventListener('mousemove', e => {
+  glow.style.left = `${e.clientX}px`;
+  glow.style.top = `${e.clientY}px`;
+});
+
+const words = ['Web Modern', 'Game Android', 'UI Interaktif', 'Aplikasi Kreatif'];
+let wordIdx = 0;
+let charIdx = 0;
+let deleting = false;
+const typingEl = document.getElementById('typingText');
+
+function typeLoop() {
+  const currentWord = words[wordIdx];
+  typingEl.textContent = deleting
+    ? currentWord.substring(0, charIdx--)
+    : currentWord.substring(0, charIdx++);
+
+  if (!deleting && charIdx > currentWord.length) {
+    deleting = true;
+    setTimeout(typeLoop, 1400);
+    return;
+  }
+  if (deleting && charIdx < 0) {
+    deleting = false;
+    wordIdx = (wordIdx + 1) % words.length;
+    charIdx = 0;
+  }
+  setTimeout(typeLoop, deleting ? 45 : 90);
 }
+typeLoop();
 
-filterButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    filterButtons.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
+const filterBtns = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.project-card');
 
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
     const filter = btn.dataset.filter;
-    projectCards.forEach((card) => {
-      if (filter === "all" || card.dataset.category === filter) {
-        card.classList.remove("hide");
-      } else {
-        card.classList.add("hide");
-      }
+    cards.forEach(card => {
+      const show = filter === 'all' || card.dataset.category === filter;
+      card.style.display = show ? 'block' : 'none';
     });
   });
 });
 
-document.querySelectorAll(".modal-trigger").forEach((trigger) => {
-  trigger.addEventListener("click", () => {
-    modalTitle.textContent = trigger.dataset.title;
-    modalDesc.textContent = trigger.dataset.desc;
-    modalTech.textContent = trigger.dataset.tech;
-    projectModal.classList.add("show");
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+document.querySelectorAll('.lightbox-trigger').forEach(img => {
+  img.addEventListener('click', () => {
+    lightboxImg.src = img.src;
+    lightbox.classList.add('open');
   });
 });
+lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
 
-if (closeModal && projectModal) {
-  closeModal.addEventListener("click", () => {
-    projectModal.classList.remove("show");
+const audio = document.getElementById('bgAudio');
+const audioToggle = document.getElementById('audioToggle');
+const audioLabel = document.getElementById('audioLabel');
+
+audioToggle.addEventListener('click', () => {
+  if (audio.paused) {
+    audio.play();
+    audioToggle.classList.add('playing');
+    audioLabel.textContent = 'Audio: On';
+  } else {
+    audio.pause();
+    audioToggle.classList.remove('playing');
+    audioLabel.textContent = 'Audio: Off';
+  }
+});
+
+const copyBtn = document.getElementById('copyEmailBtn');
+const toast = document.getElementById('toast');
+copyBtn.addEventListener('click', () => {
+  navigator.clipboard.writeText(copyBtn.dataset.email);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+});
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
   });
+}, { threshold: 0.12 });
 
-  projectModal.addEventListener("click", (e) => {
-    if (e.target === projectModal) {
-      projectModal.classList.remove("show");
-    }
-  });
-}
-
-if (copyGmailBtn && toast) {
-  copyGmailBtn.addEventListener("click", async () => {
-    const email = copyGmailBtn.dataset.email;
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch {
-      const temp = document.createElement("input");
-      temp.value = email;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand("copy");
-      document.body.removeChild(temp);
-    }
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2400);
-  });
-}
-
-const revealElements = document.querySelectorAll(".reveal");
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-      }
-    });
-  },
-  { threshold: 0.12 }
-);
-
-revealElements.forEach((el) => observer.observe(el));
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));

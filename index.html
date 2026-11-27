@@ -3,305 +3,189 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dimas | Web Developer & Content Creator</title>
+  <title>DMSdev — Dimas Abdurahman</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-glow"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
 
-  <header class="navbar">
-    <div class="container nav-content">
-      <a href="#home" class="logo">DMS<span>dev</span></a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-      <nav class="nav-links" id="navLinks">
-        <a href="#home" class="nav-item active">Beranda</a>
-        <a href="#about" class="nav-item">Tentang</a>
-        <a href="#journey" class="nav-item">Perjalanan</a>
-        <a href="#skills" class="nav-item">Keahlian</a>
-        <a href="#projects" class="nav-item">Proyek</a>
-        <a href="#contact" class="nav-item">Kontak</a>
-      </nav>
-    </div>
-  </header>
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="public/video/galaxy.mp4" type="video/mp4">
+  </video>
+  <div class="bg-overlay"></div>
+
+  <audio id="bgAudio" loop>
+    <source src="public/audio/space.mp3" type="audio/mpeg">
+  </audio>
+
+  <nav class="liquid-nav" id="liquidNav">
+    <div class="liquid-pill" id="liquidPill"></div>
+    <a href="#beranda" class="nav-item active" data-section="beranda">Beranda</a>
+    <a href="#tentang" class="nav-item" data-section="tentang">Tentang</a>
+    <a href="#proyek" class="nav-item" data-section="proyek">Proyek</a>
+    <a href="#game" class="nav-item" data-section="game">Rimba Angker</a>
+    <a href="#kontak" class="nav-item" data-section="kontak">Kontak</a>
+  </nav>
+
+  <button class="audio-btn" id="audioToggle" title="Putar/Jeda Musik">
+    <span class="audio-dot"></span>
+    <span id="audioLabel">Audio: Off</span>
+  </button>
 
   <main>
-    <section id="home" class="hero">
-      <div class="container hero-content reveal">
-        <div class="avatar-wrapper">
-          <img src="assets/foto1.png" alt="Avatar Dimas" class="hero-avatar">
-        </div>
-        <div class="status-pill">
-          <span class="dot"></span> Anak Petani • Future Pro Programmer & YouTuber
-        </div>
-        <h1>Halo, Saya <span>Dimas</span></h1>
-        <p class="hero-role"><span id="roleText"></span><span class="cursor">|</span></p>
-        <p class="hero-desc">
-          Berangkat dari kesederhanaan keluarga petani dengan tekad besar untuk menembus dunia teknologi sebagai programmer profesional dan kreator konten gaming di kanal Dimasgamingtop.
-        </p>
-        <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">Jelajahi Proyek</a>
-          <a href="#contact" class="btn btn-outline">Hubungi via Gmail</a>
-        </div>
+    <section id="beranda" class="hero reveal">
+      <div class="glass-badge">PORTFOLIO & GAME STUDIO</div>
+      <h1>Halo, Saya <span class="gradient-text">Dimas</span></h1>
+      <p class="typing-line">Developer <span id="typingText"></span></p>
+      <p class="hero-desc">Membangun website modern, aplikasi web interaktif, dan game Android indie dari Cianjur.</p>
+      <div class="hero-actions">
+        <a href="#game" class="btn-primary">Download Rimba Angker</a>
+        <a href="#proyek" class="btn-glass">Lihat Proyek</a>
       </div>
     </section>
 
-    <section id="about" class="section">
-      <div class="container reveal">
-        <h2 class="section-title">Tentang Saya</h2>
-        <div class="about-grid">
-          <div class="about-card">
-            <p>
-              Lahir dan tumbuh di lingkungan keluarga petani mengajarkan saya arti kerja keras, kesabaran, dan konsistensi dari nol. Dari keterbatasan perangkat, saya mulai belajar ngoding secara otodidak hingga mampu membangun berbagai proyek website dengan HTML, CSS, JavaScript, dan PHP.
-            </p>
-            <p class="about-sub">
-              Di luar baris kode, saya mengejar mimpi menjadi YouTuber gaming ternama lewat kanal <strong>Dimasgamingtop</strong>—menggabungkan keterampilan teknis, kreativitas editing video, dan semangat pantang menyerah untuk membuktikan bahwa latar belakang sederhana bukan batas untuk berkarya besar.
-            </p>
-          </div>
-          <div class="stats-box">
-            <div class="stat-item">
-              <span class="stat-num">4+</span>
-              <span class="stat-label">Proyek Web Dirilis</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-num">2 Dunia</span>
-              <span class="stat-label">Coding & Gaming Creator</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-num">100%</span>
-              <span class="stat-label">Semangat Otodidak</span>
+    <section id="tentang" class="section reveal">
+      <div class="section-header">
+        <span class="tag">PROFIL</span>
+        <h2>Tentang DMSdev</h2>
+      </div>
+      <div class="about-grid">
+        <div class="glass-card about-profile">
+          <img src="public/foto/foto.png" alt="Dimas" onerror="this.src='assets/foto1.png'">
+          <div>
+            <h3>Dimas Abdurahman</h3>
+            <p>Web Developer, Network Enthusiast (TKJ), & Indie Game Creator. Fokus pada antarmuka modern, performa ringan, dan pengalaman pengguna yang responsif.</p>
+            <div class="skill-chips">
+              <span>HTML5</span>
+              <span>CSS3</span>
+              <span>JavaScript</span>
+              <span>PHP</span>
+              <span>Networking</span>
+              <span>Android APK</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="journey" class="section">
-      <div class="container reveal">
-        <h2 class="section-title">Perjalanan & Latar Belakang</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <span class="timeline-dot"></span>
-            <div class="timeline-content">
-              <span class="timeline-tag">Langkah Awal</span>
-              <h3>Tumbuh dari Keluarga Petani & Mengenal Teknologi</h3>
-              <p>Terbiasa membantu keseharian keluarga di desa sambil mulai penasaran tentang cara kerja internet, jaringan komputer, dan proses di balik layar sebuah situs web.</p>
-            </div>
+    <section id="proyek" class="section reveal">
+      <div class="section-header">
+        <span class="tag">KARYA</span>
+        <h2>Proyek Pilihan</h2>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">Semua</button>
+        <button class="filter-btn" data-filter="web">Web Dev</button>
+        <button class="filter-btn" data-filter="game">Game Dev</button>
+      </div>
+
+      <div class="project-grid">
+        <article class="glass-card project-card" data-category="game">
+          <img src="public/foto/foto1.png" alt="Rimba Angker" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">GAME DEV</span>
+            <h3>Rimba Angker</h3>
+            <p>Game horor petualangan Android dengan atmosfer hutan misterius dan eksplorasi menegangkan.</p>
           </div>
-          <div class="timeline-item">
-            <span class="timeline-dot"></span>
-            <div class="timeline-content">
-              <span class="timeline-tag">Merintis Konten</span>
-              <h3>Membangun Kanal YouTube Dimasgamingtop</h3>
-              <p>Mulai merekam gameplay, mengasah kemampuan editing video secara mandiri, dan membangun identitas kreatif demi mewujudkan cita-cita menjadi YouTuber terkenal.</p>
-            </div>
+        </article>
+
+        <article class="glass-card project-card" data-category="web">
+          <img src="public/foto/foto2.png" alt="DMSdev Portfolio" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>DMSdev Interactive Web</h3>
+            <p>Website portofolio pribadi dengan desain Liquid Glass dan animasi interaktif berbasis web statis.</p>
           </div>
-          <div class="timeline-item">
-            <span class="timeline-dot"></span>
-            <div class="timeline-content">
-              <span class="timeline-tag">Fokus & Target</span>
-              <h3>Menuju Programmer Profesional (DMSdev)</h3>
-              <p>Mendalami rekayasa perangkat lunak, membangun antarmuka web modern, pengelolaan database, serta menyiapkan karya digital yang siap bersaing di industri teknologi.</p>
-            </div>
+        </article>
+
+        <article class="glass-card project-card" data-category="web">
+          <img src="public/foto/foto3.png" alt="CyberX Site" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>Dimas CyberX Portal</h3>
+            <p>Halaman profil komunitas dan informasi proyek digital dengan antarmuka gelap modern.</p>
           </div>
+        </article>
+
+        <article class="glass-card project-card" data-category="game">
+          <img src="public/foto/foto4.png" alt="Dark Knight GDD" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">GAME DEV</span>
+            <h3>Dark Knight Concept</h3>
+            <p>Dokumen desain dan konsep visual game aksi-petualangan bergaya pixel-art monokrom.</p>
+          </div>
+        </article>
+
+        <article class="glass-card project-card" data-category="web">
+          <img src="public/foto/foto5.png" alt="Squad Gallery" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>Gaming Squad Hub</h3>
+            <p>Website tim gaming dengan galeri foto interaktif dan pemutar audio latar terintegrasi.</p>
+          </div>
+        </article>
+
+        <article class="glass-card project-card" data-category="web">
+          <img src="public/foto/foto6.png" alt="Database Showcase" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB DEV</span>
+            <h3>Web & Database System</h3>
+            <p>Eksplorasi arsitektur web dinamis menggunakan PHP dan pengelolaan basis data lokal.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="game" class="section reveal">
+      <div class="glass-card game-showcase">
+        <div class="game-media">
+          <video controls playsinline poster="public/foto/foto1.png">
+            <source src="public/video/video.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="game-details">
+          <span class="game-pill">RILIS RESMI • ANDROID APK</span>
+          <h2>Rimba Angker</h2>
+          <p>Uji nyali kamu menyusuri hutan terlarang penuh teka-teki dan teror. Unduh file APK resmi dan pasang langsung di perangkat Android kamu.</p>
+          <div class="game-specs">
+            <div><strong>Versi</strong><span>v1.0</span></div>
+            <div><strong>Ukuran</strong><span>30 MB</span></div>
+            <div><strong>Platform</strong><span>Android</span></div>
+          </div>
+          <a href="rimbaangker.apk" download="RimbaAngker.apk" class="btn-download">
+            Download Rimba Angker (.APK)
+          </a>
         </div>
       </div>
     </section>
 
-    <section id="skills" class="section">
-      <div class="container reveal">
-        <h2 class="section-title">Keahlian Teknis</h2>
-        <div class="skills-grid">
-          <div class="skill-item">
-            <div class="skill-icon">&lt;/&gt;</div>
-            <h3>HTML5 & CSS3</h3>
-            <p>Layout responsif, CSS Grid, Flexbox, animasi halus, dan antarmuka dark mode modern.</p>
-          </div>
-          <div class="skill-item">
-            <div class="skill-icon">JS</div>
-            <h3>JavaScript</h3>
-            <p>Manipulasi DOM interaktif, efek animasi dinamis, filter proyek, dan logika sisi klien.</p>
-          </div>
-          <div class="skill-item">
-            <div class="skill-icon">DB</div>
-            <h3>PHP & SQL</h3>
-            <p>Pengelolaan data server-side, perancangan database relasional, dan sistem autentikasi.</p>
-          </div>
-          <div class="skill-item">
-            <div class="skill-icon">YT</div>
-            <h3>Konten & Jaringan</h3>
-            <p>Produksi video gaming, editing kreatif, server lokal, dan konfigurasi dasar jaringan.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="projects" class="section">
-      <div class="container reveal">
-        <h2 class="section-title">Proyek Pilihan</h2>
-        <div class="filter-bar">
-          <button class="filter-btn active" data-filter="all">Semua</button>
-          <button class="filter-btn" data-filter="web">Web Dev</button>
-          <button class="filter-btn" data-filter="gaming">Gaming & Media</button>
-        </div>
-        <div class="projects-grid">
-          <article class="project-card" data-category="web">
-            <div class="project-banner banner-blue">
-              <span>DMSDEV</span>
-            </div>
-            <div class="card-body">
-              <div class="card-top">
-                <span class="tag">Web Dev</span>
-                <span class="tech-stack">HTML • CSS • JS</span>
-              </div>
-              <h3>DMSdev Portfolio</h3>
-              <p>Website portofolio pribadi dengan desain dark mode modern, animasi ketik, dan struktur file ringan.</p>
-              <button class="project-link modal-trigger" data-title="DMSdev Portfolio" data-desc="Website portofolio pribadi yang dibangun dari nol menggunakan struktur file datar (HTML, CSS, JS) agar ringan diakses di semua perangkat dan mudah dikelola." data-tech="HTML5, CSS3, Vanilla JavaScript">Lihat Detail &rarr;</button>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="web">
-            <div class="project-banner banner-cyan">
-              <span>CYBERX</span>
-            </div>
-            <div class="card-body">
-              <div class="card-top">
-                <span class="tag">Web Dev</span>
-                <span class="tech-stack">HTML • CSS • JS</span>
-              </div>
-              <h3>Dimas CyberX Site</h3>
-              <p>Situs web statis bertema teknologi siber dengan tata letak minimalis dan navigasi cepat.</p>
-              <button class="project-link modal-trigger" data-title="Dimas CyberX Site" data-desc="Eksplorasi antarmuka web modern bertema teknologi siber dengan optimasi performa ringan dan tampilan responsif di layar mobile maupun desktop." data-tech="HTML5, CSS3, JavaScript">Lihat Detail &rarr;</button>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="web">
-            <div class="project-banner banner-purple">
-              <span>SQUAD HUB</span>
-            </div>
-            <div class="card-body">
-              <div class="card-top">
-                <span class="tag">Web Dev</span>
-                <span class="tech-stack">HTML • CSS • JS</span>
-              </div>
-              <h3>Squad Community Hub</h3>
-              <p>Halaman profil tim game dengan galeri lightbox interaktif dan pemutar audio latar.</p>
-              <button class="project-link modal-trigger" data-title="Squad Community Hub" data-desc="Portal informasi khusus komunitas squad gaming yang dilengkapi galeri foto interaktif, daftar anggota, dan pemutar audio bawaan." data-tech="HTML5, CSS3, JavaScript">Lihat Detail &rarr;</button>
-            </div>
-          </article>
-
-          <article class="project-card" data-category="gaming">
-            <div class="project-banner banner-red">
-              <span>YOUTUBE</span>
-            </div>
-            <div class="card-body">
-              <div class="card-top">
-                <span class="tag">Gaming & Media</span>
-                <span class="tech-stack">YouTube Creator</span>
-              </div>
-              <h3>Dimasgamingtop</h3>
-              <p>Kanal YouTube berisi konten gameplay kompetitif, highlight pertandingan, dan editing video mobile gaming.</p>
-              <a href="https://www.youtube.com/@Dimasgamingtop" target="_blank" rel="noopener" class="project-link">Buka YouTube &rarr;</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="contact" class="section">
-      <div class="container reveal">
-        <h2 class="section-title">Kontak</h2>
-        <div class="contact-card">
-          <h3>Mari Terhubung</h3>
-          <p>Tertarik berdiskusi seputar pembuatan website, belajar ngoding bareng, atau kolaborasi konten gaming? Hubungi langsung lewat Gmail atau kunjungi kanal YouTube saya.</p>
-          <div class="social-links">
-            <a href="mailto:dimassuspend63@gmail.com" class="contact-btn gmail-btn">Kirim Gmail</a>
-            <button type="button" class="contact-btn copy-btn" id="copyGmailBtn" data-email="dimassuspend63@gmail.com">Salin Alamat Gmail</button>
-            <a href="https://www.youtube.com/@Dimasgamingtop" target="_blank" rel="noopener" class="contact-btn yt-btn">YouTube Dimasgamingtop</a>
-          </div>
-          <p class="gmail-display">dimassuspend63@gmail.com</p>
+    <section id="kontak" class="section reveal">
+      <div class="glass-card contact-box">
+        <span class="tag">KONTAK</span>
+        <h2>Mari Berkolaborasi</h2>
+        <p>Tertarik berdiskusi soal pengembangan web, proyek kreatif, atau masukan untuk game Rimba Angker?</p>
+        <div class="contact-actions">
+          <button class="btn-primary" id="copyEmailBtn" data-email="dimassuspend63@gmail.com">
+            Salin Email (dimassuspend63@gmail.com)
+          </button>
+          <a href="https://github.com/dimassuspend63-ux" target="_blank" rel="noopener" class="btn-glass">
+            GitHub Profile
+          </a>
         </div>
       </div>
     </section>
   </main>
 
-  <div class="modal-overlay" id="projectModal">
-    <div class="modal-box">
-      <button class="modal-close" id="closeModal" aria-label="Tutup">&times;</button>
-      <span class="tag" id="modalTech">Tech</span>
-      <h3 id="modalTitle">Judul Proyek</h3>
-      <p id="modalDesc">Deskripsi proyek.</p>
-    </div>
-  </div>
-
-  <section class="game-download-box">
-  <div class="game-info">
-    <span class="game-badge">ANDROID APK</span>
-    <h2>Rimba Angker</h2>
-    <p>Game horor petualangan Android. Unduh dan pasang langsung di perangkat kamu.</p>
-    <a href="rimbaangker.apk" download="RimbaAngker.apk" class="btn-download-apk">
-      Download APK
-    </a>
-  </div>
-</section>
-
-<style>
-  .game-download-box {
-    background: #121216;
-    border: 1px solid #27272f;
-    border-radius: 12px;
-    padding: 24px;
-    max-width: 480px;
-    margin: 24px auto;
-    color: #f4f4f6;
-    font-family: system-ui, sans-serif;
-  }
-  .game-badge {
-    display: inline-block;
-    background: #dc2626;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 6px;
-    letter-spacing: 0.5px;
-  }
-  .game-info h2 {
-    margin: 12px 0 8px;
-    font-size: 22px;
-  }
-  .game-info p {
-    margin: 0 0 18px;
-    color: #a1a1aa;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .btn-download-apk {
-    display: inline-block;
-    background: #ef4444;
-    color: #ffffff;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
-    padding: 12px 22px;
-    border-radius: 8px;
-    transition: background 0.2s ease;
-  }
-  .btn-download-apk:hover {
-    background: #dc2626;
-  }
-</style>
-
-  <div class="toast" id="toast">Alamat Gmail berhasil disalin!</div>
-
-  <footer class="footer">
-    <div class="container">
-      <p>&copy; <span id="year"></span> Dimas (DMSdev). Dibangun dengan HTML, CSS & JS.</p>
-    </div>
+  <footer>
+    <p>© 2026 DMSdev — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
   </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Preview" id="lightboxImg">
+  </div>
+
+  <div class="toast" id="toast">Email berhasil disalin!</div>
 
   <script src="script.js"></script>
 </body>

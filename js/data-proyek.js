@@ -55,7 +55,7 @@ const PROYEK = {
     kat: "WEB DEV",
     img: "assets/foto/database.webp",
     desk: "Eksplorasi arsitektur web dinamis menggunakan PHP dan pengelolaan basis data lokal.",
-    tech: ["PHP"],
+    tech: [],
     fitur: ["Eksplorasi web dinamis dengan PHP", "Pengelolaan basis data lokal"],
     tantangan: "",
     links: [{"label": "Lihat Profil GitHub", "url": "https://github.com/dimassuspend63-ux"}]

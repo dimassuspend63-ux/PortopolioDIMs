@@ -1197,3 +1197,9 @@ main > .section:first-child {
   gap: 12px;
   margin-top: 12px;
 }
+
+/* Chip teknologi di halaman detail rata kiri, sejajar dengan teks */
+.detail-card .skill-chips {
+  justify-content: flex-start;
+  margin: 6px 0 4px;
+}

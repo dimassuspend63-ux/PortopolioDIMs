@@ -121,10 +121,10 @@
         </div>
       </div>
 
-      <div class="total-bar">
+      <div class="form-group"><label for="promoCode">Kode Promo / Diskon (Opsional)</label><div style="display:flex;gap:8px;"><input type="text" id="promoCode" class="form-control" placeholder="Contoh: DMS10, PELAJAR, HEMAT15" style="text-transform:uppercase;"><button type="button" id="applyPromoBtn" style="padding:0 16px;border-radius:10px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Pakai</button></div><small id="promoStatus" style="display:block;margin-top:6px;color:#94a3b8;">Kode aktif: <b>DMS10</b> (10%), <b>PELAJAR</b> (15%), <b>HEMAT15</b> (potongan Rp 15rb min. Rp 70rb)</small></div><div class="total-bar">
         <div>
           <div style="font-size:0.85rem; opacity:0.8;">Estimasi Biaya Total:</div>
-          <div class="total-val" id="gameTotal">Rp 50.000</div>
+          <div id="origTotal" style="font-size:0.85rem;color:#94a3b8;text-decoration:line-through;display:none;"></div><div class="total-val" id="gameTotal">Rp 50.000</div>
         </div>
         <a id="btnSendGameTg" class="btn-tg" href="https://t.me/DMSdevOrder_bot?start=gm_gm1_l0_none" target="_blank" rel="noopener">
           🚀 Kirim Estimasi Game ke Telegram
@@ -133,51 +133,4 @@
     </section>
   </main>
 
-  <script>
-    const pkgEl = document.getElementById("gamePkg");
-    const lvlEl = document.getElementById("extraLevels");
-    const addonEls = document.querySelectorAll(".game-addon");
-    const bgmCheck = document.getElementById("bgmCheck");
-    const bgmLabel = document.getElementById("bgmLabel");
-    const totalEl = document.getElementById("gameTotal");
-    const btnEl = document.getElementById("btnSendGameTg");
-
-    function updateGameCalc() {
-      const opt = pkgEl.options[pkgEl.selectedIndex];
-      const code = opt.value;
-      const base = parseInt(opt.dataset.price, 10) || 50000;
-      const lvls = Math.max(0, parseInt(lvlEl.value, 10) || 0);
-
-      if (code === "gm4") {
-        bgmCheck.checked = false;
-        bgmCheck.disabled = true;
-        bgmLabel.textContent = "Musik Background (Sudah Termasuk Gratis di Paket Custom)";
-      } else {
-        bgmCheck.disabled = false;
-        bgmLabel.textContent = "Custom BGM & Efek Suara (+Rp 15.000)";
-      }
-
-      let addonTotal = 0;
-      const picked = [];
-      addonEls.forEach(cb => {
-        if (cb.checked && !cb.disabled) {
-          addonTotal += parseInt(cb.dataset.price, 10) || 0;
-          picked.push(cb.value);
-        }
-      });
-
-      const total = base + (lvls * 15000) + addonTotal;
-      totalEl.textContent = "Rp " + total.toLocaleString("id-ID");
-
-      const addonCode = picked.length ? picked.join("") : "none";
-      const payload = `gm_${code}_l${lvls}_${addonCode}`;
-      btnEl.href = `https://t.me/DMSdevOrder_bot?start=${payload}`;
-    }
-
-    pkgEl.addEventListener("change", updateGameCalc);
-    lvlEl.addEventListener("input", updateGameCalc);
-    addonEls.forEach(cb => cb.addEventListener("change", updateGameCalc));
-    updateGameCalc();
-  </script>
-</body>
-</html>
+  <script>const pkgEl=document.getElementById("gamePkg"),lvlEl=document.getElementById("extraLevels"),addonEls=document.querySelectorAll(".game-addon"),bgmCheck=document.getElementById("bgmCheck"),bgmLabel=document.getElementById("bgmLabel"),promoEl=document.getElementById("promoCode"),applyPromoBtn=document.getElementById("applyPromoBtn"),promoStatus=document.getElementById("promoStatus"),origTotalEl=document.getElementById("origTotal"),totalEl=document.getElementById("gameTotal"),btnEl=document.getElementById("btnSendGameTg");const PROMOS={"DMS10":{type:"percent",val:10,label:"Diskon 10% (DMS10)"},"PELAJAR":{type:"percent",val:15,label:"Diskon Pelajar 15% (PELAJAR)"},"HEMAT15":{type:"flat",val:15000,min:70000,label:"Potongan Rp 15.000 (HEMAT15)"}};function updateGameCalc(){const opt=pkgEl.options[pkgEl.selectedIndex],code=opt.value,base=parseInt(opt.dataset.price,10)||50000,lvls=Math.max(0,parseInt(lvlEl.value,10)||0);if(code==="gm4"){bgmCheck.checked=false;bgmCheck.disabled=true;bgmLabel.textContent="Musik Background (Sudah Termasuk Gratis di Paket Custom)";}else{bgmCheck.disabled=false;bgmLabel.textContent="Custom BGM & Efek Suara (+Rp 15.000)";}let addonTotal=0;const picked=[];addonEls.forEach(cb=>{if(cb.checked&&!cb.disabled){addonTotal+=parseInt(cb.dataset.price,10)||0;picked.push(cb.value);}});const subtotal=base+(lvls*15000)+addonTotal,rawCode=(promoEl.value||"").trim().toUpperCase();let discount=0,activeCode="no";if(!rawCode){promoStatus.style.color="#94a3b8";promoStatus.innerHTML="Kode aktif: <b>DMS10</b> (10%), <b>PELAJAR</b> (15%), <b>HEMAT15</b> (potongan Rp 15rb min. Rp 70rb)";}else if(PROMOS[rawCode]){const p=PROMOS[rawCode];if(p.min&&subtotal<p.min){promoStatus.style.color="#f59e0b";promoStatus.textContent="Kode "+rawCode+" minimal order Rp "+p.min.toLocaleString("id-ID");}else{discount=p.type==="percent"?Math.round(subtotal*p.val/100):p.val;activeCode=rawCode;promoStatus.style.color="#4ade80";promoStatus.textContent="✅ "+p.label+" aktif (-Rp "+discount.toLocaleString("id-ID")+")";}}else{promoStatus.style.color="#f87171";promoStatus.textContent="❌ Kode promo tidak valid";}const finalTotal=Math.max(0,subtotal-discount);if(discount>0){origTotalEl.style.display="block";origTotalEl.textContent="Rp "+subtotal.toLocaleString("id-ID");}else{origTotalEl.style.display="none";}totalEl.textContent="Rp "+finalTotal.toLocaleString("id-ID");const addonCode=picked.length?picked.join(""):"none";btnEl.href="https://t.me/DMSdevOrder_bot?start=gm_"+code+"_l"+lvls+"_"+addonCode+"_"+activeCode;}pkgEl.addEventListener("change",updateGameCalc);lvlEl.addEventListener("input",updateGameCalc);addonEls.forEach(cb=>cb.addEventListener("change",updateGameCalc));promoEl.addEventListener("input",updateGameCalc);applyPromoBtn.addEventListener("click",updateGameCalc);updateGameCalc();</script></body></html>

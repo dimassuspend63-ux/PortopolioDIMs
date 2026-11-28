@@ -39,6 +39,16 @@ GAME_ADDONS = {
     "g3": ("Export ke File HTML / EXE Mandiri", 25000),
 }
 
+PROMO_CODES = {"DMS10": ("percent", 10, 0, "Diskon 10% (DMS10)"), "PELAJAR": ("percent", 15, 0, "Diskon Pelajar 15% (PELAJAR)"), "HEMAT15": ("flat", 15000, 70000, "Potongan Rp 15.000 (HEMAT15)")}
+def apply_promo(subtotal, code):
+    c = (code or "").strip().upper()
+    if c in PROMO_CODES:
+        ptype, val, min_amt, label = PROMO_CODES[c]
+        if subtotal >= min_amt:
+            disc = round(subtotal * val / 100) if ptype == "percent" else val
+            return max(0, subtotal - disc), disc, label
+    return subtotal, 0, ""
+
 TOPICS = {
     "web": "Pembuatan Website",
     "game": "Pembuatan Game Scratch / Kolaborasi",
@@ -77,6 +87,7 @@ def main_menu_buttons():
         [{"text": "🧮 Daftar Paket Web & Game", "callback_data": "menu_harga"}],
         [{"text": "📅 Booking Konsultasi 15 Menit", "callback_data": "menu_booking"}],
         [{"text": "💬 Chat / Titip Pesan ke Dimas", "callback_data": "menu_chat"}],
+        [{"text": "🎟️ Kode Promo & Diskon", "callback_data": "menu_promo"}],
         [{"text": "🎮 Showcase Game & Dukung Karya", "callback_data": "menu_game"}],
     ]
 
@@ -115,29 +126,19 @@ def parse_game_payload(raw):
     parts = raw.split("_")
     pkg_code = parts[1] if len(parts) > 1 else "gm1"
     pkg_name, base_price = GAME_PACKAGES.get(pkg_code, GAME_PACKAGES["gm1"])
-
-    extra_levels = 0
-    if len(parts) > 2 and parts[2].startswith("l"):
-        try:
-            extra_levels = int(parts[2][1:])
-        except ValueError:
-            extra_levels = 0
-
+    extra_levels = int(parts[2][1:]) if len(parts) > 2 and parts[2].startswith("l") and parts[2][1:].isdigit() else 0
     addon_str = parts[3] if len(parts) > 3 else "none"
-    picked = []
-    addon_total = 0
-    for code, (label, price) in GAME_ADDONS.items():
-        if code in addon_str:
-            picked.append(f"{label} ({format_rp(price)})")
-            addon_total += price
-
+    promo_code = parts[4] if len(parts) > 4 else "no"
+    picked = [f"{label} ({format_rp(price)})" for code, (label, price) in GAME_ADDONS.items() if code in addon_str]
+    addon_total = sum(price for code, (label, price) in GAME_ADDONS.items() if code in addon_str)
     total = base_price + (extra_levels * 15000) + addon_total
-    return (
-        f"• <b>Paket Game Scratch:</b> {pkg_name} ({format_rp(base_price)})\n"
-        f"• <b>Tambahan Level:</b> {extra_levels} level ({format_rp(extra_levels * 15000)})\n"
-        f"• <b>Fitur Tambahan:</b> {', '.join(picked) if picked else 'Standar'}\n"
-        f"• <b>Total Estimasi:</b> <b>{format_rp(total)}</b>"
-    )
+    final_total, disc, promo_label = apply_promo(total, promo_code)
+    res = f"• <b>Paket Game Scratch:</b> {pkg_name} ({format_rp(base_price)})\n• <b>Tambahan Level:</b> {extra_levels} level ({format_rp(extra_levels * 15000)})\n• <b>Fitur Tambahan:</b> {", ".join(picked) if picked else "Standar"}\n"
+    if disc > 0:
+        res += f"• <b>Subtotal:</b> <s>{format_rp(total)}</s>\n• <b>Diskon:</b> {promo_label} (-{format_rp(disc)})\n• <b>Total Akhir:</b> <b>{format_rp(final_total)}</b>"
+    else:
+        res += f"• <b>Total Estimasi:</b> <b>{format_rp(total)}</b>"
+    return res
 
 def parse_booking_payload(raw):
     parts = raw.split("_")
@@ -320,6 +321,9 @@ def handle_callback(chat_id, user, data):
             f"💬 Klik tombol di bawah untuk chat langsung ke {DIRECT_TELEGRAM}, atau ketik pesanmu di sini agar diteruskan bot ke Dimas:",
             force_reply=True
         )
+
+    elif data == "menu_promo":
+        send_msg(chat_id, "🎟️ <b>Kode Promo Aktif DMSdev</b>\n\n• <code>DMS10</code> — Diskon <b>10%</b> semua paket\n• <code>PELAJAR</code> — Diskon <b>15%</b> tugas sekolah/kuliah\n• <code>HEMAT15</code> — Potongan <b>Rp 15.000</b> (min. order Rp 70.000)\n\nMasukkan kode di kalkulator web sebelum klik kirim ke Telegram!", [[{"text": "🧮 Buka Kalkulator Game", "url": f"{PORTFOLIO_URL}/jasa-game.html#kalkulatorGame"}], [{"text": "⬅️ Kembali", "callback_data": "home"}]])
 
     elif data == "menu_game":
         send_msg(

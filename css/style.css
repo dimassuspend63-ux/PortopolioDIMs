@@ -69,14 +69,11 @@ body {
   z-index: -1;
 }
 
-body.lite-mode .bg-video,
-body.lite-mode .cursor-glow {
+body.lite-mode .bg-video, body.lite-mode .cursor-glow {
   display: none;
 }
 
-body.lite-mode .liquid-nav,
-body.lite-mode .control-pill,
-body.lite-mode .glass-card {
+body.lite-mode .liquid-nav, body.lite-mode .control-pill, body.lite-mode .glass-card {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: rgba(18, 20, 30, 0.94);
@@ -135,8 +132,7 @@ body.lite-mode .glass-card {
   transition: color 0.2s ease;
 }
 
-.nav-item:hover,
-.nav-item.active {
+.nav-item:hover, .nav-item.active {
   color: #ffffff;
 }
 
@@ -299,31 +295,6 @@ main {
   border-radius: 20px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.about-profile {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 28px;
-}
-
-.about-profile img {
-  width: 110px;
-  height: 110px;
-  border-radius: 18px;
-  object-fit: cover;
-  border: 1px solid var(--glass-border);
-}
-
-.about-profile h3 {
-  font-size: 1.4rem;
-  margin-bottom: 8px;
-}
-
-.about-profile p {
-  color: var(--muted);
-  margin-bottom: 14px;
 }
 
 .skill-chips {
@@ -553,19 +524,21 @@ footer {
 }
 
 @media (max-width: 768px) {
-  .about-profile, .game-showcase {
+.game-showcase {
     grid-template-columns: 1fr;
     flex-direction: column;
     text-align: center;
   }
-  .skill-chips {
+
+.skill-chips {
     justify-content: center;
   }
 }
 
 /* ===== Optimasi HP / perangkat lemah ===== */
+
 @media (hover: none) {
-  .cursor-glow {
+.cursor-glow {
     display: none;
   }
 }
@@ -581,26 +554,24 @@ body.lite-mode .glass-card {
   transition: none;
 }
 
-body.lite-mode .liquid-pill,
-body.lite-mode .btn-primary,
-body.lite-mode .btn-glass,
-body.lite-mode .btn-download {
+body.lite-mode .liquid-pill, body.lite-mode .btn-primary, body.lite-mode .btn-glass, body.lite-mode .btn-download {
   transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+.reveal {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  html {
+
+html {
     scroll-behavior: auto;
   }
 }
 
-
 /* === FIX LOGO DARK KNIGHT & GALERI MEDIA === */
+
 .project-card img {
   width: 100% !important;
   aspect-ratio: 1 / 1 !important;
@@ -700,9 +671,8 @@ body.lite-mode .btn-download {
 }
 
 /* === OVERRIDE FINAL: LOGO DARK KNIGHT & LIGHTBOX UTUH 100% === */
-.project-card img,
-.project-grid img,
-img[src*="dark knight"] {
+
+.project-card img, .project-grid img, img[src*="dark knight"] {
   width: 100% !important;
   height: auto !important;
   max-height: 360px !important;
@@ -722,6 +692,7 @@ img[src*="dark knight"] {
 }
 
 /* ===== Multi-halaman ===== */
+
 main > .section:first-child {
   padding-top: 120px;
 }
@@ -754,57 +725,93 @@ main > .section:first-child {
 }
 
 /* ===== Fitur tambahan ===== */
+
 .gradient-text { background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
 .card-cat { color: var(--accent); }
+
 .card-link { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600; color: #fff; text-decoration: none; opacity: 0.85; }
+
 .card-link:hover { opacity: 1; text-decoration: underline; }
 
 .btn-tg { background: linear-gradient(135deg, #229ed9, #2aabee); color: #fff; box-shadow: 0 8px 24px rgba(34, 158, 217, 0.3); }
+
 .btn-gdd { margin-top: 10px; width: 100%; }
 
 .fb-form { display: grid; gap: 12px; max-width: 520px; margin: 0 auto; text-align: left; }
+
 .fb-form input, .fb-form select, .fb-form textarea { width: 100%; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); color: var(--text); font: inherit; font-size: 14px; }
+
 .fb-form textarea { min-height: 110px; resize: vertical; }
+
 .fb-form select option { color: #07070b; }
+
 .fb-form input:focus, .fb-form select:focus, .fb-form textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 #formMsg { min-height: 20px; font-size: 13px; color: var(--muted); text-align: center; }
 
 .changelog-box { margin-top: 20px; padding: 24px 28px; }
+
 .changelog-box h3 { margin-bottom: 12px; }
+
 .log-item { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
+
 .log-item strong { color: var(--accent); min-width: 48px; }
+
 .log-item span { color: var(--muted); }
 
 .back-link { display: inline-block; margin-bottom: 16px; color: var(--muted); text-decoration: none; font-size: 14px; }
+
 .back-link:hover { color: #fff; }
+
 .detail-card { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; padding: 28px; align-items: start; }
+
 .detail-card img { width: 100%; border-radius: 14px; background: #0a0c14; object-fit: contain; max-height: 460px; cursor: zoom-in; }
+
 .detail-card h2 { font-size: 1.8rem; margin: 6px 0 10px; }
+
 .detail-card h4 { margin: 18px 0 8px; }
+
 .detail-card ul { padding-left: 18px; color: var(--muted); }
+
 .detail-desk { color: var(--muted); margin-bottom: 14px; }
+
 .detail-links { justify-content: flex-start; margin-top: 20px; }
-@media (max-width: 768px) { .detail-card { grid-template-columns: 1fr; } .detail-links { justify-content: center; } }
+
+@media (max-width: 768px) {
+.detail-card { grid-template-columns: 1fr; }
+
+.detail-links { justify-content: center; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  .liquid-nav { view-transition-name: nav; }
-  .floating-controls { view-transition-name: ctrl; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+@view-transition { navigation: auto; }
+
+.liquid-nav { view-transition-name: nav; }
+
+.floating-controls { view-transition-name: ctrl; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
 }
 
 .apk-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); font-size: 13px; color: var(--muted); text-align: left; }
+
 .apk-note strong { color: #fff; }
+
 .apk-note ol { padding-left: 18px; margin-top: 6px; }
+
 .apk-note li { margin-bottom: 4px; }
 
 .apk-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); font-size: 13px; color: var(--muted); }
+
 .apk-note strong { color: var(--text); }
+
 .apk-note ol { padding-left: 18px; margin-top: 6px; }
+
 .apk-note li { margin-bottom: 4px; }
 
-
 /* === BRAND LOGO DMSDEV === */
+
 .hero-brand-logo {
   width: 210px;
   max-width: 78vw;
@@ -832,8 +839,8 @@ main > .section:first-child {
   object-fit: cover;
 }
 
-
 /* === MONETISASI & OPEN JASA === */
+
 .monetize-box {
   max-width: 760px;
   margin: 24px auto 0;
@@ -866,33 +873,6 @@ main > .section:first-child {
   border-radius: 999px;
 }
 
-.service-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  margin: 16px 0 20px;
-}
-
-.service-item {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 14px;
-}
-
-.service-item h4 {
-  font-size: 0.95rem;
-  margin-bottom: 4px;
-  color: #f4f4f5;
-}
-
-.service-item p {
-  font-size: 0.84rem;
-  color: #a1a1aa;
-  margin: 0;
-  line-height: 1.5;
-}
-
 .btn-support {
   display: inline-flex;
   align-items: center;
@@ -914,8 +894,8 @@ main > .section:first-child {
   box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
 }
 
-
 /* === FITUR LENGKAP: SEARCH, FAQ, DEVLOG, ANTISPAM === */
+
 .hp-field {
   position: absolute !important;
   left: -9999px !important;
@@ -1070,8 +1050,8 @@ main > .section:first-child {
   border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
-
 /* === FITUR LANJUTAN: AVAILABILITY, SCRATCH EMBED, KALKULATOR, LIGHT MODE === */
+
 .availability-badge {
   display: inline-flex;
   align-items: center;
@@ -1137,83 +1117,9 @@ main > .section:first-child {
   border: 0;
 }
 
-.price-tag {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 3px 10px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.14);
-}
-
-.calc-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin: 14px 0;
-}
-
-.calc-control {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(15, 23, 42, 0.75);
-  color: #f4f4f5;
-  font-size: 0.9rem;
-  margin-top: 6px;
-}
-
-.calc-check-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.calc-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  font-size: 0.84rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-}
-
-.estimate-result {
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
-}
-
 /* Chip teknologi di halaman detail rata kiri, sejajar dengan teks */
+
 .detail-card .skill-chips {
   justify-content: flex-start;
   margin: 6px 0 4px;
-}
-
-/* ===== Halaman Jasa Game ===== */
-.jasa-card {
-  padding: 28px 20px;
-}
-
-.jasa-card + .jasa-card {
-  margin-top: 20px;
-}
-
-.jasa-card h2 {
-  line-height: 1.3;
-  margin-bottom: 12px;
 }

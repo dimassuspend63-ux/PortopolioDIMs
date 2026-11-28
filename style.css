@@ -792,3 +792,13 @@ main > .section:first-child {
   .floating-controls { view-transition-name: ctrl; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
 }
+
+.apk-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); font-size: 13px; color: var(--muted); text-align: left; }
+.apk-note strong { color: #fff; }
+.apk-note ol { padding-left: 18px; margin-top: 6px; }
+.apk-note li { margin-bottom: 4px; }
+
+.apk-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); font-size: 13px; color: var(--muted); }
+.apk-note strong { color: var(--text); }
+.apk-note ol { padding-left: 18px; margin-top: 6px; }
+.apk-note li { margin-bottom: 4px; }

@@ -12,8 +12,7 @@
   <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
   <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=12">
-  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -33,8 +32,7 @@
     <a href="proyek.html" class="nav-item" data-section="proyek">Proyek</a>
     <a href="galeri.html" class="nav-item" data-section="galeri">Galeri</a>
     <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
-    <a href="jasa-game.html" class="nav-item" style="text-decoration:none;white-space:nowrap;">Jasa Game</a>
-        <a href="kontak.html" class="nav-item active" data-section="kontak">Kontak</a>
+    <a href="kontak.html" class="nav-item active" data-section="kontak">Kontak</a>
   </nav>
 
   <div class="floating-controls">
@@ -65,7 +63,7 @@
           <button class="btn-primary" id="copyEmailBtn" data-email="dimassuspend63@gmail.com">
             Salin Email (dimassuspend63@gmail.com)
           </button>
-          <a class="btn-primary btn-tg" id="tgBtn" href="https://t.me/DMsDev" target="_blank" rel="noopener">Telegram</a>
+          <a class="btn-primary btn-tg" id="tgBtn" href="https://t.me/dsstudioid" target="_blank" rel="noopener">Telegram</a>
           <a href="https://github.com/dimassuspend63-ux" target="_blank" rel="noopener" class="btn-glass">
             GitHub Profile
           </a>
@@ -76,7 +74,6 @@
         <h2>Kritik & Saran</h2>
         <p>Ada bug di Rimba Angker, saran untuk web ini, atau ajakan kerja sama? Tulis di sini.</p>
         <form id="feedbackForm" class="fb-form">
-        <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input name="nama" placeholder="Nama" required maxlength="60">
           <select name="topik"><option>Rimba Angker</option><option>Website</option><option>Kerja sama</option><option>Lainnya</option></select>
           <textarea name="pesan" placeholder="Pesan kamu" required maxlength="1000"></textarea>
@@ -85,146 +82,10 @@
         </form>
       </div>
     </section>
-  
-      <div class="glass-card monetize-box">
-        <div class="monetize-header">
-          <h3 style="margin: 0; font-size: 1.2rem;">💻 Open Jasa Pembuatan Website</h3>
-          <span class="status-open">● OPEN ORDER</span>
-        </div>
-        <p style="font-size: 0.92rem; color: #d4d4d8; line-height: 1.65; margin: 0;">
-          Butuh website ringan, cepat, dan tampil modern di HP maupun desktop? Saya menerima jasa pembuatan web dengan harga ramah pelajar &amp; komunitas:
-        </p>
-        <div class="service-list">
-          <div class="service-item">
-            <h4>Web Portofolio / CV</h4><span class="price-tag">Mulai Rp 75.000</span>
-            <p>Cocok untuk pelajar, mahasiswa, atau kreator yang ingin menampilkan karya secara online.</p>
-          </div>
-          <div class="service-item">
-            <h4>Web Squad / Komunitas</h4><span class="price-tag">Mulai Rp 100.000</span>
-            <p>Halaman profil tim game, roster anggota, galeri mabar, dan info turnamen.</p>
-          </div>
-          <div class="service-item">
-            <h4>Landing Page Simpel</h4><span class="price-tag">Mulai Rp 50.000</span>
-            <p>Halaman promosi produk, tugas sekolah, atau tautan bio bisnis yang responsif.</p>
-          </div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <a href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" class="btn-primary">
-            Pesan via Telegram
-          </a>
-          <a href="https://sociabuzz.com/dxalvador1" target="_blank" rel="noopener noreferrer" class="btn-support">
-            Traktir / Dukung Dev
-          </a>
-        </div>
-      </div>
-
-  
-      
-      <div class="glass-card monetize-box" id="kalkulatorJasa">
-        <div class="monetize-header">
-          <h3 style="margin: 0; font-size: 1.15rem;">🧮 Kalkulator Estimasi &amp; Booking Diskusi 15 Menit</h3>
-          <a href="#kalkulatorJasa" class="availability-badge" style="margin: 0;"><span class="pulse-dot"></span> Slot Minggu Ini Tersedia</a>
-        </div>
-        <p style="font-size: 0.9rem; color: #d4d4d8; margin-bottom: 12px;">
-          Hitung perkiraan biaya pembuatan website atau jadwalkan obrolan singkat 15 menit via Telegram tanpa bolak-balik tanya format:
-        </p>
-
-        <div class="calc-grid">
-          <div>
-            <label style="font-size: 0.84rem; font-weight: 600;">Jenis Website</label>
-            <select id="calcType" class="calc-control">
-              <option value="50000" data-name="Landing Page / Bio Link">Landing Page / Bio Link (Rp 50.000)</option>
-              <option value="75000" data-name="Web Portofolio / CV" selected>Web Portofolio / CV (Rp 75.000)</option>
-              <option value="100000" data-name="Web Squad / Komunitas">Web Squad / Komunitas (Rp 100.000)</option>
-              <option value="150000" data-name="Web Multi-Halaman Custom">Web Multi-Halaman Custom (Rp 150.000)</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size: 0.84rem; font-weight: 600;">Tambahan Halaman (+Rp 20.000/hal)</label>
-            <input type="number" id="calcExtraPages" class="calc-control" min="0" max="15" value="0">
-          </div>
-        </div>
-
-        <div class="calc-check-row">
-          <label class="calc-check"><input type="checkbox" class="calc-addon" value="25000" data-label="Animasi Interaktif & Audio"> + Animasi Interaktif &amp; Audio (Rp 25rb)</label>
-          <label class="calc-check"><input type="checkbox" class="calc-addon" value="20000" data-label="Galeri Foto/Video Lightbox"> + Galeri Foto/Video (Rp 20rb)</label>
-          <label class="calc-check"><input type="checkbox" class="calc-addon" value="15000" data-label="Deploy Vercel + Setup SEO"> + Deploy Vercel &amp; SEO Dasar (Rp 15rb)</label>
-        </div>
-
-        <div class="estimate-result">
-          <div>
-            <div style="font-size: 0.8rem; opacity: 0.85;">Estimasi Biaya Mulai Dari:</div>
-            <div id="calcTotalText" style="font-size: 1.3rem; font-weight: 800; color: #38bdf8;">Rp 75.000</div>
-          </div>
-          <a id="calcOrderBtn" href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" class="btn-primary">
-            Kirim Estimasi ke Telegram →
-          </a>
-        </div>
-
-        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 20px 0;">
-
-        <h4 style="margin: 0 0 10px; font-size: 1rem;">📅 Booking Sesi Perkenalan / Konsultasi 15 Menit</h4>
-        <div class="calc-grid">
-          <div>
-            <label style="font-size: 0.84rem;">Pilih Hari</label>
-            <input type="date" id="bookDate" class="calc-control">
-          </div>
-          <div>
-            <label style="font-size: 0.84rem;">Pilih Jam (WIB)</label>
-            <select id="bookTime" class="calc-control">
-              <option value="16:00 WIB">16:00 WIB (Sore)</option>
-              <option value="19:30 WIB" selected>19:30 WIB (Malam)</option>
-              <option value="20:30 WIB">20:30 WIB (Malam)</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size: 0.84rem;">Topik Diskusi</label>
-            <select id="bookTopic" class="calc-control">
-              <option value="Pembuatan Website">Pembuatan Website</option>
-              <option value="Kolaborasi Proyek / Game">Kolaborasi Proyek / Game</option>
-              <option value="Tanya Jawab / Rekrutmen">Tanya Jawab / Rekrutmen</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top: 12px;">
-          <a id="bookNowBtn" href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" class="btn-support">
-            Konfirmasi Jadwal 15 Menit via Telegram
-          </a>
-        </div>
-      </div>
-
-      <section class="faq-section">
-        <h3>❓ Pertanyaan Umum (FAQ)</h3>
-        <details class="faq-item" open>
-          <summary>Berapa lama proses pembuatan website di DMSdev?</summary>
-          <div class="faq-answer">
-            Untuk landing page atau web portofolio simpel biasanya selesai dalam <strong>2–4 hari kerja</strong> setelah materi (teks, foto, dan referensi warna) terkumpul.
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Apakah sudah termasuk hosting dan link online?</summary>
-          <div class="faq-answer">
-            Ya, website dapat langsung di-deploy gratis menggunakan <strong>Vercel / GitHub Pages</strong> lengkap dengan sertifikat SSL (HTTPS) sehingga siap dibagikan lewat link.
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Bagaimana cara memesan jasa atau berdiskusi?</summary>
-          <div class="faq-answer">
-            Kamu bisa langsung mengirim pesan lewat Telegram <a href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;">t.me/DMsDev</a> dengan menjelaskan konsep website yang diinginkan.
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Apakah mendapatkan revisi setelah website jadi?</summary>
-          <div class="faq-answer">
-            Tentu, tersedia revisi minor gratis (perubahan teks, gambar, atau penyesuaian warna) setelah pratinjau pertama dikirimkan.
-          </div>
-        </details>
-      </section>
-
   </main>
 
   <footer>
-    <p><span class="footer-brand"><img src="assets/foto/logo-dmsdev.jpg" alt="DMSdev"> © 2026 DMSdev</span> — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
+    <p>© 2026 DMSdev — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
   </footer>
 
   <div class="lightbox" id="lightbox">
@@ -233,8 +94,8 @@
 
   <div class="toast" id="toast">Email berhasil disalin!</div>
 
-  <script src="js/site-config.js?v=7"></script>
-  <script src="js/script.js?v=9"></script>
-  <script src="js/fitur.js?v=14"></script>
+  <script src="site-config.js"></script>
+  <script src="script.js"></script>
+  <script src="fitur.js"></script>
 </body>
 </html>

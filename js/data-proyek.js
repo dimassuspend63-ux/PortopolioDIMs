@@ -15,7 +15,7 @@ const PROYEK = {
     img: "assets/foto/DMsDevPortofolio.jpeg",
     desk: "Website portofolio pribadi dengan desain Liquid Glass dan animasi interaktif berbasis web statis.",
     tech: ["HTML5", "CSS3", "JavaScript", "Vercel"],
-    fitur: ["Desain Liquid Glass dengan navigasi kapsul interaktif", "Mode Ringan untuk mematikan video latar dan blur di HP lemah", "Galeri multimedia dengan video musik, musik latar, dan lightbox foto", "Struktur multi-halaman"],
+    fitur: ["Desain Liquid Glass dengan navigasi kapsul interaktif", "Mode Ringan untuk mematikan video latar dan blur di HP lemah", "Galeri dengan musik latar dan lightbox foto", "Struktur multi-halaman"],
     tantangan: "Menjaga efek blur dan video latar tetap mulus di HP berspesifikasi rendah. Solusinya Mode Ringan.",
     links: [{"label": "Kunjungi Website", "url": "https://portofoliodms.vercel.app"}, {"label": "Source Code GitHub", "url": "https://github.com/dimassuspend63-ux/PortopolioDIMs"}]
   },

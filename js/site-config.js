@@ -7,3 +7,5 @@ window.SITE = {
     // Tambah di atas, contoh: { v: 'v1.1', info: 'Perbaikan bug dan peningkatan performa.' },
   ]
 };
+
+window.DMS_TELEGRAM_BOT = ""; // Isi username bot tanpa @, contoh: "DMSdevOrder_bot"

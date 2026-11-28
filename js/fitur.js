@@ -51,32 +51,7 @@
 })();
 
 
-// === DARK / LIGHT MODE TOGGLE ===
-(function () {
-  const themeBtn = document.getElementById("themeToggle");
-  function applyTheme(mode) {
-    const isLight = mode === "light";
-    document.body.classList.toggle("light-mode", isLight);
-    if (themeBtn) {
-      themeBtn.textContent = isLight ? "☀️ Tema: Terang" : "🌙 Tema: Gelap";
-      themeBtn.classList.toggle("active", isLight);
-    }
-  }
-
-  let savedTheme = "dark";
-  try {
-    savedTheme = localStorage.getItem("dms_theme") || "dark";
-  } catch (e) {}
-  applyTheme(savedTheme);
-
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const next = document.body.classList.contains("light-mode") ? "dark" : "light";
-      try { localStorage.setItem("dms_theme", next); } catch (e) {}
-      applyTheme(next);
-    });
-  }
-})();
+try { localStorage.removeItem("dms_theme"); document.body.classList.remove("light-mode"); } catch (e) {}
 
 // === INTERACTIVE SCRATCH EMBED DI DETAIL PROYEK ===
 (function () {
@@ -117,7 +92,7 @@
   }
 })();
 
-// === KALKULATOR ESTIMASI JASA & BOOKING 15 MENIT ===
+// === KALKULATOR ESTIMASI JASA & BOOKING 15 MENIT (TERHUBUNG KE BOT TELEGRAM) ===
 (function () {
   const typeEl = document.getElementById("calcType");
   const pagesEl = document.getElementById("calcExtraPages");
@@ -125,18 +100,35 @@
   const totalEl = document.getElementById("calcTotalText");
   const orderBtn = document.getElementById("calcOrderBtn");
 
+  function getBotUsername() {
+    return (window.DMS_TELEGRAM_BOT || "").replace(/^@/, "").trim();
+  }
+
+  function buildTelegramUrl(startPayload, fallbackText) {
+    const botUser = getBotUsername();
+    if (botUser) {
+      return `https://t.me/${botUser}?start=${encodeURIComponent(startPayload)}`;
+    }
+    return `https://t.me/DMsDev?text=${encodeURIComponent(fallbackText)}`;
+  }
+
   function updateEstimate() {
     if (!typeEl || !totalEl || !orderBtn) return;
     const base = parseInt(typeEl.value || "0", 10);
+    const pkgCodeMap = { "50000": "lp", "75000": "pf", "100000": "sq", "150000": "ct" };
+    const pkgCode = pkgCodeMap[String(base)] || "pf";
     const typeName = typeEl.options[typeEl.selectedIndex]?.dataset?.name || "Website";
     const extraPages = Math.max(0, parseInt(pagesEl?.value || "0", 10));
+
     let addonsTotal = 0;
     const pickedAddons = [];
+    const addonCodes = [];
 
-    addonEls.forEach((cb) => {
+    addonEls.forEach((cb, idx) => {
       if (cb.checked) {
         addonsTotal += parseInt(cb.value || "0", 10);
         pickedAddons.push(cb.dataset.label);
+        addonCodes.push("a" + (idx + 1));
       }
     });
 
@@ -144,13 +136,22 @@
     const formatted = "Rp " + total.toLocaleString("id-ID");
     totalEl.textContent = formatted;
 
-    const msg =
-      `Halo Dimas (DMSdev), saya tertarik pesan jasa web:%0A` +
-      `• Paket: ${encodeURIComponent(typeName)}%0A` +
-      `• Tambahan Halaman: ${extraPages}%0A` +
-      `• Fitur Tambahan: ${encodeURIComponent(pickedAddons.length ? pickedAddons.join(", ") : "Standar")}%0A` +
-      `• Estimasi Awal: ${encodeURIComponent(formatted)}`;
-    orderBtn.href = `https://t.me/DMsDev?text=${msg}`;
+    // Payload ringkas (maks 64 karakter) untuk dibaca otomatis oleh Bot Telegram
+    const addonPart = addonCodes.length ? addonCodes.join("") : "none";
+    const payload = `ord_${pkgCode}_p${extraPages}_${addonPart}`;
+
+    const fallbackMsg =
+      `Halo Dimas (DMSdev), saya tertarik pesan jasa web:
+` +
+      `• Paket: ${typeName}
+` +
+      `• Tambahan Halaman: ${extraPages}
+` +
+      `• Fitur Tambahan: ${pickedAddons.length ? pickedAddons.join(", ") : "Standar"}
+` +
+      `• Estimasi Awal: ${formatted}`;
+
+    orderBtn.href = buildTelegramUrl(payload, fallbackMsg);
   }
 
   if (typeEl) {
@@ -172,20 +173,38 @@
 
   function updateBookingLink() {
     if (!bookBtn) return;
-    const d = bookDate?.value || "Fleksibel";
+    const d = bookDate?.value || "fleksibel";
     const t = bookTime?.value || "19:30 WIB";
+    const tCode = t.replace(/[^0-9]/g, "") || "1930";
     const topic = bookTopic?.value || "Pembuatan Website";
-    const text =
-      `Halo Dimas, saya ingin booking sesi diskusi 15 menit:%0A` +
-      `• Tanggal: ${encodeURIComponent(d)}%0A` +
-      `• Jam: ${encodeURIComponent(t)}%0A` +
-      `• Topik: ${encodeURIComponent(topic)}`;
-    bookBtn.href = `https://t.me/DMsDev?text=${text}`;
+    const topicCode = topic.toLowerCase().includes("game") ? "game" : (topic.toLowerCase().includes("rekrut") ? "chat" : "web");
+
+    const payload = `book_${d}_${tCode}_${topicCode}`;
+    const fallbackText =
+      `Halo Dimas, saya ingin booking sesi diskusi 15 menit:
+` +
+      `• Tanggal: ${d}
+` +
+      `• Jam: ${t}
+` +
+      `• Topik: ${topic}`;
+
+    bookBtn.href = buildTelegramUrl(payload, fallbackText);
   }
 
   if (bookBtn) {
     [bookDate, bookTime, bookTopic].forEach((el) => el && el.addEventListener("change", updateBookingLink));
     updateBookingLink();
+  }
+
+  // Arahkan tombol "Pesan via Telegram" di kartu layanan ke bot jika bot sudah diatur
+  const botUser = getBotUsername();
+  if (botUser) {
+    document.querySelectorAll('a[href="https://t.me/DMsDev"]').forEach((a) => {
+      if (a.textContent.toLowerCase().includes("pesan")) {
+        a.href = `https://t.me/${botUser}?start=jasa`;
+      }
+    });
   }
 })();
 

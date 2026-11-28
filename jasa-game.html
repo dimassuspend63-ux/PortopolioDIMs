@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portofolio Dimas Abdurahman (DMSdev) — web developer dan indie game creator dari Cianjur. Download game Android Rimba Angker.">
+  <meta name="theme-color" content="#07070b">
+  <title>Jasa Game Scratch — DMSdev</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kontak — DMSdev">
+  <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
+  <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/style.css?v=12">
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <video class="bg-video" id="bgVideo" muted loop playsinline preload="none" data-src="assets/video/galaxy.mp4"></video>
+  <div class="bg-overlay"></div>
+
+  <audio id="bgAudio" loop preload="none">
+    <source src="assets/audio/space.mp3" type="audio/mpeg">
+  </audio>
+
+  <nav class="liquid-nav" id="liquidNav">
+    <div class="liquid-pill" id="liquidPill"></div>
+    <a href="index.html" class="nav-item" data-section="beranda">Beranda</a>
+    <a href="tentang.html" class="nav-item" data-section="tentang">Tentang</a>
+    <a href="proyek.html" class="nav-item" data-section="proyek">Proyek</a>
+    <a href="galeri.html" class="nav-item" data-section="galeri">Galeri</a>
+    <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
+    <a href="jasa-game.html" class="nav-item active" style="text-decoration:none;white-space:nowrap;">Jasa Game</a>
+        <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
+  </nav>
+
+  <div class="floating-controls">
+    <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
+      <span class="dot"></span>
+      <span id="liteLabel">Mode Ringan: Off</span>
+    </button>
+    <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
+      <span class="dot"></span>
+      <span id="accentLabel">Warna: Indigo</span>
+    </button>
+    <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
+      <span id="trackName">Space</span>
+    </button>
+    <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
+      <span class="dot" id="audioDot"></span>
+      <span id="audioLabel">Audio: Off</span>
+    </button>
+  </div>
+
+  <main>
+  <div class="section">
+
+  <section class="glass-card jasa-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+      <h2 style="margin:0;">🕹️ Open Jasa Pembuatan Game Scratch</h2>
+      <span class="badge-open" style="background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(52,211,153,0.4);padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;">OPEN ORDER</span>
+    </div>
+    <p style="opacity:0.86;line-height:1.6;margin-bottom:18px;">
+      Butuh game edukasi, tugas sekolah/kuliah, atau game arcade ringan berbasis Scratch? Dibuat rapi lengkap dengan karakter, logika level, musik latar, dan siap dimainkan di browser maupun ekspor HTML/EXE.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px;">
+      <div class="service-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;">
+        <h3 style="margin:0 0 8px;">Mini / Edukasi (1 Level)</h3>
+        <span style="display:inline-block;background:rgba(14,165,233,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.35);padding:3px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:10px;">Mulai Rp 50.000</span>
+        <p style="margin:0;font-size:0.88rem;opacity:0.82;line-height:1.5;">Cocok untuk kuis interaktif, tugas sekolah, atau simulasi 1 stage lengkap file proyek .sb3.</p>
+      </div>
+
+      <div class="service-item" style="background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.45);border-radius:14px;padding:16px;">
+        <h3 style="margin:0 0 8px;">Custom Terima Beres</h3>
+        <span style="display:inline-block;background:rgba(56,189,248,0.25);color:#7dd3fc;border:1px solid rgba(56,189,248,0.5);padding:3px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:10px;">Rp 70.000 • Maks. 10 Hari</span>
+        <p style="margin:0;font-size:0.88rem;opacity:0.9;line-height:1.5;">Konsep bebas sesuai permintaanmu, <b>sudah termasuk musik background</b>, siap beres maksimal 10 hari.</p>
+      </div>
+
+      <div class="service-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;">
+        <h3 style="margin:0 0 8px;">Arcade / Endless</h3>
+        <span style="display:inline-block;background:rgba(14,165,233,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.35);padding:3px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:10px;">Mulai Rp 85.000</span>
+        <p style="margin:0;font-size:0.88rem;opacity:0.82;line-height:1.5;">Sistem skor & tingkat kesulitan bertahap, animasi rintangan, layar Start dan Game Over.</p>
+      </div>
+
+      <div class="service-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;">
+        <h3 style="margin:0 0 8px;">Petualangan Multi-Stage</h3>
+        <span style="display:inline-block;background:rgba(14,165,233,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.35);padding:3px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:10px;">Mulai Rp 130.000</span>
+        <p style="margin:0;font-size:0.88rem;opacity:0.82;line-height:1.5;">Multi-level + Boss / misi cerita, custom sprite pixel/2D, dan revisi alur gameplay 2x.</p>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;">
+      <a href="https://t.me/DMSdevOrder_bot?start=jasagame" target="_blank" rel="noopener" style="flex:1;min-width:190px;text-align:center;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;text-decoration:none;">Pesan Game via Telegram</a>
+      <a href="https://sociabuzz.com/dxalvador1" target="_blank" rel="noopener" style="flex:1;min-width:190px;text-align:center;padding:12px 18px;border-radius:12px;background:#10b981;color:#fff;font-weight:700;text-decoration:none;">Traktir / Dukung Dev</a>
+    </div>
+  </section>
+
+  <section class="glass-card jasa-card" id="kalkulatorGame">
+    <h2 style="margin-top:0;">🧮 Kalkulator Estimasi Game Scratch</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px;">
+      <div>
+        <label style="display:block;font-size:0.85rem;margin-bottom:6px;opacity:0.85;">Pilih Jenis Game</label>
+        <select id="gamePkg" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;">
+          <option value="gm1" data-price="50000">Mini / Edukasi 1 Level (Rp 50.000)</option>
+          <option value="gm4" data-price="70000" selected>Custom Terima Beres +Musik (Rp 70.000)</option>
+          <option value="gm2" data-price="85000">Arcade / Endless (Rp 85.000)</option>
+          <option value="gm3" data-price="130000">Petualangan Multi-Stage (Rp 130.000)</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block;font-size:0.85rem;margin-bottom:6px;opacity:0.85;">Tambahan Level (+Rp 15.000/lvl)</label>
+        <input type="number" id="extraLevels" min="0" max="15" value="0" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;box-sizing:border-box;">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;">
+      <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);cursor:pointer;">
+        <input type="checkbox" class="game-addon" id="bgmCheck" value="g1" data-price="15000">
+        <span id="bgmLabel" style="font-size:0.86rem;">+ Custom BGM & SFX (Rp 15rb)</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);cursor:pointer;">
+        <input type="checkbox" class="game-addon" value="g2" data-price="20000">
+        <span style="font-size:0.86rem;">+ Nyawa, High Score & Menu (Rp 20rb)</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);cursor:pointer;">
+        <input type="checkbox" class="game-addon" value="g3" data-price="25000">
+        <span style="font-size:0.86rem;">+ Export HTML / EXE Mandiri (Rp 25rb)</span>
+      </label>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-size:0.85rem;margin-bottom:6px;opacity:0.85;">Kode Promo / Diskon (Opsional)</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="promoCode" placeholder="DMS10 / PELAJAR / HEMAT15" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;text-transform:uppercase;">
+        <button type="button" id="applyPromoBtn" style="padding:0 16px;border-radius:10px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Pakai</button>
+      </div>
+      <small id="promoStatus" style="display:block;margin-top:6px;color:#94a3b8;font-size:0.8rem;">Promo: <b>DMS10</b> (10%), <b>PELAJAR</b> (15%), <b>HEMAT15</b> (potongan Rp 15rb min. Rp 70rb)</small>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.1);">
+      <div>
+        <div style="font-size:0.8rem;opacity:0.75;">Estimasi Biaya Total:</div>
+        <div id="origTotal" style="font-size:0.85rem;color:#94a3b8;text-decoration:line-through;display:none;"></div>
+        <div id="gameTotal" style="font-size:1.35rem;font-weight:800;color:#38bdf8;">Rp 70.000</div>
+      </div>
+      <a id="btnSendGameTg" href="https://t.me/DMSdevOrder_bot?start=gm_gm4_l0_none_no" target="_blank" rel="noopener" style="padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-weight:700;text-decoration:none;">Kirim Estimasi ke Telegram →</a>
+    </div>
+  </section>
+
+  <script>
+  (function(){
+    const pkgEl=document.getElementById("gamePkg"),lvlEl=document.getElementById("extraLevels"),addonEls=document.querySelectorAll(".game-addon"),bgmCheck=document.getElementById("bgmCheck"),bgmLabel=document.getElementById("bgmLabel"),promoEl=document.getElementById("promoCode"),applyPromoBtn=document.getElementById("applyPromoBtn"),promoStatus=document.getElementById("promoStatus"),origTotalEl=document.getElementById("origTotal"),totalEl=document.getElementById("gameTotal"),btnEl=document.getElementById("btnSendGameTg");
+    const PROMOS={"DMS10":{type:"percent",val:10,label:"Diskon 10% (DMS10)"},"PELAJAR":{type:"percent",val:15,label:"Diskon Pelajar 15% (PELAJAR)"},"HEMAT15":{type:"flat",val:15000,min:70000,label:"Potongan Rp 15.000 (HEMAT15)"}};
+    function updateGameCalc(){
+      const opt=pkgEl.options[pkgEl.selectedIndex],code=opt.value,base=parseInt(opt.dataset.price,10)||50000,lvls=Math.max(0,parseInt(lvlEl.value,10)||0);
+      if(code==="gm4"){bgmCheck.checked=false;bgmCheck.disabled=true;bgmLabel.textContent="Musik Background (Gratis Paket Custom)";}
+      else{bgmCheck.disabled=false;bgmLabel.textContent="+ Custom BGM & SFX (Rp 15rb)";}
+      let addonTotal=0;const picked=[];
+      addonEls.forEach(cb=>{if(cb.checked&&!cb.disabled){addonTotal+=parseInt(cb.dataset.price,10)||0;picked.push(cb.value);}});
+      const subtotal=base+(lvls*15000)+addonTotal,rawCode=(promoEl.value||"").trim().toUpperCase();
+      let discount=0,activeCode="no";
+      if(!rawCode){promoStatus.style.color="#94a3b8";promoStatus.innerHTML="Promo: <b>DMS10</b> (10%), <b>PELAJAR</b> (15%), <b>HEMAT15</b> (potongan Rp 15rb min. Rp 70rb)";}
+      else if(PROMOS[rawCode]){const p=PROMOS[rawCode];if(p.min&&subtotal<p.min){promoStatus.style.color="#f59e0b";promoStatus.textContent="Kode "+rawCode+" minimal order Rp "+p.min.toLocaleString("id-ID");}else{discount=p.type==="percent"?Math.round(subtotal*p.val/100):p.val;activeCode=rawCode;promoStatus.style.color="#4ade80";promoStatus.textContent="✅ "+p.label+" aktif (-Rp "+discount.toLocaleString("id-ID")+")";}}
+      else{promoStatus.style.color="#f87171";promoStatus.textContent="❌ Kode promo tidak valid";}
+      const finalTotal=Math.max(0,subtotal-discount);
+      if(discount>0){origTotalEl.style.display="block";origTotalEl.textContent="Rp "+subtotal.toLocaleString("id-ID");}else{origTotalEl.style.display="none";}
+      totalEl.textContent="Rp "+finalTotal.toLocaleString("id-ID");
+      const addonCode=picked.length?picked.join(""):"none";
+      btnEl.href="https://t.me/DMSdevOrder_bot?start=gm_"+code+"_l"+lvls+"_"+addonCode+"_"+activeCode;
+    }
+    pkgEl.addEventListener("change",updateGameCalc);lvlEl.addEventListener("input",updateGameCalc);addonEls.forEach(cb=>cb.addEventListener("change",updateGameCalc));promoEl.addEventListener("input",updateGameCalc);applyPromoBtn.addEventListener("click",updateGameCalc);updateGameCalc();
+  })();
+  </script>
+  </div>
+</main>
+
+  <footer>
+    <p><span class="footer-brand"><img src="assets/foto/logo-dmsdev.jpg" alt="DMSdev"> © 2026 DMSdev</span> — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Preview" id="lightboxImg">
+  </div>
+
+  <div class="toast" id="toast">Email berhasil disalin!</div>
+
+  <script src="js/site-config.js?v=7"></script>
+  <script src="js/script.js?v=9"></script>
+  <script src="js/fitur.js?v=14"></script>
+</body>
+</html>

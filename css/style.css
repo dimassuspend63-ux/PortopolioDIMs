@@ -1203,3 +1203,17 @@ main > .section:first-child {
   justify-content: flex-start;
   margin: 6px 0 4px;
 }
+
+/* ===== Halaman Jasa Game ===== */
+.jasa-card {
+  padding: 28px 20px;
+}
+
+.jasa-card + .jasa-card {
+  margin-top: 20px;
+}
+
+.jasa-card h2 {
+  line-height: 1.3;
+  margin-bottom: 12px;
+}

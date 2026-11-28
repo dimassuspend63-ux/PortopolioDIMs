@@ -5,7 +5,7 @@ Catatan pribadi untuk mengelola web portofolio. **Jangan tulis token, password, 
 ## Alamat
 - Web: https://portofoliodms.vercel.app
 - Repo: https://github.com/dimassuspend63-ux/PortopolioDIMs
-- Telegram: https://t.me/dsstudioid
+- Telegram: https://t.me/DMsDev
 
 ## Struktur folder
 - `index.html`, `tentang.html`, `proyek.html`, `galeri.html`, `game.html`, `kontak.html`: halaman web

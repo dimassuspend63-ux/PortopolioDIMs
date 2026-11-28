@@ -8,12 +8,26 @@ function movePill(el) {
   pill.style.transform = `translate3d(${el.offsetLeft - 6}px, 0, 0)`;
 }
 
+function getCurrentActive() {
+  let active = document.querySelector('.nav-item.active');
+  if (!active && navItems.length) {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    active = Array.from(navItems).find(i => i.getAttribute('href') === page) || navItems[0];
+    if (active) active.classList.add('active');
+  }
+  return active;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  movePill(getCurrentActive());
+});
+
 window.addEventListener('load', () => {
-  movePill(document.querySelector('.nav-item.active') || navItems[0]);
+  movePill(getCurrentActive());
 });
 
 window.addEventListener('resize', () => {
-  movePill(document.querySelector('.nav-item.active') || navItems[0]);
+  movePill(getCurrentActive());
 });
 
 navItems.forEach(item => {
@@ -25,9 +39,11 @@ navItems.forEach(item => {
   });
 });
 
-nav.addEventListener('mouseleave', () => {
-  movePill(document.querySelector('.nav-item.active') || navItems[0]);
-});
+if (nav) {
+  nav.addEventListener('mouseleave', () => {
+    movePill(getCurrentActive());
+  });
+}
 
 const sections = document.querySelectorAll('section[id]');
 const progressBar = document.getElementById('scrollProgress');
@@ -37,7 +53,7 @@ window.addEventListener('scroll', () => {
   if (!scrollTicking) {
     requestAnimationFrame(() => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0) {
+      if (maxScroll > 0 && progressBar) {
         progressBar.style.width = `${(window.scrollY / maxScroll) * 100}%`;
       }
       let current = '';
@@ -47,11 +63,11 @@ window.addEventListener('scroll', () => {
         }
       });
       if (current) {
-        navItems.forEach(item => {
-          item.classList.toggle('active', item.dataset.section === current);
-        });
-        const active = document.querySelector('.nav-item.active');
-        if (active && !nav.matches(':hover')) movePill(active);
+        const matched = Array.from(navItems).find(i => i.dataset.section === current);
+        if (matched) {
+          navItems.forEach(item => item.classList.toggle('active', item === matched));
+          if (nav && !nav.matches(':hover')) movePill(matched);
+        }
       }
       scrollTicking = false;
     });

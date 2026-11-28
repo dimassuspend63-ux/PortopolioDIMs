@@ -258,3 +258,91 @@ document.addEventListener('click', e => {
     } catch (e) {}
   });
 })();
+
+
+// === ANDROID TOUCH-FOLLOW LIQUID GLASS ===
+(function () {
+  if (!nav || !pill || !navItems.length) return;
+
+  let isTouching = false;
+  let hasDragged = false;
+  let startX = 0;
+  let hoveredItem = null;
+
+  function findItemAtX(clientX) {
+    const navRect = nav.getBoundingClientRect();
+    const relX = clientX - navRect.left + nav.scrollLeft;
+    let closest = navItems[0];
+    let minDist = Infinity;
+
+    navItems.forEach((item) => {
+      const center = item.offsetLeft + item.offsetWidth / 2;
+      const dist = Math.abs(relX - center);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = item;
+      }
+    });
+    return closest;
+  }
+
+  nav.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    isTouching = true;
+    hasDragged = false;
+    startX = e.touches[0].clientX;
+    hoveredItem = findItemAtX(startX);
+  }, { passive: true });
+
+  nav.addEventListener('touchmove', (e) => {
+    if (!isTouching || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX;
+    if (Math.abs(x - startX) > 6) {
+      hasDragged = true;
+      pill.classList.add('is-dragging');
+    }
+    if (!hasDragged) return;
+
+    const target = findItemAtX(x);
+    if (target) {
+      hoveredItem = target;
+      const navRect = nav.getBoundingClientRect();
+      const rawLeft = x - navRect.left + nav.scrollLeft - target.offsetWidth / 2;
+      const maxLeft = nav.scrollWidth - target.offsetWidth - 6;
+      const clampedLeft = Math.max(6, Math.min(rawLeft, maxLeft));
+
+      pill.style.width = `${target.offsetWidth}px`;
+      pill.style.transform = `translate3d(${clampedLeft - 6}px, 0, 0) scale(1.06)`;
+    }
+  }, { passive: true });
+
+  function finishTouch() {
+    if (!isTouching) return;
+    isTouching = false;
+    pill.classList.remove('is-dragging');
+
+    const activeEl = document.querySelector('.nav-item.active') || navItems[0];
+    if (hasDragged && hoveredItem) {
+      movePill(hoveredItem, false);
+      const href = hoveredItem.getAttribute('href');
+      if (href && !hoveredItem.classList.contains('active')) {
+        try {
+          sessionStorage.setItem('dms_pill_from', JSON.stringify({
+            left: hoveredItem.offsetLeft,
+            width: hoveredItem.offsetWidth
+          }));
+        } catch (err) {}
+        setTimeout(() => {
+          window.location.href = href;
+        }, 140);
+      } else {
+        movePill(activeEl, false);
+      }
+    } else {
+      movePill(activeEl, false);
+    }
+  }
+
+  nav.addEventListener('touchend', finishTouch, { passive: true });
+  nav.addEventListener('touchcancel', finishTouch, { passive: true });
+})();

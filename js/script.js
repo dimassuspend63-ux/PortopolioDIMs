@@ -2,47 +2,149 @@ const nav = document.getElementById('liquidNav');
 const pill = document.getElementById('liquidPill');
 const navItems = document.querySelectorAll('.nav-item');
 
-function movePill(el) {
-  if (!el || !pill) return;
-  pill.style.width = `${el.offsetWidth}px`;
-  pill.style.transform = `translate3d(${el.offsetLeft - 6}px, 0, 0)`;
-}
-
-function getCurrentActive() {
+function getActiveItem() {
   let active = document.querySelector('.nav-item.active');
   if (!active && navItems.length) {
-    const page = window.location.pathname.split('/').pop() || 'index.html';
-    active = Array.from(navItems).find(i => i.getAttribute('href') === page) || navItems[0];
+    const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+    active = Array.from(navItems).find(item => {
+      const href = (item.getAttribute('href') || '').split('/').pop();
+      return href === currentFile || (currentFile === '' && href === 'index.html');
+    }) || navItems[0];
     if (active) active.classList.add('active');
   }
   return active;
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  movePill(getCurrentActive());
-});
+function movePill(el, instant = false) {
+  if (!el || !pill) return;
+  if (instant) pill.style.transition = 'none';
+  pill.style.opacity = '1';
+  pill.style.width = `${el.offsetWidth}px`;
+  pill.style.transform = `translate3d(${el.offsetLeft - 6}px, 0, 0)`;
+  if (instant) {
+    void pill.offsetWidth;
+    pill.style.transition = '';
+  }
+}
 
-window.addEventListener('load', () => {
-  movePill(getCurrentActive());
-});
+function centerActiveNav(el, smooth = false) {
+  if (!nav || !el) return;
+  const targetLeft = el.offsetLeft - (nav.clientWidth / 2) + (el.offsetWidth / 2);
+  nav.scrollTo({
+    left: Math.max(0, targetLeft),
+    behavior: smooth ? 'smooth' : 'auto'
+  });
+}
 
-window.addEventListener('resize', () => {
-  movePill(getCurrentActive());
-});
+function syncLiquidNav(instant = true) {
+  const active = getActiveItem();
+  if (!active) return;
+  movePill(active, instant);
+  centerActiveNav(active, !instant);
+}
+
+syncLiquidNav(true);
+window.addEventListener('DOMContentLoaded', () => syncLiquidNav(true));
+window.addEventListener('load', () => syncLiquidNav(true));
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => syncLiquidNav(true));
+}
+window.addEventListener('resize', () => syncLiquidNav(true));
+
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 navItems.forEach(item => {
-  item.addEventListener('mouseenter', () => movePill(item));
+  item.addEventListener('mouseenter', () => {
+    if (!isTouch()) movePill(item, false);
+  });
   item.addEventListener('click', () => {
     navItems.forEach(i => i.classList.remove('active'));
     item.classList.add('active');
-    movePill(item);
+    movePill(item, false);
   });
 });
 
 if (nav) {
   nav.addEventListener('mouseleave', () => {
-    movePill(getCurrentActive());
+    if (!isTouch()) movePill(getActiveItem(), false);
   });
+
+  // Dukungan geser jari (touch drag) khusus layar sentuh Android
+  let touchActive = false;
+  let touchMoved = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let hoveredNav = null;
+
+  function getItemAtFinger(clientX) {
+    const rect = nav.getBoundingClientRect();
+    const xInNav = clientX - rect.left + nav.scrollLeft;
+    let nearest = navItems[0];
+    let nearestDist = Infinity;
+    navItems.forEach(item => {
+      const center = item.offsetLeft + item.offsetWidth / 2;
+      const dist = Math.abs(xInNav - center);
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearest = item;
+      }
+    });
+    return nearest;
+  }
+
+  nav.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    touchActive = true;
+    touchMoved = false;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    hoveredNav = getItemAtFinger(touchStartX);
+  }, { passive: true });
+
+  nav.addEventListener('touchmove', (e) => {
+    if (!touchActive || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - touchStartX;
+    const dy = e.touches[0].clientY - touchStartY;
+
+    if (!touchMoved && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) {
+      touchMoved = true;
+    }
+    if (!touchMoved) return;
+
+    const candidate = getItemAtFinger(e.touches[0].clientX);
+    if (candidate && candidate !== hoveredNav) {
+      hoveredNav = candidate;
+      movePill(candidate, false);
+    }
+
+    const rect = nav.getBoundingClientRect();
+    if (e.touches[0].clientX > rect.right - 28) nav.scrollLeft += 10;
+    if (e.touches[0].clientX < rect.left + 28) nav.scrollLeft -= 10;
+  }, { passive: true });
+
+  nav.addEventListener('touchend', (e) => {
+    if (!touchActive) return;
+    touchActive = false;
+
+    if (touchMoved && hoveredNav) {
+      e.preventDefault();
+      const active = getActiveItem();
+      const href = hoveredNav.getAttribute('href');
+      movePill(hoveredNav, false);
+      centerActiveNav(hoveredNav, true);
+      if (href && hoveredNav !== active) {
+        setTimeout(() => {
+          window.location.href = href;
+        }, 160);
+      }
+    }
+  }, { passive: false });
+
+  nav.addEventListener('touchcancel', () => {
+    touchActive = false;
+    touchMoved = false;
+    movePill(getActiveItem(), false);
+  }, { passive: true });
 }
 
 const sections = document.querySelectorAll('section[id]');
@@ -66,7 +168,7 @@ window.addEventListener('scroll', () => {
         const matched = Array.from(navItems).find(i => i.dataset.section === current);
         if (matched) {
           navItems.forEach(item => item.classList.toggle('active', item === matched));
-          if (nav && !nav.matches(':hover')) movePill(matched);
+          if (nav && !nav.matches(':hover') && !isTouch()) movePill(matched, false);
         }
       }
       scrollTicking = false;

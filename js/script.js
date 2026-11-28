@@ -2,31 +2,56 @@ const nav = document.getElementById('liquidNav');
 const pill = document.getElementById('liquidPill');
 const navItems = document.querySelectorAll('.nav-item');
 
-function movePill(el) {
-  if (!el || !pill) return;
-  pill.style.width = `${el.offsetWidth}px`;
-  pill.style.transform = `translate3d(${el.offsetLeft - 6}px, 0, 0)`;
+try {
+  sessionStorage.removeItem('dms_pill_from');
+  sessionStorage.removeItem('dms_prev_pill');
+  sessionStorage.removeItem('dms_from_nav');
+} catch (e) {}
+
+function getActiveItem() {
+  return document.querySelector('.nav-item.active') || navItems[0];
 }
 
-window.addEventListener('load', () => {
-  movePill(document.querySelector('.nav-item.active') || navItems[0]);
-});
+function movePill(el, instant = false) {
+  if (!el || !pill || !nav) return;
+  if (instant) pill.style.transition = 'none';
+  pill.style.width = `${el.offsetWidth}px`;
+  pill.style.transform = `translate3d(${el.offsetLeft - nav.scrollLeft - 6}px, 0, 0)`;
+  if (instant) {
+    void pill.offsetWidth;
+    pill.style.transition = '';
+  }
+}
 
-window.addEventListener('resize', () => {
-  movePill(document.querySelector('.nav-item.active') || navItems[0]);
-});
+function alignNavAndPill() {
+  const active = getActiveItem();
+  if (!active || !nav) return;
+  const targetScroll = active.offsetLeft - (nav.clientWidth / 2) + (active.offsetWidth / 2);
+  nav.scrollLeft = Math.max(0, targetScroll);
+  movePill(active, true);
+}
+
+window.addEventListener('DOMContentLoaded', alignNavAndPill);
+window.addEventListener('load', alignNavAndPill);
+window.addEventListener('resize', () => movePill(getActiveItem(), true));
+
+if (nav) {
+  nav.addEventListener('scroll', () => {
+    movePill(getActiveItem(), true);
+  }, { passive: true });
+
+  nav.addEventListener('mouseleave', () => {
+    movePill(getActiveItem(), false);
+  });
+}
 
 navItems.forEach(item => {
-  item.addEventListener('mouseenter', () => movePill(item));
+  item.addEventListener('mouseenter', () => movePill(item, false));
   item.addEventListener('click', () => {
     navItems.forEach(i => i.classList.remove('active'));
     item.classList.add('active');
-    movePill(item);
+    movePill(item, false);
   });
-});
-
-nav.addEventListener('mouseleave', () => {
-  movePill(document.querySelector('.nav-item.active') || navItems[0]);
 });
 
 const sections = document.querySelectorAll('section[id]');
@@ -37,7 +62,7 @@ window.addEventListener('scroll', () => {
   if (!scrollTicking) {
     requestAnimationFrame(() => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0) {
+      if (maxScroll > 0 && progressBar) {
         progressBar.style.width = `${(window.scrollY / maxScroll) * 100}%`;
       }
       let current = '';
@@ -47,11 +72,11 @@ window.addEventListener('scroll', () => {
         }
       });
       if (current) {
-        navItems.forEach(item => {
-          item.classList.toggle('active', item.dataset.section === current);
-        });
-        const active = document.querySelector('.nav-item.active');
-        if (active && !nav.matches(':hover')) movePill(active);
+        const matched = Array.from(navItems).find(i => i.dataset.section === current);
+        if (matched) {
+          navItems.forEach(item => item.classList.toggle('active', item === matched));
+          if (nav && !nav.matches(':hover')) movePill(matched, false);
+        }
       }
       scrollTicking = false;
     });

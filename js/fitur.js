@@ -34,18 +34,33 @@
   });
 
   const box = $('detail');
-  if (box && window.PROYEK) {
+  if (box && typeof PROYEK !== 'undefined') {
+    const keys = Object.keys(PROYEK);
     const key = new URLSearchParams(location.search).get('p');
     const p = PROYEK[key];
-    if (!p) { box.innerHTML = '<div class="glass-card detail-card"><h2>Proyek tidak ditemukan</h2><p><a class="btn-glass" href="proyek.html">Kembali ke Proyek</a></p></div>'; return; }
+    const more = skip => '<h3 style="margin:34px 0 14px">Proyek lainnya</h3><div class="hub-grid">' +
+      keys.filter(k => k !== skip).map(k => '<a class="glass-card hub-card" href="detail.html?p=' + k + '"><span class="card-cat">' +
+        PROYEK[k].kat + '</span><h3>' + PROYEK[k].judul + '</h3><p>' + PROYEK[k].desk + '</p></a>').join('') + '</div>';
+    if (!p) {
+      box.innerHTML = '<a class="back-link" href="proyek.html">← Semua proyek</a>' +
+        '<div class="glass-card detail-card"><div><h2>Proyek tidak ditemukan</h2><p class="detail-desk">Link-nya mungkin salah. Pilih salah satu proyek di bawah.</p></div></div>' + more(null);
+      return;
+    }
     document.title = p.judul + ' — DMSdev';
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', p.desk);
+    const i = keys.indexOf(key);
+    const prev = keys[(i - 1 + keys.length) % keys.length], next = keys[(i + 1) % keys.length];
     const list = (t, a) => a && a.length ? '<h4>' + t + '</h4><ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
     box.innerHTML = '<a class="back-link" href="proyek.html">← Semua proyek</a>' +
       '<div class="glass-card detail-card"><img class="lightbox-trigger" src="' + p.img + '" alt="' + p.judul + '">' +
       '<div><span class="card-cat">' + p.kat + '</span><h2>' + p.judul + '</h2><p class="detail-desk">' + p.desk + '</p>' +
       (p.tech.length ? '<div class="skill-chips">' + p.tech.map(t => '<span>' + t + '</span>').join('') + '</div>' : '') +
       list('Fitur', p.fitur) + (p.tantangan ? '<h4>Tantangan</h4><p>' + p.tantangan + '</p>' : '') +
-      (p.links.length ? '<div class="hero-actions detail-links">' + p.links.map(l => '<a class="btn-primary" href="' + l.url + '"' + (/^https?:/.test(l.url) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + l.label + '</a>').join('') + '</div>' : '') +
+      '<div class="hero-actions detail-links">' +
+      p.links.map(l => '<a class="btn-primary" href="' + l.url + '"' + (/^https?:/.test(l.url) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + l.label + '</a>').join('') +
+      '<button class="btn-glass" id="shareBtn" type="button">Bagikan</button>' +
+      '<a class="btn-glass" href="kontak.html">Tanya soal proyek ini</a></div>' +
       '</div></div>';
     if (p.embed) box.insertAdjacentHTML('beforeend',
       '<div class="scratch-embed-box"><span class="devlog-tag">GAME WEB SCRATCH • BUKAN APK</span>' +
@@ -53,6 +68,19 @@
       '<p style="font-size:.88rem;opacity:.9;max-width:540px;margin:0 auto">Game ini dibuat dengan <strong>Scratch</strong> dan bisa dimainkan di browser tanpa unduh APK. Klik bendera hijau untuk mulai.</p>' +
       '<div class="scratch-frame-wrap"><iframe src="' + p.embed + '/embed" allowfullscreen loading="lazy" title="' + p.judul + ' (Scratch)"></iframe></div>' +
       '<div style="display:flex;justify-content:center"><a class="btn-primary" href="' + p.embed + '" target="_blank" rel="noopener noreferrer">Buka Layar Penuh di Scratch ↗</a></div></div>');
+    box.insertAdjacentHTML('beforeend',
+      '<div class="hero-actions" style="margin-top:22px"><a class="btn-glass" href="detail.html?p=' + prev + '">← ' + PROYEK[prev].judul + '</a>' +
+      '<a class="btn-glass" href="detail.html?p=' + next + '">' + PROYEK[next].judul + ' →</a></div>' + more(key));
+    const shareBtn = $('shareBtn');
+    if (shareBtn) shareBtn.addEventListener('click', async () => {
+      const data = { title: p.judul + ' — DMSdev', url: location.href };
+      try {
+        if (navigator.share) { await navigator.share(data); return; }
+        await navigator.clipboard.writeText(location.href);
+        const t = $('toast');
+        if (t) { t.textContent = 'Link proyek disalin'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+      } catch (e) {}
+    });
   }
 })();
 

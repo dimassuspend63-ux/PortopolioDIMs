@@ -49,3 +49,169 @@
       '</div></div>';
   }
 })();
+
+
+// === DARK / LIGHT MODE TOGGLE ===
+(function () {
+  const themeBtn = document.getElementById("themeToggle");
+  function applyTheme(mode) {
+    const isLight = mode === "light";
+    document.body.classList.toggle("light-mode", isLight);
+    if (themeBtn) {
+      themeBtn.textContent = isLight ? "☀️ Tema: Terang" : "🌙 Tema: Gelap";
+      themeBtn.classList.toggle("active", isLight);
+    }
+  }
+
+  let savedTheme = "dark";
+  try {
+    savedTheme = localStorage.getItem("dms_theme") || "dark";
+  } catch (e) {}
+  applyTheme(savedTheme);
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = document.body.classList.contains("light-mode") ? "dark" : "light";
+      try { localStorage.setItem("dms_theme", next); } catch (e) {}
+      applyTheme(next);
+    });
+  }
+})();
+
+// === INTERACTIVE SCRATCH EMBED DI DETAIL PROYEK ===
+(function () {
+  const isDetail = window.location.pathname.includes("detail");
+  if (!isDetail) return;
+
+  function mountScratchEmbed() {
+    const query = (window.location.search + " " + document.body.innerText).toLowerCase();
+    if (!query.includes("dark") && !query.includes("gdd") && !query.includes("scratch")) return;
+    if (document.getElementById("scratchEmbedBox")) return;
+
+    const container = document.querySelector("main") || document.body;
+    const box = document.createElement("div");
+    box.id = "scratchEmbedBox";
+    box.className = "scratch-embed-box";
+    box.innerHTML = `
+      <span class="devlog-tag">GAME WEB SCRATCH • BUKAN APK</span>
+      <h3 style="margin: 10px 0 6px; font-size: 1.15rem;">🎮 Mainkan Langsung di Browser (Scratch)</h3>
+      <p style="font-size: 0.88rem; opacity: 0.9; max-width: 540px; margin: 0 auto;">
+        Game ini sudah selesai dibuat menggunakan <strong>Scratch</strong> sebagai game berbasis web (tidak perlu unduh APK di HP). Klik bendera hijau untuk mulai bermain:
+      </p>
+      <div class="scratch-frame-wrap">
+        <iframe src="https://scratch.mit.edu/projects/1385955710/embed" allowtransparency="true" allowfullscreen loading="lazy" title="Dark Knight Scratch Game"></iframe>
+      </div>
+      <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+        <a href="https://scratch.mit.edu/projects/1385955710" target="_blank" rel="noopener noreferrer" class="btn-primary">
+          Buka Layar Penuh di Scratch ↗
+        </a>
+      </div>
+    `;
+    container.appendChild(box);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountScratchEmbed);
+  } else {
+    mountScratchEmbed();
+  }
+})();
+
+// === KALKULATOR ESTIMASI JASA & BOOKING 15 MENIT ===
+(function () {
+  const typeEl = document.getElementById("calcType");
+  const pagesEl = document.getElementById("calcExtraPages");
+  const addonEls = document.querySelectorAll(".calc-addon");
+  const totalEl = document.getElementById("calcTotalText");
+  const orderBtn = document.getElementById("calcOrderBtn");
+
+  function updateEstimate() {
+    if (!typeEl || !totalEl || !orderBtn) return;
+    const base = parseInt(typeEl.value || "0", 10);
+    const typeName = typeEl.options[typeEl.selectedIndex]?.dataset?.name || "Website";
+    const extraPages = Math.max(0, parseInt(pagesEl?.value || "0", 10));
+    let addonsTotal = 0;
+    const pickedAddons = [];
+
+    addonEls.forEach((cb) => {
+      if (cb.checked) {
+        addonsTotal += parseInt(cb.value || "0", 10);
+        pickedAddons.push(cb.dataset.label);
+      }
+    });
+
+    const total = base + extraPages * 20000 + addonsTotal;
+    const formatted = "Rp " + total.toLocaleString("id-ID");
+    totalEl.textContent = formatted;
+
+    const msg =
+      `Halo Dimas (DMSdev), saya tertarik pesan jasa web:%0A` +
+      `• Paket: ${encodeURIComponent(typeName)}%0A` +
+      `• Tambahan Halaman: ${extraPages}%0A` +
+      `• Fitur Tambahan: ${encodeURIComponent(pickedAddons.length ? pickedAddons.join(", ") : "Standar")}%0A` +
+      `• Estimasi Awal: ${encodeURIComponent(formatted)}`;
+    orderBtn.href = `https://t.me/DMsDev?text=${msg}`;
+  }
+
+  if (typeEl) {
+    typeEl.addEventListener("change", updateEstimate);
+    if (pagesEl) pagesEl.addEventListener("input", updateEstimate);
+    addonEls.forEach((cb) => cb.addEventListener("change", updateEstimate));
+    updateEstimate();
+  }
+
+  const bookDate = document.getElementById("bookDate");
+  const bookTime = document.getElementById("bookTime");
+  const bookTopic = document.getElementById("bookTopic");
+  const bookBtn = document.getElementById("bookNowBtn");
+
+  if (bookDate && !bookDate.value) {
+    const tomorrow = new Date(Date.now() + 86400000);
+    bookDate.value = tomorrow.toISOString().split("T")[0];
+  }
+
+  function updateBookingLink() {
+    if (!bookBtn) return;
+    const d = bookDate?.value || "Fleksibel";
+    const t = bookTime?.value || "19:30 WIB";
+    const topic = bookTopic?.value || "Pembuatan Website";
+    const text =
+      `Halo Dimas, saya ingin booking sesi diskusi 15 menit:%0A` +
+      `• Tanggal: ${encodeURIComponent(d)}%0A` +
+      `• Jam: ${encodeURIComponent(t)}%0A` +
+      `• Topik: ${encodeURIComponent(topic)}`;
+    bookBtn.href = `https://t.me/DMsDev?text=${text}`;
+  }
+
+  if (bookBtn) {
+    [bookDate, bookTime, bookTopic].forEach((el) => el && el.addEventListener("change", updateBookingLink));
+    updateBookingLink();
+  }
+})();
+
+// === PELACAKAN KLIK & KONVERSI ===
+(function () {
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a, button");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    const label = (link.innerText || link.id || "cta").trim().slice(0, 40);
+
+    let eventName = "";
+    if (href.includes("rimbaangker.apk")) eventName = "download_rimba_apk";
+    else if (href.includes("scratch.mit.edu")) eventName = "play_scratch_game";
+    else if (href.includes("sociabuzz.com")) eventName = "click_sociabuzz";
+    else if (href.includes("t.me/DMsDev")) eventName = "click_telegram_cta";
+
+    if (eventName) {
+      if (typeof window.va === "function") {
+        window.va("event", { name: eventName, label });
+      }
+      try {
+        const stats = JSON.parse(localStorage.getItem("dms_click_stats") || "{}");
+        stats[eventName] = (stats[eventName] || 0) + 1;
+        localStorage.setItem("dms_click_stats", JSON.stringify(stats));
+      } catch (err) {}
+    }
+  });
+})();

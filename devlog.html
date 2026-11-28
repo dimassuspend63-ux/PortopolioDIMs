@@ -7,8 +7,12 @@
   <meta name="theme-color" content="#07070b">
   <title>Devlog & Pembaruan — DMSdev</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
   <script defer src="/_vercel/insights/script.js"></script>
+  <meta property="og:site_name" content="DMSdev Portfolio & Game Studio">
+  <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -36,6 +40,7 @@
       <span class="dot"></span>
       <span id="liteLabel">Mode Ringan: Off</span>
     </button>
+      <button type="button" id="themeToggle" class="control-pill">🌙 Tema: Gelap</button>
     <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
       <span class="dot"></span>
       <span id="accentLabel">Warna: Indigo</span>
@@ -55,6 +60,43 @@
     <p class="hero-subtitle" style="max-width: 620px; margin: 12px auto 0;">
       Catatan perkembangan website, rilis game indie, dan eksperimen teknologi terbaru dari <strong>DMSdev</strong>.
     </p>
+
+    
+    <div class="glass-card monetize-box" style="margin-top: 22px;">
+      <div class="monetize-header">
+        <h3 style="margin: 0; font-size: 1.15rem;">🧭 Now — Sedang Dikerjakan Saat Ini</h3>
+        <span class="status-open">● ACTIVE FOCUS</span>
+      </div>
+      <ul style="margin: 10px 0 0; padding-left: 18px; font-size: 0.92rem; color: #d4d4d8; line-height: 1.75;">
+        <li><strong>Web &amp; Freelance:</strong> Membuka slot pembuatan website portofolio, landing page, dan web komunitas ringan lewat <strong>DMSdev</strong>.</li>
+        <li><strong>Game Dev:</strong> Memoles mekanik game web <em>Dark Knight</em> di Scratch dan menyiapkan pembaruan konten untuk <em>Rimba Angker</em>.</li>
+        <li><strong>Eksplorasi Teknis:</strong> Mengoptimalkan performa animasi antarmuka glassmorphism ringan agar tetap mulus di perangkat Android.</li>
+      </ul>
+    </div>
+
+    <div class="devlog-timeline" style="margin-top: 26px;">
+      <h3 style="margin: 0 0 4px; font-size: 1.15rem;">✍️ Catatan Proses &amp; Pemecahan Masalah</h3>
+      <article class="glass-card devlog-entry">
+        <div class="devlog-meta">
+          <span class="devlog-tag">PERFORMANCE</span>
+          <span>Catatan Teknis</span>
+        </div>
+        <h4 style="margin: 0 0 6px; font-size: 1rem;">Membuat Video Latar Tetap Ringan di Browser HP</h4>
+        <p style="margin: 0; font-size: 0.9rem; color: #d4d4d8; line-height: 1.65;">
+          Video latar beresolusi tinggi sering membuat browser seluler berat. Solusinya adalah mengompresi MP4 menggunakan flag <code>-movflags +faststart</code> agar langsung terputar bertahap, dipadukan dengan deteksi otomatis <em>Mode Ringan</em> saat perangkat mengaktifkan penghemat data.
+        </p>
+      </article>
+      <article class="glass-card devlog-entry">
+        <div class="devlog-meta">
+          <span class="devlog-tag">UI ARCHITECTURE</span>
+          <span>Catatan Teknis</span>
+        </div>
+        <h4 style="margin: 0 0 6px; font-size: 1rem;">Menjaga Website Statis Cepat Tanpa Framework Berat</h4>
+        <p style="margin: 0; font-size: 0.9rem; color: #d4d4d8; line-height: 1.65;">
+          Dengan memisahkan struktur CSS, data proyek JavaScript, dan aset gambar terkompresi WebP, seluruh halaman portofolio dapat dimuat dalam hitungan milidetik di jaringan seluler Indonesia sekaligus mudah dikelola langsung dari Android.
+        </p>
+      </article>
+    </div>
 
     <div class="devlog-timeline">
       <article class="glass-card devlog-entry reveal">
@@ -86,7 +128,7 @@
         </div>
         <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Penyusunan Game Design Document (GDD) Dark Knight</h3>
         <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
-          Menyusun dokumen konsep mekanik permainan, alur dunia, serta aset visual awal untuk proyek game <em>Dark Knight</em>.
+          Game <em>Dark Knight</em> selesai dibangun menggunakan <strong>Scratch</strong> sebagai game berbasis web (bukan APK) dan kini dapat langsung dimainkan di browser melalui <a href="https://scratch.mit.edu/projects/1385955710" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;">Scratch Project #1385955710</a>.
         </p>
       </article>
     </div>
@@ -109,6 +151,6 @@
 
   <script src="js/site-config.js?v=6"></script>
   <script src="js/script.js?v=8"></script>
-  <script src="js/fitur.js?v=6"></script>
+  <script src="js/fitur.js?v=9"></script>
 </body>
 </html>

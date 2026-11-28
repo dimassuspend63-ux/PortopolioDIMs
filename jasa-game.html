@@ -12,7 +12,7 @@
   <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
   <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=12">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -55,9 +55,10 @@
     </button>
   </div>
 
-  <main style=\"padding-top:110px;padding-bottom:90px;\">
+  <main>
+  <div class="section">
 
-  <section class="glass-card" style="margin-bottom: 24px;">
+  <section class="glass-card jasa-card">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
       <h2 style="margin:0;">🕹️ Open Jasa Pembuatan Game Scratch</h2>
       <span class="badge-open" style="background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(52,211,153,0.4);padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;">OPEN ORDER</span>
@@ -98,7 +99,7 @@
     </div>
   </section>
 
-  <section class="glass-card" id="kalkulatorGame">
+  <section class="glass-card jasa-card" id="kalkulatorGame">
     <h2 style="margin-top:0;">🧮 Kalkulator Estimasi Game Scratch</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px;">
       <div>
@@ -134,7 +135,7 @@
     <div style="margin-bottom:16px;">
       <label style="display:block;font-size:0.85rem;margin-bottom:6px;opacity:0.85;">Kode Promo / Diskon (Opsional)</label>
       <div style="display:flex;gap:8px;">
-        <input type="text" id="promoCode" placeholder="DMS10 / PELAJAR / HEMAT15" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;text-transform:uppercase;">
+        <input type="text" id="promoCode" placeholder="DMS10 / PELAJAR / HEMAT15" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.9);color:#fff;text-transform:uppercase;">
         <button type="button" id="applyPromoBtn" style="padding:0 16px;border-radius:10px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Pakai</button>
       </div>
       <small id="promoStatus" style="display:block;margin-top:6px;color:#94a3b8;font-size:0.8rem;">Promo: <b>DMS10</b> (10%), <b>PELAJAR</b> (15%), <b>HEMAT15</b> (potongan Rp 15rb min. Rp 70rb)</small>
@@ -174,7 +175,7 @@
     pkgEl.addEventListener("change",updateGameCalc);lvlEl.addEventListener("input",updateGameCalc);addonEls.forEach(cb=>cb.addEventListener("change",updateGameCalc));promoEl.addEventListener("input",updateGameCalc);applyPromoBtn.addEventListener("click",updateGameCalc);updateGameCalc();
   })();
   </script>
-
+  </div>
 </main>
 
   <footer>

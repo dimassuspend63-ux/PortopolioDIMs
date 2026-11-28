@@ -6,15 +6,16 @@
   <title>Jasa Pembuatan Game Scratch — DMSdev</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .service-wrap { max-width: 920px; margin: 90px auto 50px; padding: 0 18px; }
+    .service-wrap { max-width: 960px; margin: 90px auto 50px; padding: 0 18px; }
     .hero-box { background: rgba(18, 22, 33, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 26px; margin-bottom: 24px; }
     .hero-box h1 { margin: 0 0 8px; font-size: 1.7rem; }
     .hero-box p { margin: 0; opacity: 0.85; line-height: 1.6; }
-    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 26px; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 26px; }
     .pkg-card { background: rgba(18, 22, 33, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px; }
-    .pkg-card h3 { margin: 0 0 6px; font-size: 1.15rem; }
-    .pkg-price { font-size: 1.25rem; font-weight: 700; color: #38bdf8; margin-bottom: 10px; }
-    .pkg-card ul { margin: 0; padding-left: 18px; opacity: 0.88; font-size: 0.92rem; line-height: 1.6; }
+    .pkg-card.featured { border-color: rgba(56, 189, 248, 0.45); background: rgba(20, 28, 44, 0.92); }
+    .pkg-card h3 { margin: 0 0 6px; font-size: 1.12rem; }
+    .pkg-price { font-size: 1.22rem; font-weight: 700; color: #38bdf8; margin-bottom: 10px; }
+    .pkg-card ul { margin: 0; padding-left: 18px; opacity: 0.88; font-size: 0.91rem; line-height: 1.6; }
     .calc-box { background: rgba(18, 22, 33, 0.92); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 16px; padding: 24px; }
     .calc-box h2 { margin: 0 0 16px; font-size: 1.35rem; }
     .form-group { margin-bottom: 16px; }
@@ -55,8 +56,17 @@
           <li>File proyek .sb3 + link Scratch</li>
         </ul>
       </div>
+      <div class="pkg-card featured">
+        <h3>2. Custom Terima Beres</h3>
+        <div class="pkg-price">Rp 70.000</div>
+        <ul>
+          <li>Konsep bebas sesuai permintaan</li>
+          <li>Sudah termasuk musik background</li>
+          <li>Siap beres, pengerjaan maks. 10 hari</li>
+        </ul>
+      </div>
       <div class="pkg-card">
-        <h3>2. Arcade / Endless</h3>
+        <h3>3. Arcade / Endless</h3>
         <div class="pkg-price">Mulai Rp 85.000</div>
         <ul>
           <li>Sistem skor & tingkat kesulitan</li>
@@ -65,7 +75,7 @@
         </ul>
       </div>
       <div class="pkg-card">
-        <h3>3. Petualangan / Aksi</h3>
+        <h3>4. Petualangan / Aksi</h3>
         <div class="pkg-price">Mulai Rp 130.000</div>
         <ul>
           <li>Multi-level + Boss / Misi</li>
@@ -82,6 +92,7 @@
         <label for="gamePkg">Pilih Jenis Game</label>
         <select id="gamePkg" class="form-control">
           <option value="gm1" data-price="50000">Game Mini / Edukasi (1 Level) — Rp 50.000</option>
+          <option value="gm4" data-price="70000">Game Custom Terima Beres (+Musik BGM, Maks. 10 Hari) — Rp 70.000</option>
           <option value="gm2" data-price="85000">Game Arcade / Endless — Rp 85.000</option>
           <option value="gm3" data-price="130000">Game Petualangan / Aksi Multi-Stage — Rp 130.000</option>
         </select>
@@ -95,9 +106,9 @@
       <div class="form-group">
         <label>Fitur Tambahan (Opsional)</label>
         <div class="check-list">
-          <label class="check-item">
-            <input type="checkbox" class="game-addon" value="g1" data-price="15000">
-            <span>Custom BGM & Efek Suara (+Rp 15.000)</span>
+          <label class="check-item" id="bgmRow">
+            <input type="checkbox" class="game-addon" id="bgmCheck" value="g1" data-price="15000">
+            <span id="bgmLabel">Custom BGM & Efek Suara (+Rp 15.000)</span>
           </label>
           <label class="check-item">
             <input type="checkbox" class="game-addon" value="g2" data-price="20000">
@@ -126,6 +137,8 @@
     const pkgEl = document.getElementById("gamePkg");
     const lvlEl = document.getElementById("extraLevels");
     const addonEls = document.querySelectorAll(".game-addon");
+    const bgmCheck = document.getElementById("bgmCheck");
+    const bgmLabel = document.getElementById("bgmLabel");
     const totalEl = document.getElementById("gameTotal");
     const btnEl = document.getElementById("btnSendGameTg");
 
@@ -135,10 +148,19 @@
       const base = parseInt(opt.dataset.price, 10) || 50000;
       const lvls = Math.max(0, parseInt(lvlEl.value, 10) || 0);
 
+      if (code === "gm4") {
+        bgmCheck.checked = false;
+        bgmCheck.disabled = true;
+        bgmLabel.textContent = "Musik Background (Sudah Termasuk Gratis di Paket Custom)";
+      } else {
+        bgmCheck.disabled = false;
+        bgmLabel.textContent = "Custom BGM & Efek Suara (+Rp 15.000)";
+      }
+
       let addonTotal = 0;
       const picked = [];
       addonEls.forEach(cb => {
-        if (cb.checked) {
+        if (cb.checked && !cb.disabled) {
           addonTotal += parseInt(cb.dataset.price, 10) || 0;
           picked.push(cb.value);
         }

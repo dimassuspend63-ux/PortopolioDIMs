@@ -28,6 +28,7 @@ ADDONS = {
 
 GAME_PACKAGES = {
     "gm1": ("Game Mini / Edukasi (1 Level)", 50000),
+    "gm4": ("Game Custom Terima Beres (+Musik BGM, Maks. 10 Hari)", 70000),
     "gm2": ("Game Arcade / Endless", 85000),
     "gm3": ("Game Petualangan / Aksi Multi-Stage", 130000),
 }
@@ -244,6 +245,7 @@ def handle_callback(chat_id, user, data):
             "4️⃣ Web Multi-Halaman Custom — <b>Mulai Rp 150.000</b>\n\n"
             "🕹️ <b>Paket Pembuatan Game Scratch</b>\n"
             "1️⃣ Game Mini / Edukasi (1 Level) — <b>Mulai Rp 50.000</b>\n"
+            "2️⃣ Game Custom Terima Beres (+Musik BGM, Maks. 10 Hari) — <b>Rp 70.000</b>\n"
             "2️⃣ Game Arcade / Endless — <b>Mulai Rp 85.000</b>\n"
             "3️⃣ Game Petualangan / Aksi Multi-Stage — <b>Mulai Rp 130.000</b>"
         )
@@ -272,6 +274,7 @@ def handle_callback(chat_id, user, data):
             "Pilih jenis <b>Game Scratch</b> yang ingin kamu buat:",
             [
                 [{"text": "Mini / Edukasi 1 Level (Mulai Rp 50rb)", "callback_data": "gpick_gm1"}],
+                [{"text": "Custom Terima Beres +Musik (Rp 70rb)", "callback_data": "gpick_gm4"}],
                 [{"text": "Arcade / Endless (Mulai Rp 85rb)", "callback_data": "gpick_gm2"}],
                 [{"text": "Petualangan / Aksi Multi-Stage (Mulai Rp 130rb)", "callback_data": "gpick_gm3"}],
                 [{"text": "🧮 Buka Kalkulator Lengkap di Web", "url": f"{PORTFOLIO_URL}/jasa-game.html"}],

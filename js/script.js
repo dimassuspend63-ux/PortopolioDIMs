@@ -51,11 +51,20 @@ if (document.fonts && document.fonts.ready) {
 }
 window.addEventListener('resize', () => syncLiquidNav(true));
 
-const isTouch = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+let touchActive = false;
+let lastTouchTime = 0;
 
 navItems.forEach(item => {
   item.addEventListener('mouseenter', () => {
-    if (!isTouch()) movePill(item, false);
+    if (!touchActive && Date.now() - lastTouchTime > 450) {
+      movePill(item, false);
+    }
+  });
+  item.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+      lastTouchTime = 0;
+      movePill(item, false);
+    }
   });
   item.addEventListener('click', () => {
     navItems.forEach(i => i.classList.remove('active'));
@@ -66,11 +75,12 @@ navItems.forEach(item => {
 
 if (nav) {
   nav.addEventListener('mouseleave', () => {
-    if (!isTouch()) movePill(getActiveItem(), false);
+    if (!touchActive && Date.now() - lastTouchTime > 450) {
+      movePill(getActiveItem(), false);
+    }
   });
 
-  // Dukungan geser jari (touch drag) khusus layar sentuh Android
-  let touchActive = false;
+  // Dukungan geser jari (touch drag) sekaligus mouse
   let touchMoved = false;
   let touchStartX = 0;
   let touchStartY = 0;
@@ -96,6 +106,7 @@ if (nav) {
     if (e.touches.length !== 1) return;
     touchActive = true;
     touchMoved = false;
+    lastTouchTime = Date.now();
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
     hoveredNav = getItemAtFinger(touchStartX);
@@ -103,6 +114,7 @@ if (nav) {
 
   nav.addEventListener('touchmove', (e) => {
     if (!touchActive || e.touches.length !== 1) return;
+    lastTouchTime = Date.now();
     const dx = e.touches[0].clientX - touchStartX;
     const dy = e.touches[0].clientY - touchStartY;
 
@@ -125,6 +137,7 @@ if (nav) {
   nav.addEventListener('touchend', (e) => {
     if (!touchActive) return;
     touchActive = false;
+    lastTouchTime = Date.now();
 
     if (touchMoved && hoveredNav) {
       e.preventDefault();
@@ -143,6 +156,7 @@ if (nav) {
   nav.addEventListener('touchcancel', () => {
     touchActive = false;
     touchMoved = false;
+    lastTouchTime = Date.now();
     movePill(getActiveItem(), false);
   }, { passive: true });
 }
@@ -168,7 +182,7 @@ window.addEventListener('scroll', () => {
         const matched = Array.from(navItems).find(i => i.dataset.section === current);
         if (matched) {
           navItems.forEach(item => item.classList.toggle('active', item === matched));
-          if (nav && !nav.matches(':hover') && !isTouch()) movePill(matched, false);
+          if (nav && !nav.matches(':hover') && !touchActive) movePill(matched, false);
         }
       }
       scrollTicking = false;

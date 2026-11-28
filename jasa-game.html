@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jasa Pembuatan Game Scratch — DMSdev</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .service-wrap { max-width: 920px; margin: 90px auto 50px; padding: 0 18px; }
+    .hero-box { background: rgba(18, 22, 33, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 26px; margin-bottom: 24px; }
+    .hero-box h1 { margin: 0 0 8px; font-size: 1.7rem; }
+    .hero-box p { margin: 0; opacity: 0.85; line-height: 1.6; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 26px; }
+    .pkg-card { background: rgba(18, 22, 33, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px; }
+    .pkg-card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+    .pkg-price { font-size: 1.25rem; font-weight: 700; color: #38bdf8; margin-bottom: 10px; }
+    .pkg-card ul { margin: 0; padding-left: 18px; opacity: 0.88; font-size: 0.92rem; line-height: 1.6; }
+    .calc-box { background: rgba(18, 22, 33, 0.92); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 16px; padding: 24px; }
+    .calc-box h2 { margin: 0 0 16px; font-size: 1.35rem; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .form-control { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: #0f131d; color: #fff; font-size: 0.95rem; box-sizing: border-box; }
+    .check-list { display: flex; flex-direction: column; gap: 10px; }
+    .check-item { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+    .total-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .total-val { font-size: 1.45rem; font-weight: 800; color: #38bdf8; }
+    .btn-tg { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 700; padding: 12px 20px; border-radius: 10px; transition: 0.2s; }
+    .btn-tg:hover { background: #0369a1; }
+    .top-nav { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 18px; background: rgba(12, 15, 23, 0.92); border-bottom: 1px solid rgba(255,255,255,0.08); position: sticky; top: 0; z-index: 50; }
+    .top-nav a { color: #e2e8f0; text-decoration: none; font-size: 0.92rem; font-weight: 600; }
+    .top-nav a.active { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html">Beranda</a>
+    <a href="game.html">Showcase Game</a>
+    <a href="jasa-game.html" class="active">Jasa Game Scratch</a>
+    <a href="kontak.html">Jasa Web & Kontak</a>
+  </nav>
+
+  <main class="service-wrap">
+    <section class="hero-box">
+      <h1>🎮 Jasa Pembuatan Game Scratch (DMSdev)</h1>
+      <p>Butuh game edukasi, tugas sekolah/kuliah, atau game arcade ringan berbasis Scratch? Dibuat rapi lengkap dengan aset karakter, logika level, efek suara, dan siap dimainkan di browser maupun diekspor ke HTML/EXE.</p>
+    </section>
+
+    <section class="pkg-grid">
+      <div class="pkg-card">
+        <h3>1. Mini / Edukasi</h3>
+        <div class="pkg-price">Mulai Rp 50.000</div>
+        <ul>
+          <li>1 Stage / Kuis Interaktif</li>
+          <li>Kontrol keyboard / sentuh</li>
+          <li>File proyek .sb3 + link Scratch</li>
+        </ul>
+      </div>
+      <div class="pkg-card">
+        <h3>2. Arcade / Endless</h3>
+        <div class="pkg-price">Mulai Rp 85.000</div>
+        <ul>
+          <li>Sistem skor & tingkat kesulitan</li>
+          <li>Animasi karakter & rintangan</li>
+          <li>Layar Start & Game Over</li>
+        </ul>
+      </div>
+      <div class="pkg-card">
+        <h3>3. Petualangan / Aksi</h3>
+        <div class="pkg-price">Mulai Rp 130.000</div>
+        <ul>
+          <li>Multi-level + Boss / Misi</li>
+          <li>Custom sprite & latar pixel/2D</li>
+          <li>Revisi alur gameplay 2x</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="calc-box" id="kalkulatorGame">
+      <h2>🧮 Kalkulator Estimasi Game Scratch</h2>
+
+      <div class="form-group">
+        <label for="gamePkg">Pilih Jenis Game</label>
+        <select id="gamePkg" class="form-control">
+          <option value="gm1" data-price="50000">Game Mini / Edukasi (1 Level) — Rp 50.000</option>
+          <option value="gm2" data-price="85000">Game Arcade / Endless — Rp 85.000</option>
+          <option value="gm3" data-price="130000">Game Petualangan / Aksi Multi-Stage — Rp 130.000</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="extraLevels">Tambahan Level / Stage (+Rp 15.000 / level)</label>
+        <input type="number" id="extraLevels" class="form-control" min="0" max="15" value="0">
+      </div>
+
+      <div class="form-group">
+        <label>Fitur Tambahan (Opsional)</label>
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="game-addon" value="g1" data-price="15000">
+            <span>Custom BGM & Efek Suara (+Rp 15.000)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="game-addon" value="g2" data-price="20000">
+            <span>Sistem Nyawa, High Score & Menu Utama (+Rp 20.000)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="game-addon" value="g3" data-price="25000">
+            <span>Export ke File HTML / EXE Mandiri (+Rp 25.000)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="total-bar">
+        <div>
+          <div style="font-size:0.85rem; opacity:0.8;">Estimasi Biaya Total:</div>
+          <div class="total-val" id="gameTotal">Rp 50.000</div>
+        </div>
+        <a id="btnSendGameTg" class="btn-tg" href="https://t.me/DMSdevOrder_bot?start=gm_gm1_l0_none" target="_blank" rel="noopener">
+          🚀 Kirim Estimasi Game ke Telegram
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pkgEl = document.getElementById("gamePkg");
+    const lvlEl = document.getElementById("extraLevels");
+    const addonEls = document.querySelectorAll(".game-addon");
+    const totalEl = document.getElementById("gameTotal");
+    const btnEl = document.getElementById("btnSendGameTg");
+
+    function updateGameCalc() {
+      const opt = pkgEl.options[pkgEl.selectedIndex];
+      const code = opt.value;
+      const base = parseInt(opt.dataset.price, 10) || 50000;
+      const lvls = Math.max(0, parseInt(lvlEl.value, 10) || 0);
+
+      let addonTotal = 0;
+      const picked = [];
+      addonEls.forEach(cb => {
+        if (cb.checked) {
+          addonTotal += parseInt(cb.dataset.price, 10) || 0;
+          picked.push(cb.value);
+        }
+      });
+
+      const total = base + (lvls * 15000) + addonTotal;
+      totalEl.textContent = "Rp " + total.toLocaleString("id-ID");
+
+      const addonCode = picked.length ? picked.join("") : "none";
+      const payload = `gm_${code}_l${lvls}_${addonCode}`;
+      btnEl.href = `https://t.me/DMSdevOrder_bot?start=${payload}`;
+    }
+
+    pkgEl.addEventListener("change", updateGameCalc);
+    lvlEl.addEventListener("input", updateGameCalc);
+    addonEls.forEach(cb => cb.addEventListener("change", updateGameCalc));
+    updateGameCalc();
+  </script>
+</body>
+</html>

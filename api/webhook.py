@@ -3,8 +3,8 @@ import json
 import os
 import urllib.request
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
-ADMIN_CHAT_ID = int(os.environ.get("ADMIN_CHAT_ID", "0") or "0")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip().strip('"').strip("'")
+ADMIN_CHAT_ID = int(os.environ.get("ADMIN_CHAT_ID", "0").strip().strip('"') or "0")
 
 DIRECT_TELEGRAM = "https://t.me/DMsDev"
 SOCIABUZZ_URL = "https://sociabuzz.com/dxalvador1"
@@ -26,9 +26,21 @@ ADDONS = {
     "a3": ("Deploy Vercel & SEO Dasar", 15000),
 }
 
+GAME_PACKAGES = {
+    "gm1": ("Game Mini / Edukasi (1 Level)", 50000),
+    "gm2": ("Game Arcade / Endless", 85000),
+    "gm3": ("Game Petualangan / Aksi Multi-Stage", 130000),
+}
+
+GAME_ADDONS = {
+    "g1": ("Custom BGM & Efek Suara", 15000),
+    "g2": ("Sistem Nyawa, High Score & Menu Utama", 20000),
+    "g3": ("Export ke File HTML / EXE Mandiri", 25000),
+}
+
 TOPICS = {
     "web": "Pembuatan Website",
-    "game": "Kolaborasi Proyek / Game",
+    "game": "Pembuatan Game Scratch / Kolaborasi",
     "chat": "Tanya Jawab / Rekrutmen",
 }
 
@@ -60,10 +72,11 @@ def send_msg(chat_id, text, buttons=None, force_reply=False):
 def main_menu_buttons():
     return [
         [{"text": "💻 Pesan Jasa Pembuatan Website", "callback_data": "menu_jasa"}],
-        [{"text": "🧮 Daftar Paket & Harga", "callback_data": "menu_harga"}],
+        [{"text": "🕹️ Pesan Jasa Game Scratch", "callback_data": "menu_jasa_game"}],
+        [{"text": "🧮 Daftar Paket Web & Game", "callback_data": "menu_harga"}],
         [{"text": "📅 Booking Konsultasi 15 Menit", "callback_data": "menu_booking"}],
         [{"text": "💬 Chat / Titip Pesan ke Dimas", "callback_data": "menu_chat"}],
-        [{"text": "🎮 Info Game & Dukung Karya", "callback_data": "menu_game"}],
+        [{"text": "🎮 Showcase Game & Dukung Karya", "callback_data": "menu_game"}],
     ]
 
 def format_rp(amount):
@@ -91,8 +104,36 @@ def parse_order_payload(raw):
 
     total = base_price + (extra_pages * 20000) + addon_total
     return (
-        f"• <b>Paket:</b> {pkg_name} ({format_rp(base_price)})\n"
+        f"• <b>Paket Web:</b> {pkg_name} ({format_rp(base_price)})\n"
         f"• <b>Tambahan Halaman:</b> {extra_pages} hal ({format_rp(extra_pages * 20000)})\n"
+        f"• <b>Fitur Tambahan:</b> {', '.join(picked) if picked else 'Standar'}\n"
+        f"• <b>Total Estimasi:</b> <b>{format_rp(total)}</b>"
+    )
+
+def parse_game_payload(raw):
+    parts = raw.split("_")
+    pkg_code = parts[1] if len(parts) > 1 else "gm1"
+    pkg_name, base_price = GAME_PACKAGES.get(pkg_code, GAME_PACKAGES["gm1"])
+
+    extra_levels = 0
+    if len(parts) > 2 and parts[2].startswith("l"):
+        try:
+            extra_levels = int(parts[2][1:])
+        except ValueError:
+            extra_levels = 0
+
+    addon_str = parts[3] if len(parts) > 3 else "none"
+    picked = []
+    addon_total = 0
+    for code, (label, price) in GAME_ADDONS.items():
+        if code in addon_str:
+            picked.append(f"{label} ({format_rp(price)})")
+            addon_total += price
+
+    total = base_price + (extra_levels * 15000) + addon_total
+    return (
+        f"• <b>Paket Game Scratch:</b> {pkg_name} ({format_rp(base_price)})\n"
+        f"• <b>Tambahan Level:</b> {extra_levels} level ({format_rp(extra_levels * 15000)})\n"
         f"• <b>Fitur Tambahan:</b> {', '.join(picked) if picked else 'Standar'}\n"
         f"• <b>Total Estimasi:</b> <b>{format_rp(total)}</b>"
     )
@@ -103,7 +144,7 @@ def parse_booking_payload(raw):
     time_raw = parts[2] if len(parts) > 2 else "1930"
     time_str = f"{time_raw[:2]}:{time_raw[2:]} WIB" if len(time_raw) == 4 else time_raw
     topic_code = parts[3] if len(parts) > 3 else "web"
-    topic_str = TOPICS.get(topic_code, "Pembuatan Website")
+    topic_str = TOPICS.get(topic_code, "Pembuatan Website / Game")
     return (
         f"• <b>Tanggal:</b> {date_str}\n"
         f"• <b>Jam:</b> {time_str}\n"
@@ -132,15 +173,30 @@ def handle_start(chat_id, user, arg):
 
     if arg.startswith("ord_"):
         summary = parse_order_payload(arg)
-        notify_admin(user, "ESTIMASI ORDER DARI WEB", summary)
+        notify_admin(user, "ESTIMASI ORDER WEB DARI WEBSITE", summary)
         send_msg(
             chat_id,
-            f"Halo <b>{fname}</b>! Data estimasi dari website <b>DMSdev</b> sudah masuk & diteruskan ke <b>Dimas</b>:\n\n"
+            f"Halo <b>{fname}</b>! Data estimasi website dari <b>DMSdev</b> sudah masuk & diteruskan ke <b>Dimas</b>:\n\n"
             f"{summary}\n\n"
-            f"Balas pesan ini (<i>Reply</i>) dengan <b>konsep singkat website</b> kamu, atau klik tombol di bawah untuk chat langsung:",
+            f"Balas pesan ini dengan <b>konsep singkat website</b> kamu, atau klik tombol di bawah untuk chat langsung:",
             [
                 [{"text": "💬 Chat Langsung @DMsDev", "url": DIRECT_TELEGRAM}],
-                [{"text": "🔄 Ganti Paket", "callback_data": "menu_jasa"}, {"text": "🏠 Menu Utama", "callback_data": "home"}],
+                [{"text": "🔄 Ganti Paket Web", "callback_data": "menu_jasa"}, {"text": "🏠 Menu Utama", "callback_data": "home"}],
+            ]
+        )
+        return
+
+    if arg.startswith("gm_"):
+        summary = parse_game_payload(arg)
+        notify_admin(user, "ESTIMASI ORDER GAME SCRATCH", summary)
+        send_msg(
+            chat_id,
+            f"Halo <b>{fname}</b>! Data estimasi <b>Pembuatan Game Scratch</b> sudah masuk & diteruskan ke <b>Dimas</b>:\n\n"
+            f"{summary}\n\n"
+            f"Ketik <b>konsep game Scratch</b> yang kamu mau (tema, karakter, aturan menang/kalah) agar langsung dibaca Dimas:",
+            [
+                [{"text": "💬 Chat Langsung @DMsDev", "url": DIRECT_TELEGRAM}],
+                [{"text": "🔄 Ganti Paket Game", "callback_data": "menu_jasa_game"}, {"text": "🏠 Menu Utama", "callback_data": "home"}],
             ]
         )
         return
@@ -164,10 +220,14 @@ def handle_start(chat_id, user, arg):
         handle_callback(chat_id, user, "menu_jasa")
         return
 
+    if arg == "jasagame":
+        handle_callback(chat_id, user, "menu_jasa_game")
+        return
+
     send_msg(
         chat_id,
         f"Halo <b>{fname}</b>! Selamat datang di asisten resmi <b>DMSdev</b>.\n\n"
-        f"Saya siap memandu kamu untuk pemesanan jasa pembuatan website, booking diskusi, maupun info game indie karya <b>Dimas</b>. Pilih menu di bawah:",
+        f"Saya siap memandu kamu untuk pemesanan <b>jasa pembuatan website</b>, <b>jasa pembuatan game Scratch</b>, booking diskusi, maupun info game indie karya <b>Dimas</b>. Pilih menu di bawah:",
         main_menu_buttons()
     )
 
@@ -177,16 +237,19 @@ def handle_callback(chat_id, user, data):
 
     elif data == "menu_harga":
         text = (
-            "💻 <b>Paket Jasa Pembuatan Website DMSdev</b>\n\n"
-            "1️⃣ <b>Landing Page / Bio Link — Mulai Rp 50.000</b>\n"
-            "2️⃣ <b>Web Portofolio / CV — Mulai Rp 75.000</b>\n"
-            "3️⃣ <b>Web Squad / Komunitas — Mulai Rp 100.000</b>\n"
-            "4️⃣ <b>Web Multi-Halaman Custom — Mulai Rp 150.000</b>\n\n"
-            "Semua paket sudah responsif HP & desktop serta gratis deploy HTTPS."
+            "💻 <b>Paket Pembuatan Website DMSdev</b>\n"
+            "1️⃣ Landing Page / Bio Link — <b>Mulai Rp 50.000</b>\n"
+            "2️⃣ Web Portofolio / CV — <b>Mulai Rp 75.000</b>\n"
+            "3️⃣ Web Squad / Komunitas — <b>Mulai Rp 100.000</b>\n"
+            "4️⃣ Web Multi-Halaman Custom — <b>Mulai Rp 150.000</b>\n\n"
+            "🕹️ <b>Paket Pembuatan Game Scratch</b>\n"
+            "1️⃣ Game Mini / Edukasi (1 Level) — <b>Mulai Rp 50.000</b>\n"
+            "2️⃣ Game Arcade / Endless — <b>Mulai Rp 85.000</b>\n"
+            "3️⃣ Game Petualangan / Aksi Multi-Stage — <b>Mulai Rp 130.000</b>"
         )
         send_msg(chat_id, text, [
-            [{"text": "✅ Pilih Paket Sekarang", "callback_data": "menu_jasa"}],
-            [{"text": "🧮 Hitung Estimasi di Web", "url": f"{PORTFOLIO_URL}/kontak.html#kalkulatorJasa"}],
+            [{"text": "💻 Pesan Jasa Web", "callback_data": "menu_jasa"}, {"text": "🕹️ Pesan Game Scratch", "callback_data": "menu_jasa_game"}],
+            [{"text": "🧮 Kalkulator Web", "url": f"{PORTFOLIO_URL}/kontak.html#kalkulatorJasa"}, {"text": "🧮 Kalkulator Game", "url": f"{PORTFOLIO_URL}/jasa-game.html#kalkulatorGame"}],
             [{"text": "⬅️ Kembali", "callback_data": "home"}],
         ])
 
@@ -203,15 +266,40 @@ def handle_callback(chat_id, user, data):
             ]
         )
 
+    elif data == "menu_jasa_game":
+        send_msg(
+            chat_id,
+            "Pilih jenis <b>Game Scratch</b> yang ingin kamu buat:",
+            [
+                [{"text": "Mini / Edukasi 1 Level (Mulai Rp 50rb)", "callback_data": "gpick_gm1"}],
+                [{"text": "Arcade / Endless (Mulai Rp 85rb)", "callback_data": "gpick_gm2"}],
+                [{"text": "Petualangan / Aksi Multi-Stage (Mulai Rp 130rb)", "callback_data": "gpick_gm3"}],
+                [{"text": "🧮 Buka Kalkulator Lengkap di Web", "url": f"{PORTFOLIO_URL}/jasa-game.html"}],
+                [{"text": "⬅️ Kembali", "callback_data": "home"}],
+            ]
+        )
+
     elif data.startswith("pick_"):
         code = data.replace("pick_", "")
         pkg_name, price = PACKAGES.get(code, PACKAGES["pf"])
-        summary = f"• <b>Paket Dipilih:</b> {pkg_name} (Mulai {format_rp(price)})"
+        summary = f"• <b>Paket Web Dipilih:</b> {pkg_name} (Mulai {format_rp(price)})"
         notify_admin(user, "MINAT PAKET JASA WEB", summary)
         send_msg(
             chat_id,
             f"✅ Kamu memilih <b>{pkg_name}</b> (Mulai {format_rp(price)}).\n\n"
-            f"Notifikasi minat sudah diteruskan ke <b>Dimas</b>. Ketik detail konsep websitemu sekarang (nama web, isi menu, warna) agar langsung masuk ke inbox Dimas:",
+            f"Notifikasi minat sudah diteruskan ke <b>Dimas</b>. Ketik detail konsep websitemu sekarang (nama web, isi menu, warna):",
+            force_reply=True
+        )
+
+    elif data.startswith("gpick_"):
+        code = data.replace("gpick_", "")
+        pkg_name, price = GAME_PACKAGES.get(code, GAME_PACKAGES["gm1"])
+        summary = f"• <b>Paket Game Scratch Dipilih:</b> {pkg_name} (Mulai {format_rp(price)})"
+        notify_admin(user, "MINAT JASA GAME SCRATCH", summary)
+        send_msg(
+            chat_id,
+            f"✅ Kamu memilih <b>{pkg_name}</b> (Mulai {format_rp(price)}).\n\n"
+            f"Notifikasi sudah diteruskan ke <b>Dimas</b>. Ketik konsep game Scratch yang kamu inginkan (tema, karakter, kontrol, jumlah level):",
             force_reply=True
         )
 
@@ -219,7 +307,7 @@ def handle_callback(chat_id, user, data):
         send_msg(
             chat_id,
             "📅 <b>Booking Sesi Diskusi 15 Menit</b>\n\n"
-            "Ketik <b>hari, jam (WIB), dan topik</b> yang kamu inginkan (contoh: <i>Besok jam 19:30 WIB, bahas web portofolio</i>):",
+            "Ketik <b>hari, jam (WIB), dan topik</b> yang kamu inginkan (contoh: <i>Besok jam 19:30 WIB, bahas pembuatan game Scratch</i>):",
             force_reply=True
         )
 
@@ -239,6 +327,7 @@ def handle_callback(chat_id, user, data):
             [
                 [{"text": "▶ Main Dark Knight (Scratch)", "url": SCRATCH_URL}],
                 [{"text": "📥 Download Rimba Angker", "url": f"{PORTFOLIO_URL}/game.html"}],
+                [{"text": "🕹️ Pesan Jasa Game Scratch", "callback_data": "menu_jasa_game"}],
                 [{"text": "☕ Dukung via SociaBuzz", "url": SOCIABUZZ_URL}],
                 [{"text": "⬅️ Kembali", "callback_data": "home"}],
             ]
@@ -278,7 +367,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(json.dumps({"ok": True, "bot": "DMSdevOrder_bot webhook active", "has_token": bool(BOT_TOKEN), "token_len": len(BOT_TOKEN), "admin_set": bool(ADMIN_CHAT_ID)}).encode("utf-8"))
+        self.wfile.write(json.dumps({"ok": True, "bot": "DMSdevOrder_bot webhook active"}).encode("utf-8"))
 
     def do_POST(self):
         try:

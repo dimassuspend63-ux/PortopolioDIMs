@@ -13,7 +13,7 @@ const PROYEK = {
     judul: "DMSdev Interactive Web",
     kat: "WEB DEV",
     status: "Aktif dikembangkan",
-    img: "assets/foto/DMsDevPortofolio.jpeg",
+    img: "assets/foto/DMsDevPortofolio.webp",
     desk: "Website portofolio pribadi dengan desain Liquid Glass dan animasi interaktif berbasis web statis.",
     tech: ["HTML5", "CSS3", "JavaScript", "Termux", "Vercel", "GitHub"],
     fitur: ["Desain Liquid Glass dengan navigasi kapsul interaktif", "Mode Ringan untuk mematikan video latar dan blur di HP lemah", "Galeri multimedia dengan video musik, musik latar, dan lightbox foto", "Forum diskusi dan kolaborasi lewat bot Telegram", "Struktur multi-halaman"],

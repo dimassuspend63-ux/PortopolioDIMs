@@ -8,4 +8,4 @@ window.SITE = {
   ]
 };
 
-window.DMS_TELEGRAM_BOT = ""; // Isi username bot tanpa @, contoh: "DMSdevOrder_bot"
+window.DMS_TELEGRAM_BOT = "DMSdevOrder_bot"; // Isi username bot tanpa @, contoh: "DMSdevOrder_bot"

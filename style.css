@@ -802,3 +802,30 @@ main > .section:first-child {
 .apk-note strong { color: var(--text); }
 .apk-note ol { padding-left: 18px; margin-top: 6px; }
 .apk-note li { margin-bottom: 4px; }
+
+
+/* === BRAND LOGO DMSDEV === */
+.hero-brand-logo {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 24px;
+  margin: 0 auto 18px;
+  display: block;
+  border: 1px solid rgba(165, 180, 252, 0.35);
+  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.25);
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+.footer-brand img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+}

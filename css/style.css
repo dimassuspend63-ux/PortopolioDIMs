@@ -284,6 +284,7 @@ main {
   margin-bottom: 36px;
 }
 
+.section-header h1,
 .section-header h2 {
   font-size: 2rem;
   font-weight: 700;
@@ -408,6 +409,7 @@ main {
   margin-bottom: 12px;
 }
 
+.game-details h1,
 .game-details h2 {
   font-size: 1.9rem;
   margin-bottom: 10px;
@@ -449,6 +451,7 @@ main {
   padding: 44px 24px;
 }
 
+.contact-box h1,
 .contact-box h2 {
   font-size: 1.8rem;
   margin-bottom: 10px;
@@ -768,6 +771,7 @@ main > .section:first-child {
 
 .detail-card img { width: 100%; border-radius: 14px; background: #0a0c14; object-fit: contain; max-height: 460px; cursor: zoom-in; }
 
+.detail-card h1,
 .detail-card h2 { font-size: 1.8rem; margin: 6px 0 10px; }
 
 .detail-card h4 { margin: 18px 0 8px; }

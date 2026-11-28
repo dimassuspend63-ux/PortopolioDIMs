@@ -43,7 +43,7 @@
         PROYEK[k].kat + '</span><h3>' + PROYEK[k].judul + '</h3><p>' + PROYEK[k].desk + '</p></a>').join('') + '</div>';
     if (!p) {
       box.innerHTML = '<a class="back-link" href="proyek.html">← Semua proyek</a>' +
-        '<div class="glass-card detail-card"><div><h2>Proyek tidak ditemukan</h2><p class="detail-desk">Link-nya mungkin salah. Pilih salah satu proyek di bawah.</p></div></div>' + more(null);
+        '<div class="glass-card detail-card"><div><h1>Proyek tidak ditemukan</h1><p class="detail-desk">Link-nya mungkin salah. Pilih salah satu proyek di bawah.</p></div></div>' + more(null);
       return;
     }
     document.title = p.judul + ' — DMSdev';
@@ -54,7 +54,7 @@
     const list = (t, a) => a && a.length ? '<h4>' + t + '</h4><ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
     box.innerHTML = '<a class="back-link" href="proyek.html">← Semua proyek</a>' +
       '<div class="glass-card detail-card"><img class="lightbox-trigger" src="' + p.img + '" alt="' + p.judul + '">' +
-      '<div><span class="card-cat">' + p.kat + '</span>' + (p.status ? ' <span class="devlog-tag" style="margin-left:8px">' + p.status + '</span>' : '') + '<h2>' + p.judul + '</h2><p class="detail-desk">' + p.desk + '</p>' +
+      '<div><span class="card-cat">' + p.kat + '</span>' + (p.status ? ' <span class="devlog-tag" style="margin-left:8px">' + p.status + '</span>' : '') + '<h1>' + p.judul + '</h1><p class="detail-desk">' + p.desk + '</p>' +
       (p.tech.length ? '<div class="skill-chips">' + p.tech.map(t => '<span>' + t + '</span>').join('') + '</div>' : '') +
       list('Fitur', p.fitur) + (p.tantangan ? '<h4>Tantangan</h4><p>' + p.tantangan + '</p>' : '') +
       '<div class="hero-actions detail-links">' +

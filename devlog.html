@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tentang Dimas Abdurahman (DMSdev) — pelajar SMK jurusan PPLG asal Cianjur yang membangun web dan game indie Android dari smartphone.">
+  <meta name="theme-color" content="#07070b">
+  <title>Devlog & Pembaruan — DMSdev</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <video class="bg-video" id="bgVideo" muted loop playsinline preload="none" data-src="assets/video/galaxy.mp4"></video>
+  <div class="bg-overlay"></div>
+
+  <audio id="bgAudio" loop preload="none">
+    <source src="assets/audio/space.mp3" type="audio/mpeg">
+  </audio>
+
+  <nav class="liquid-nav" id="liquidNav">
+    <div class="liquid-pill" id="liquidPill"></div>
+    <a href="index.html" class="nav-item" data-section="beranda">Beranda</a>
+    <a href="tentang.html" class="nav-item" data-section="tentang">Tentang</a>
+    <a href="proyek.html" class="nav-item" data-section="proyek">Proyek</a>
+    <a href="galeri.html" class="nav-item" data-section="galeri">Galeri</a>
+    <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
+    <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
+  </nav>
+
+  <div class="floating-controls">
+    <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
+      <span class="dot"></span>
+      <span id="liteLabel">Mode Ringan: Off</span>
+    </button>
+    <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
+      <span class="dot"></span>
+      <span id="accentLabel">Warna: Indigo</span>
+    </button>
+    <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
+      <span id="trackName">Space</span>
+    </button>
+    <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
+      <span class="dot" id="audioDot"></span>
+      <span id="audioLabel">Audio: Off</span>
+    </button>
+  </div>
+
+  <main class="container" style="padding-top: 110px; padding-bottom: 90px; text-align: center;">
+    <div class="glass-badge">DEVLOG &amp; CHANGELOG</div>
+    <h1 class="hero-title" style="margin-top: 14px;">Pembaruan Proyek</h1>
+    <p class="hero-subtitle" style="max-width: 620px; margin: 12px auto 0;">
+      Catatan perkembangan website, rilis game indie, dan eksperimen teknologi terbaru dari <strong>DMSdev</strong>.
+    </p>
+
+    <div class="devlog-timeline">
+      <article class="glass-card devlog-entry reveal">
+        <div class="devlog-meta">
+          <span class="devlog-tag">WEB UPDATE</span>
+          <span>28 November 2026</span>
+        </div>
+        <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Portofolio DMSdev v2.5 — Search, FAQ, Devlog &amp; Monetisasi</h3>
+        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
+          Menambahkan identitas logo resmi DMSdev, dukungan jalur karya via SociaBuzz, kartu layanan Open Jasa Web, pencarian proyek real-time, bagian FAQ interaktif, serta navigasi Liquid Glass responsif untuk layar sentuh Android.
+        </p>
+      </article>
+
+      <article class="glass-card devlog-entry reveal">
+        <div class="devlog-meta">
+          <span class="devlog-tag">GAME DEV</span>
+          <span>November 2026</span>
+        </div>
+        <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Rilis Build Android Rimba Angker (APK)</h3>
+        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
+          Merilis paket instalasi <code>rimbaangker.apk</code> beserta trailer sinematik dan halaman unduhan langsung untuk pengujian gameplay di perangkat Android.
+        </p>
+      </article>
+
+      <article class="glass-card devlog-entry reveal">
+        <div class="devlog-meta">
+          <span class="devlog-tag">GAME DESIGN</span>
+          <span>November 2026</span>
+        </div>
+        <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Penyusunan Game Design Document (GDD) Dark Knight</h3>
+        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
+          Menyusun dokumen konsep mekanik permainan, alur dunia, serta aset visual awal untuk proyek game <em>Dark Knight</em>.
+        </p>
+      </article>
+    </div>
+
+    <div style="margin-top: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+      <a href="proyek.html" class="btn-primary">Lihat Semua Proyek</a>
+      <a href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" class="btn-glass">Ikuti Update di Telegram</a>
+    </div>
+  </main>
+
+  <footer>
+    <p><span class="footer-brand"><img src="assets/foto/logo-dmsdev.jpg" alt="DMSdev"> © 2026 DMSdev</span> — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Preview" id="lightboxImg">
+  </div>
+
+  <div class="toast" id="toast">Email berhasil disalin!</div>
+
+  <script src="js/site-config.js?v=6"></script>
+  <script src="js/script.js?v=8"></script>
+  <script src="js/fitur.js?v=6"></script>
+</body>
+</html>

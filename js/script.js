@@ -245,17 +245,40 @@ if (typingEl) typeLoop();
 
 const filterBtns = document.querySelectorAll('.filter-btn');
 const cards = document.querySelectorAll('.project-card');
+const searchInput = document.getElementById('projectSearch');
+const noProjectMsg = document.getElementById('noProjectMsg');
+let activeCategory = 'all';
+
+function applyProjectFilters() {
+  if (!cards.length) return;
+  const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+  let visibleCount = 0;
+
+  cards.forEach(card => {
+    const catMatch = activeCategory === 'all' || card.dataset.category === activeCategory;
+    const textMatch = !q || card.textContent.toLowerCase().includes(q);
+    const show = catMatch && textMatch;
+    card.style.display = show ? 'block' : 'none';
+    if (show) visibleCount++;
+  });
+
+  if (noProjectMsg) {
+    noProjectMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+}
 
 filterBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     filterBtns.forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    const filter = btn.dataset.filter;
-    cards.forEach(card => {
-      card.style.display = (filter === 'all' || card.dataset.category === filter) ? 'block' : 'none';
-    });
+    activeCategory = btn.dataset.filter || 'all';
+    applyProjectFilters();
   });
 });
+
+if (searchInput) {
+  searchInput.addEventListener('input', applyProjectFilters);
+}
 
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightboxImg');
@@ -388,5 +411,25 @@ document.addEventListener('click', e => {
     try {
       sessionStorage.setItem('audioState', JSON.stringify({ on: !audio.paused, t: audio.currentTime, idx: trackIdx }));
     } catch (e) {}
+  });
+})();
+
+
+// === PROTEKSI ANTI-SPAM FORMULIR ===
+(function () {
+  const loadedAt = Date.now();
+  let lastSubmitAt = 0;
+
+  document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', (e) => {
+      const hp = form.querySelector('input[name="website_url"]');
+      const now = Date.now();
+      if ((hp && hp.value.trim() !== '') || (now - loadedAt < 2000) || (now - lastSubmitAt < 5000)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return false;
+      }
+      lastSubmitAt = now;
+    }, true);
   });
 })();

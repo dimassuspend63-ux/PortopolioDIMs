@@ -6,4 +6,8 @@
   <url><loc>https://portofoliodms.vercel.app/galeri.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://portofoliodms.vercel.app/game.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://portofoliodms.vercel.app/kontak.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url>
+    <loc>https://portofoliodms.vercel.app/devlog.html</loc>
+    <priority>0.7</priority>
+  </url>
 </urlset>

@@ -12,7 +12,8 @@
   <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
   <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -58,6 +59,12 @@
       <div class="section-header">
         <span class="tag">KARYA</span>
         <h2>Proyek Pilihan</h2>
+      </div>
+
+      
+      <div class="search-box-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="projectSearch" class="project-search-input" placeholder="Cari proyek (misal: Rimba Angker, Web, Database...)" aria-label="Cari proyek">
       </div>
 
       <div class="filter-bar">
@@ -128,6 +135,11 @@
         </article>
       </div>
     </section>
+  
+      <div id="noProjectMsg" class="glass-card no-results-box" style="display: none;">
+        <p style="margin: 0; font-size: 0.95rem;">Proyek tidak ditemukan. Coba kata kunci lain atau pilih kategori <strong>Semua</strong>.</p>
+      </div>
+
   </main>
 
   <footer>
@@ -141,7 +153,7 @@
   <div class="toast" id="toast">Email berhasil disalin!</div>
 
   <script src="js/site-config.js?v=6"></script>
-  <script src="js/script.js?v=7"></script>
+  <script src="js/script.js?v=8"></script>
   <script src="js/fitur.js?v=6"></script>
 </body>
 </html>

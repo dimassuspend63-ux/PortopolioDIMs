@@ -12,7 +12,8 @@
   <meta property="og:description" content="Portofolio web developer dan indie game creator. Download game Android Rimba Angker.">
   <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -74,6 +75,7 @@
         <h2>Kritik & Saran</h2>
         <p>Ada bug di Rimba Angker, saran untuk web ini, atau ajakan kerja sama? Tulis di sini.</p>
         <form id="feedbackForm" class="fb-form">
+        <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input name="nama" placeholder="Nama" required maxlength="60">
           <select name="topik"><option>Rimba Angker</option><option>Website</option><option>Kerja sama</option><option>Lainnya</option></select>
           <textarea name="pesan" placeholder="Pesan kamu" required maxlength="1000"></textarea>
@@ -115,6 +117,35 @@
         </div>
       </div>
 
+  
+      <section class="faq-section">
+        <h3>❓ Pertanyaan Umum (FAQ)</h3>
+        <details class="faq-item" open>
+          <summary>Berapa lama proses pembuatan website di DMSdev?</summary>
+          <div class="faq-answer">
+            Untuk landing page atau web portofolio simpel biasanya selesai dalam <strong>2–4 hari kerja</strong> setelah materi (teks, foto, dan referensi warna) terkumpul.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Apakah sudah termasuk hosting dan link online?</summary>
+          <div class="faq-answer">
+            Ya, website dapat langsung di-deploy gratis menggunakan <strong>Vercel / GitHub Pages</strong> lengkap dengan sertifikat SSL (HTTPS) sehingga siap dibagikan lewat link.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Bagaimana cara memesan jasa atau berdiskusi?</summary>
+          <div class="faq-answer">
+            Kamu bisa langsung mengirim pesan lewat Telegram <a href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;">t.me/DMsDev</a> dengan menjelaskan konsep website yang diinginkan.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Apakah mendapatkan revisi setelah website jadi?</summary>
+          <div class="faq-answer">
+            Tentu, tersedia revisi minor gratis (perubahan teks, gambar, atau penyesuaian warna) setelah pratinjau pertama dikirimkan.
+          </div>
+        </details>
+      </section>
+
   </main>
 
   <footer>
@@ -128,7 +159,7 @@
   <div class="toast" id="toast">Email berhasil disalin!</div>
 
   <script src="js/site-config.js?v=6"></script>
-  <script src="js/script.js?v=7"></script>
+  <script src="js/script.js?v=8"></script>
   <script src="js/fitur.js?v=6"></script>
 </body>
 </html>

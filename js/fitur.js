@@ -45,52 +45,17 @@
       '<div><span class="card-cat">' + p.kat + '</span><h2>' + p.judul + '</h2><p class="detail-desk">' + p.desk + '</p>' +
       (p.tech.length ? '<div class="skill-chips">' + p.tech.map(t => '<span>' + t + '</span>').join('') + '</div>' : '') +
       list('Fitur', p.fitur) + (p.tantangan ? '<h4>Tantangan</h4><p>' + p.tantangan + '</p>' : '') +
-      (p.links.length ? '<div class="hero-actions detail-links">' + p.links.map(l => '<a class="btn-primary" href="' + l.u + '">' + l.t + '</a>').join('') + '</div>' : '') +
+      (p.links.length ? '<div class="hero-actions detail-links">' + p.links.map(l => '<a class="btn-primary" href="' + l.url + '"' + (/^https?:/.test(l.url) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + l.label + '</a>').join('') + '</div>' : '') +
       '</div></div>';
+    if (p.embed) box.insertAdjacentHTML('beforeend',
+      '<div class="scratch-embed-box"><span class="devlog-tag">GAME WEB SCRATCH • BUKAN APK</span>' +
+      '<h3 style="margin:10px 0 6px;font-size:1.15rem">🎮 Mainkan Langsung di Browser (Scratch)</h3>' +
+      '<p style="font-size:.88rem;opacity:.9;max-width:540px;margin:0 auto">Game ini dibuat dengan <strong>Scratch</strong> dan bisa dimainkan di browser tanpa unduh APK. Klik bendera hijau untuk mulai.</p>' +
+      '<div class="scratch-frame-wrap"><iframe src="' + p.embed + '/embed" allowfullscreen loading="lazy" title="' + p.judul + ' (Scratch)"></iframe></div>' +
+      '<div style="display:flex;justify-content:center"><a class="btn-primary" href="' + p.embed + '" target="_blank" rel="noopener noreferrer">Buka Layar Penuh di Scratch ↗</a></div></div>');
   }
 })();
 
-
-try { localStorage.removeItem("dms_theme"); document.body.classList.remove("light-mode"); } catch (e) {}
-
-// === INTERACTIVE SCRATCH EMBED DI DETAIL PROYEK ===
-(function () {
-  const isDetail = window.location.pathname.includes("detail");
-  if (!isDetail) return;
-
-  function mountScratchEmbed() {
-    const query = (window.location.search + " " + document.body.innerText).toLowerCase();
-    if (!query.includes("dark") && !query.includes("gdd") && !query.includes("scratch")) return;
-    if (document.getElementById("scratchEmbedBox")) return;
-
-    const container = document.querySelector("main") || document.body;
-    const box = document.createElement("div");
-    box.id = "scratchEmbedBox";
-    box.className = "scratch-embed-box";
-    box.innerHTML = `
-      <span class="devlog-tag">GAME WEB SCRATCH • BUKAN APK</span>
-      <h3 style="margin: 10px 0 6px; font-size: 1.15rem;">🎮 Mainkan Langsung di Browser (Scratch)</h3>
-      <p style="font-size: 0.88rem; opacity: 0.9; max-width: 540px; margin: 0 auto;">
-        Game ini sudah selesai dibuat menggunakan <strong>Scratch</strong> sebagai game berbasis web (tidak perlu unduh APK di HP). Klik bendera hijau untuk mulai bermain:
-      </p>
-      <div class="scratch-frame-wrap">
-        <iframe src="https://scratch.mit.edu/projects/1385955710/embed" allowtransparency="true" allowfullscreen loading="lazy" title="Dark Knight Scratch Game"></iframe>
-      </div>
-      <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-        <a href="https://scratch.mit.edu/projects/1385955710" target="_blank" rel="noopener noreferrer" class="btn-primary">
-          Buka Layar Penuh di Scratch ↗
-        </a>
-      </div>
-    `;
-    container.appendChild(box);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountScratchEmbed);
-  } else {
-    mountScratchEmbed();
-  }
-})();
 
 // === KALKULATOR ESTIMASI JASA & BOOKING 15 MENIT (TERHUBUNG KE BOT TELEGRAM) ===
 (function () {
@@ -109,7 +74,7 @@ try { localStorage.removeItem("dms_theme"); document.body.classList.remove("ligh
     if (botUser) {
       return `https://t.me/${botUser}?start=${encodeURIComponent(startPayload)}`;
     }
-    return `https://t.me/DMsDev?text=${encodeURIComponent(fallbackText)}`;
+    return `https://t.me/${(window.SITE && window.SITE.telegram) || "DMsDev"}?text=${encodeURIComponent(fallbackText)}`;
   }
 
   function updateEstimate() {
@@ -223,14 +188,7 @@ try { localStorage.removeItem("dms_theme"); document.body.classList.remove("ligh
     else if (href.includes("t.me/DMsDev")) eventName = "click_telegram_cta";
 
     if (eventName) {
-      if (typeof window.va === "function") {
-        window.va("event", { name: eventName, label });
-      }
-      try {
-        const stats = JSON.parse(localStorage.getItem("dms_click_stats") || "{}");
-        stats[eventName] = (stats[eventName] || 0) + 1;
-        localStorage.setItem("dms_click_stats", JSON.stringify(stats));
-      } catch (err) {}
+      if (typeof window.va === "function") window.va("event", { name: eventName, label });
     }
   });
 })();

@@ -1,9 +1,12 @@
 from http.server import BaseHTTPRequestHandler
 import json
+import hmac
+from html import escape as esc
 import os
 import urllib.request
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip().strip('"').strip("'")
+WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "").strip()
 ADMIN_CHAT_ID = int(os.environ.get("ADMIN_CHAT_ID", "0").strip().strip('"') or "0")
 
 DIRECT_TELEGRAM = "https://t.me/DMsDev"
@@ -102,7 +105,7 @@ def parse_order_payload(raw):
     extra_pages = 0
     if len(parts) > 2 and parts[2].startswith("p"):
         try:
-            extra_pages = int(parts[2][1:])
+            extra_pages = max(0, min(int(parts[2][1:]), 50))
         except ValueError:
             extra_pages = 0
 
@@ -126,14 +129,14 @@ def parse_game_payload(raw):
     parts = raw.split("_")
     pkg_code = parts[1] if len(parts) > 1 else "gm1"
     pkg_name, base_price = GAME_PACKAGES.get(pkg_code, GAME_PACKAGES["gm1"])
-    extra_levels = int(parts[2][1:]) if len(parts) > 2 and parts[2].startswith("l") and parts[2][1:].isdigit() else 0
+    extra_levels = min(int(parts[2][1:]), 50) if len(parts) > 2 and parts[2].startswith("l") and parts[2][1:].isdigit() else 0
     addon_str = parts[3] if len(parts) > 3 else "none"
     promo_code = parts[4] if len(parts) > 4 else "no"
     picked = [f"{label} ({format_rp(price)})" for code, (label, price) in GAME_ADDONS.items() if code in addon_str]
     addon_total = sum(price for code, (label, price) in GAME_ADDONS.items() if code in addon_str)
     total = base_price + (extra_levels * 15000) + addon_total
     final_total, disc, promo_label = apply_promo(total, promo_code)
-    res = f"• <b>Paket Game Scratch:</b> {pkg_name} ({format_rp(base_price)})\n• <b>Tambahan Level:</b> {extra_levels} level ({format_rp(extra_levels * 15000)})\n• <b>Fitur Tambahan:</b> {", ".join(picked) if picked else "Standar"}\n"
+    res = f"• <b>Paket Game Scratch:</b> {pkg_name} ({format_rp(base_price)})\n• <b>Tambahan Level:</b> {extra_levels} level ({format_rp(extra_levels * 15000)})\n• <b>Fitur Tambahan:</b> {', '.join(picked) if picked else 'Standar'}\n"
     if disc > 0:
         res += f"• <b>Subtotal:</b> <s>{format_rp(total)}</s>\n• <b>Diskon:</b> {promo_label} (-{format_rp(disc)})\n• <b>Total Akhir:</b> <b>{format_rp(final_total)}</b>"
     else:
@@ -142,9 +145,9 @@ def parse_game_payload(raw):
 
 def parse_booking_payload(raw):
     parts = raw.split("_")
-    date_str = parts[1] if len(parts) > 1 else "Fleksibel"
+    date_str = esc(parts[1][:20]) if len(parts) > 1 else "Fleksibel"
     time_raw = parts[2] if len(parts) > 2 else "1930"
-    time_str = f"{time_raw[:2]}:{time_raw[2:]} WIB" if len(time_raw) == 4 else time_raw
+    time_str = f"{time_raw[:2]}:{time_raw[2:]} WIB" if len(time_raw) == 4 else esc(time_raw[:20])
     topic_code = parts[3] if len(parts) > 3 else "web"
     topic_str = TOPICS.get(topic_code, "Pembuatan Website / Game")
     return (
@@ -157,8 +160,8 @@ def notify_admin(user, title, detail_text):
     if not ADMIN_CHAT_ID:
         return
     uid = user.get("id")
-    fname = user.get("first_name", "Pelanggan")
-    uname = f"@{user['username']}" if user.get("username") else "(tanpa username)"
+    fname = esc(user.get("first_name", "Pelanggan"))
+    uname = esc(f"@{user['username']}") if user.get("username") else "(tanpa username)"
     msg = (
         f"🔔 <b>{title}</b>\n\n"
         f"👤 <b>Dari:</b> {fname} {uname}\n"
@@ -171,7 +174,7 @@ def notify_admin(user, title, detail_text):
     send_msg(ADMIN_CHAT_ID, msg, buttons)
 
 def handle_start(chat_id, user, arg):
-    fname = user.get("first_name", "Kak")
+    fname = esc(user.get("first_name", "Kak"))
 
     if arg.startswith("ord_"):
         summary = parse_order_payload(arg)
@@ -353,7 +356,7 @@ def process_update(upd):
             arg = parts[1].strip() if len(parts) > 1 else ""
             handle_start(cid, user, arg)
         else:
-            notify_admin(user, "PESAN / DETAIL DARI PELANGGAN", f"💬 <b>Isi Pesan:</b>\n{txt}")
+            notify_admin(user, "PESAN / DETAIL DARI PELANGGAN", f"💬 <b>Isi Pesan:</b>\n{esc(txt[:1500])}")
             send_msg(
                 cid,
                 "✅ <b>Pesanmu sudah diteruskan langsung ke Dimas!</b>\n\nSilakan pilih menu lain atau lanjut chat langsung ke @DMsDev:",
@@ -377,6 +380,12 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({"ok": True, "bot": "DMSdevOrder_bot webhook active"}).encode("utf-8"))
 
     def do_POST(self):
+        if WEBHOOK_SECRET and not hmac.compare_digest(
+            self.headers.get("X-Telegram-Bot-Api-Secret-Token", ""), WEBHOOK_SECRET
+        ):
+            self.send_response(403)
+            self.end_headers()
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             raw_body = self.rfile.read(length).decode("utf-8")

@@ -2,211 +2,32 @@ const nav = document.getElementById('liquidNav');
 const pill = document.getElementById('liquidPill');
 const navItems = document.querySelectorAll('.nav-item');
 
-function getActiveNavItem() {
-  let active = document.querySelector('.nav-item.active');
-  if (!active && navItems.length) {
-    const file = window.location.pathname.split('/').pop() || 'index.html';
-    active = Array.from(navItems).find(i => i.getAttribute('href') === file) || navItems[0];
-    if (active) active.classList.add('active');
-  }
-  return active;
-}
-
-function centerNavItem(el, smooth = false) {
-  if (!nav || !el) return;
-  const targetScroll = el.offsetLeft - (nav.clientWidth / 2) + (el.offsetWidth / 2);
-  nav.scrollTo({
-    left: Math.max(0, targetScroll),
-    behavior: smooth ? 'smooth' : 'auto'
-  });
-}
-
-function setPillCoords(leftPos, width, instant = false) {
-  if (!pill || !navItems.length) return;
-  const minLeft = navItems[0].offsetLeft;
-  const maxLeft = navItems[navItems.length - 1].offsetLeft;
-  const safeLeft = Math.max(minLeft, Math.min(leftPos, maxLeft));
-
-  if (instant) pill.classList.add('no-anim');
-  pill.style.opacity = '1';
-  pill.style.width = `${width}px`;
-  pill.style.transform = `translate3d(${safeLeft - 6}px, 0, 0)`;
-  if (instant) {
-    void pill.offsetWidth;
-    pill.classList.remove('no-anim');
-  }
-}
-
-function movePill(el, instant = false) {
+function movePill(el) {
   if (!el || !pill) return;
-  setPillCoords(el.offsetLeft, el.offsetWidth, instant);
-}
-
-function savePillOrigin(el) {
-  if (!el) return;
-  try {
-    sessionStorage.setItem('dms_pill_from', JSON.stringify({
-      left: el.offsetLeft,
-      width: el.offsetWidth
-    }));
-  } catch (e) {}
-}
-
-function initLiquidPill() {
-  const active = getActiveNavItem();
-  if (!active) return;
-
-  centerNavItem(active, false);
-
-  let prev = null;
-  try {
-    const raw = sessionStorage.getItem('dms_pill_from');
-    if (raw) {
-      prev = JSON.parse(raw);
-      sessionStorage.removeItem('dms_pill_from');
-    }
-  } catch (e) {}
-
-  if (prev && typeof prev.left === 'number' && Math.abs(prev.left - active.offsetLeft) > 2) {
-    setPillCoords(prev.left, prev.width, true);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        movePill(active, false);
-      });
-    });
-  } else {
-    movePill(active, true);
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initLiquidPill);
-} else {
-  initLiquidPill();
+  pill.style.width = `${el.offsetWidth}px`;
+  pill.style.transform = `translate3d(${el.offsetLeft - 6}px, 0, 0)`;
 }
 
 window.addEventListener('load', () => {
-  const active = getActiveNavItem();
-  if (active) {
-    centerNavItem(active, false);
-    movePill(active, true);
-  }
+  movePill(document.querySelector('.nav-item.active') || navItems[0]);
 });
-
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => {
-    const active = getActiveNavItem();
-    if (active) movePill(active, true);
-  });
-}
 
 window.addEventListener('resize', () => {
-  const active = getActiveNavItem();
-  if (active) movePill(active, true);
+  movePill(document.querySelector('.nav-item.active') || navItems[0]);
 });
-
-const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 navItems.forEach(item => {
-  item.addEventListener('mouseenter', () => {
-    if (!isTouchDevice()) movePill(item, false);
-  });
+  item.addEventListener('mouseenter', () => movePill(item));
   item.addEventListener('click', () => {
-    const current = getActiveNavItem();
-    savePillOrigin(current || item);
+    navItems.forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    movePill(item);
   });
 });
 
-if (nav) {
-  nav.addEventListener('mouseleave', () => {
-    if (!isTouchDevice()) movePill(getActiveNavItem(), false);
-  });
-
-  let touching = false;
-  let dragged = false;
-  let startX = 0;
-  let targetItem = null;
-
-  function itemFromClientX(clientX) {
-    const rect = nav.getBoundingClientRect();
-    const contentX = clientX - rect.left + nav.scrollLeft;
-    let best = navItems[0];
-    let bestDist = Infinity;
-    navItems.forEach(item => {
-      const mid = item.offsetLeft + item.offsetWidth / 2;
-      const d = Math.abs(contentX - mid);
-      if (d < bestDist) {
-        bestDist = d;
-        best = item;
-      }
-    });
-    return best;
-  }
-
-  nav.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
-    touching = true;
-    dragged = false;
-    startX = e.touches[0].clientX;
-    targetItem = itemFromClientX(startX);
-  }, { passive: true });
-
-  nav.addEventListener('touchmove', (e) => {
-    if (!touching || e.touches.length !== 1) return;
-    const x = e.touches[0].clientX;
-    if (Math.abs(x - startX) > 18) {
-      dragged = true;
-      pill.classList.add('is-dragging');
-    }
-    if (!dragged) return;
-
-    const item = itemFromClientX(x);
-    if (item) {
-      targetItem = item;
-      const rect = nav.getBoundingClientRect();
-      const rawLeft = x - rect.left + nav.scrollLeft - item.offsetWidth / 2;
-      const minLeft = navItems[0].offsetLeft;
-      const maxLeft = navItems[navItems.length - 1].offsetLeft;
-      const clampedLeft = Math.max(minLeft, Math.min(rawLeft, maxLeft));
-
-      pill.style.opacity = '1';
-      pill.style.width = `${item.offsetWidth}px`;
-      pill.style.transform = `translate3d(${clampedLeft - 6}px, 0, 0) scale(1.05)`;
-
-      if (x > rect.right - 32) nav.scrollLeft += 8;
-      if (x < rect.left + 32) nav.scrollLeft -= 8;
-    }
-  }, { passive: true });
-
-  nav.addEventListener('touchend', (e) => {
-    if (!touching) return;
-    touching = false;
-    pill.classList.remove('is-dragging');
-
-    const active = getActiveNavItem();
-    if (dragged && targetItem) {
-      e.preventDefault();
-      movePill(targetItem, false);
-      centerNavItem(targetItem, true);
-      const href = targetItem.getAttribute('href');
-      if (href && targetItem !== active) {
-        savePillOrigin(active || targetItem);
-        setTimeout(() => {
-          window.location.href = href;
-        }, 180);
-      } else {
-        movePill(active, false);
-      }
-    }
-  }, { passive: false });
-
-  nav.addEventListener('touchcancel', () => {
-    touching = false;
-    dragged = false;
-    pill.classList.remove('is-dragging');
-    movePill(getActiveNavItem(), false);
-  }, { passive: true });
-}
+nav.addEventListener('mouseleave', () => {
+  movePill(document.querySelector('.nav-item.active') || navItems[0]);
+});
 
 const sections = document.querySelectorAll('section[id]');
 const progressBar = document.getElementById('scrollProgress');
@@ -216,7 +37,7 @@ window.addEventListener('scroll', () => {
   if (!scrollTicking) {
     requestAnimationFrame(() => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0 && progressBar) {
+      if (maxScroll > 0) {
         progressBar.style.width = `${(window.scrollY / maxScroll) * 100}%`;
       }
       let current = '';
@@ -226,11 +47,11 @@ window.addEventListener('scroll', () => {
         }
       });
       if (current) {
-        const matched = Array.from(navItems).find(i => i.dataset.section === current);
-        if (matched) {
-          navItems.forEach(item => item.classList.toggle('active', item === matched));
-          if (!nav.matches(':hover') && !isTouchDevice()) movePill(matched, false);
-        }
+        navItems.forEach(item => {
+          item.classList.toggle('active', item.dataset.section === current);
+        });
+        const active = document.querySelector('.nav-item.active');
+        if (active && !nav.matches(':hover')) movePill(active);
       }
       scrollTicking = false;
     });

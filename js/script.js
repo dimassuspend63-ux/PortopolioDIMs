@@ -12,7 +12,7 @@ function getActiveNavItem() {
   return active;
 }
 
-function centerNavItem(el, smooth = true) {
+function centerNavItem(el, smooth = false) {
   if (!nav || !el) return;
   const targetScroll = el.offsetLeft - (nav.clientWidth / 2) + (el.offsetWidth / 2);
   nav.scrollTo({
@@ -22,11 +22,15 @@ function centerNavItem(el, smooth = true) {
 }
 
 function setPillCoords(leftPos, width, instant = false) {
-  if (!pill) return;
+  if (!pill || !navItems.length) return;
+  const minLeft = navItems[0].offsetLeft;
+  const maxLeft = navItems[navItems.length - 1].offsetLeft;
+  const safeLeft = Math.max(minLeft, Math.min(leftPos, maxLeft));
+
   if (instant) pill.classList.add('no-anim');
   pill.style.opacity = '1';
   pill.style.width = `${width}px`;
-  pill.style.transform = `translate3d(${leftPos - 6}px, 0, 0)`;
+  pill.style.transform = `translate3d(${safeLeft - 6}px, 0, 0)`;
   if (instant) {
     void pill.offsetWidth;
     pill.classList.remove('no-anim');
@@ -52,6 +56,8 @@ function initLiquidPill() {
   const active = getActiveNavItem();
   if (!active) return;
 
+  centerNavItem(active, false);
+
   let prev = null;
   try {
     const raw = sessionStorage.getItem('dms_pill_from');
@@ -61,9 +67,8 @@ function initLiquidPill() {
     }
   } catch (e) {}
 
-  if (prev && typeof prev.left === 'number' && prev.left !== active.offsetLeft) {
+  if (prev && typeof prev.left === 'number' && Math.abs(prev.left - active.offsetLeft) > 2) {
     setPillCoords(prev.left, prev.width, true);
-    centerNavItem(active, true);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         movePill(active, false);
@@ -71,7 +76,6 @@ function initLiquidPill() {
     });
   } else {
     movePill(active, true);
-    centerNavItem(active, false);
   }
 }
 
@@ -84,8 +88,8 @@ if (document.readyState === 'loading') {
 window.addEventListener('load', () => {
   const active = getActiveNavItem();
   if (active) {
-    movePill(active, true);
     centerNavItem(active, false);
+    movePill(active, true);
   }
 });
 
@@ -110,9 +114,6 @@ navItems.forEach(item => {
   item.addEventListener('click', () => {
     const current = getActiveNavItem();
     savePillOrigin(current || item);
-    navItems.forEach(i => i.classList.remove('active'));
-    item.classList.add('active');
-    movePill(item, false);
   });
 });
 
@@ -121,7 +122,6 @@ if (nav) {
     if (!isTouchDevice()) movePill(getActiveNavItem(), false);
   });
 
-  // Gestur sentuh & geser jari di Android
   let touching = false;
   let dragged = false;
   let startX = 0;
@@ -154,7 +154,7 @@ if (nav) {
   nav.addEventListener('touchmove', (e) => {
     if (!touching || e.touches.length !== 1) return;
     const x = e.touches[0].clientX;
-    if (Math.abs(x - startX) > 8) {
+    if (Math.abs(x - startX) > 18) {
       dragged = true;
       pill.classList.add('is-dragging');
     }
@@ -165,44 +165,47 @@ if (nav) {
       targetItem = item;
       const rect = nav.getBoundingClientRect();
       const rawLeft = x - rect.left + nav.scrollLeft - item.offsetWidth / 2;
-      const maxLeft = nav.scrollWidth - item.offsetWidth - 6;
-      const clampedLeft = Math.max(6, Math.min(rawLeft, maxLeft));
+      const minLeft = navItems[0].offsetLeft;
+      const maxLeft = navItems[navItems.length - 1].offsetLeft;
+      const clampedLeft = Math.max(minLeft, Math.min(rawLeft, maxLeft));
 
       pill.style.opacity = '1';
       pill.style.width = `${item.offsetWidth}px`;
       pill.style.transform = `translate3d(${clampedLeft - 6}px, 0, 0) scale(1.05)`;
 
-      // Auto-scroll bar navigasi jika jari mendekati tepi kiri/kanan layar HP
-      if (x > rect.right - 36) nav.scrollLeft += 10;
-      if (x < rect.left + 36) nav.scrollLeft -= 10;
+      if (x > rect.right - 32) nav.scrollLeft += 8;
+      if (x < rect.left + 32) nav.scrollLeft -= 8;
     }
   }, { passive: true });
 
-  function endTouch() {
+  nav.addEventListener('touchend', (e) => {
     if (!touching) return;
     touching = false;
     pill.classList.remove('is-dragging');
 
     const active = getActiveNavItem();
     if (dragged && targetItem) {
+      e.preventDefault();
       movePill(targetItem, false);
       centerNavItem(targetItem, true);
       const href = targetItem.getAttribute('href');
       if (href && targetItem !== active) {
-        savePillOrigin(targetItem);
+        savePillOrigin(active || targetItem);
         setTimeout(() => {
           window.location.href = href;
-        }, 160);
+        }, 180);
       } else {
         movePill(active, false);
       }
-    } else if (active) {
-      movePill(active, false);
     }
-  }
+  }, { passive: false });
 
-  nav.addEventListener('touchend', endTouch, { passive: true });
-  nav.addEventListener('touchcancel', endTouch, { passive: true });
+  nav.addEventListener('touchcancel', () => {
+    touching = false;
+    dragged = false;
+    pill.classList.remove('is-dragging');
+    movePill(getActiveNavItem(), false);
+  }, { passive: true });
 }
 
 const sections = document.querySelectorAll('section[id]');

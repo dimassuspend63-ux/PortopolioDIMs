@@ -278,7 +278,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(json.dumps({"ok": True, "bot": "DMSdevOrder_bot webhook active"}).encode("utf-8"))
+        self.wfile.write(json.dumps({"ok": True, "bot": "DMSdevOrder_bot webhook active", "has_token": bool(BOT_TOKEN), "token_len": len(BOT_TOKEN), "admin_set": bool(ADMIN_CHAT_ID)}).encode("utf-8"))
 
     def do_POST(self):
         try:

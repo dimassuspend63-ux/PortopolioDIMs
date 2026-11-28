@@ -21,43 +21,44 @@ const PROYEK = {
   },
   cyberx: {
     judul: "Dimas CyberX Portal",
-    kat: "WEB DEV",
+    kat: "WEB DEV • RENCANA",
     img: "assets/foto/cyberx.webp",
-    desk: "Halaman profil komunitas dan informasi proyek digital dengan antarmuka gelap modern.",
+    desk: "Rencana portal untuk berbagi pengetahuan, berdiskusi, dan berkolaborasi bersama saya. Web-nya belum dibuat.",
     tech: [],
-    fitur: ["Tampilan bertema futuristik gelap dengan aksen neon", "Halaman profil komunitas dan informasi proyek digital"],
-    tantangan: "",
-    links: [{"label": "Lihat GitHub", "url": "https://github.com/dimassuspend63-ux"}]
+    fiturJudul: "Rencana fitur",
+    fitur: ["Kolaborasi proyek", "Berbagi pengalaman dan pengetahuan", "Diskusi bersama"],
+    tantangan: "Masih banyak orang yang enggan berbagi pengalaman, pengetahuan, atau berkolaborasi.",
+    links: [{"label": "Diskusi lewat Telegram", "url": "https://t.me/DMsDev"}, {"label": "Kirim Email", "url": "mailto:dimassuspend63@gmail.com"}]
   },
   darkknight: {
     judul: "Dark Knight Concept",
     kat: "GAME DEV",
     embed: "https://scratch.mit.edu/projects/1385955710",
     img: "assets/foto/darkknight.webp",
-    desk: "Dokumen desain dan konsep visual game aksi-petualangan bergaya pixel-art monokrom.",
-    tech: ["Scratch", "Game Design Document", "Pixel Art"],
-    fitur: ["Konsep visual aksi-petualangan bergaya pixel-art monokrom", "Dokumen rancangan game (GDD)"],
-    tantangan: "",
+    desk: "Game action-platformer 2D bergaya pixel art buatan Scratch. Seorang kesatria melintasi desa dan kastil, menghindari jebakan, dan melawan monster.",
+    tech: ["Scratch"],
+    fitur: ["Platformer 2D: bergerak dan melompati rintangan", "Serangan pedang untuk melawan skeleton dan troll", "Peti harta karun sebagai tujuan di akhir level", "Kontrol keyboard: A/D atau panah untuk bergerak, W untuk lompat, Spasi untuk menyerang"],
+    tantangan: "Menyelesaikan semua level sampai menang sambil menghindari duri dan monster.",
     links: [{"label": "Unduh GDD (.docx)", "url": "assets/Gdd file/GDDTemplate (Rancangan Desain Game).docx"}]
   },
   squad: {
     judul: "Gaming Squad Hub",
-    kat: "WEB DEV",
+    kat: "WEB DEV • RENCANA",
     img: "assets/foto/squad.webp",
-    desk: "Website tim gaming dengan galeri foto interaktif dan pemutar audio latar terintegrasi.",
+    desk: "Rencana website untuk tim gaming. Web-nya belum dibuat.",
     tech: [],
-    fitur: ["Galeri foto interaktif", "Pemutar audio latar terintegrasi"],
+    fitur: [],
     tantangan: "",
-    links: [{"label": "Lihat Galeri", "url": "galeri.html"}]
+    links: []
   },
   database: {
     judul: "Web & Database System",
     kat: "WEB DEV",
     img: "assets/foto/database.webp",
-    desk: "Eksplorasi arsitektur web dinamis menggunakan PHP dan pengelolaan basis data lokal.",
-    tech: [],
-    fitur: ["Eksplorasi web dinamis dengan PHP", "Pengelolaan basis data lokal"],
-    tantangan: "",
-    links: [{"label": "Lihat Profil GitHub", "url": "https://github.com/dimassuspend63-ux"}]
+    desk: "Pengembangan web ini secara mandiri, dari desain Liquid Glass sampai online di Vercel.",
+    tech: ["HTML", "CSS", "JavaScript", "Termux", "Vercel", "GitHub"],
+    fitur: ["Tampilan Liquid Glass"],
+    tantangan: "Salah satu tantangannya kehabisan ide. Saya mengembangkan web dan game secara mandiri dengan mencari referensi di internet dan dibantu AI.",
+    links: [{"label": "Lihat Halaman Proyek", "url": "proyek.html"}]
   }
 };

@@ -6,17 +6,20 @@ Env di Vercel (Production):
   GITHUB_TOKEN    fine-grained token, hanya repo ini, izin Contents: Read and write
   GITHUB_REPO     contoh: dimassuspend63-ux/PortopolioDIMs
   GITHUB_BRANCH   (opsional) default: main
+  ADMIN_TOTP_SECRET (opsional) kunci 2FA base32; bila diisi, login wajib password + kode 6 digit
 
 Alur: browser kirim 1 foto (sudah dikompres WebP) -> fungsi ini membuat 1 commit
 yang berisi foto + data/galeri.json -> Vercel deploy otomatis (+-1 menit).
 """
 from http.server import BaseHTTPRequestHandler
 import base64
+import hashlib
 import hmac
 import json
 import os
 import re
 import secrets
+import struct
 import time
 import urllib.error
 import urllib.request
@@ -28,6 +31,7 @@ IMG_DIR = "galeri-media/foto"
 MAX_BYTES = 3 * 1024 * 1024        # batas foto setelah dikompres
 MAX_BODY = 4_400_000               # batas body request Vercel ~4,5 MB
 MAX_ITEMS = 500
+TOKEN_TTL = 2 * 3600               # sesi login berlaku 2 jam
 
 
 class ApiError(Exception):
@@ -44,6 +48,52 @@ def cfg():
         os.environ.get("GITHUB_REPO", "").strip(),
         (os.environ.get("GITHUB_BRANCH", "main").strip() or "main"),
     )
+
+
+def totp_secret():
+    return re.sub(r"\s+", "", os.environ.get("ADMIN_TOTP_SECRET", "")).upper()
+
+
+def totp_at(secret, counter):
+    pad = "=" * (-len(secret) % 8)
+    key = base64.b32decode(secret + pad)
+    h = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()
+    o = h[-1] & 15
+    n = (struct.unpack(">I", h[o:o + 4])[0] & 0x7FFFFFFF) % 1000000
+    return "%06d" % n
+
+
+def totp_ok(secret, code):
+    code = re.sub(r"\s+", "", str(code or ""))
+    if not re.fullmatch(r"\d{6}", code):
+        return False
+    now = int(time.time() // 30)
+    ok = False
+    for d in (-1, 0, 1):  # toleransi selisih jam +-30 detik
+        if hmac.compare_digest(totp_at(secret, now + d).encode(), code.encode()):
+            ok = True
+    return ok
+
+
+def _tkey():
+    pw = cfg()[0]
+    return hashlib.sha256(("dmsdev|" + pw + "|" + totp_secret()).encode("utf-8")).digest()
+
+
+def make_token():
+    exp = str(int(time.time()) + TOKEN_TTL)
+    return exp + "." + hmac.new(_tkey(), exp.encode(), hashlib.sha256).hexdigest()
+
+
+def token_ok(t):
+    try:
+        exp, sig = str(t or "").split(".", 1)
+        if int(exp) < time.time():
+            return False
+        good = hmac.new(_tkey(), exp.encode(), hashlib.sha256).hexdigest()
+        return hmac.compare_digest(sig.encode(), good.encode())
+    except Exception:
+        return False
 
 
 def gh(method, path, body=None):
@@ -210,21 +260,41 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _guard(self):
+    def _base(self):
         pw, token, repo, _ = cfg()
         if not pw or not token or not repo:
             raise ApiError(503, "Fitur belum dikonfigurasi di Vercel")
         origin = self.headers.get("Origin")
         if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
             raise ApiError(403, "Origin tidak diizinkan")
+
+    def _pw_ok(self):
+        pw = cfg()[0]
         given = self.headers.get("X-Admin-Password", "")
-        if not hmac.compare_digest(given.encode("utf-8"), pw.encode("utf-8")):
+        return hmac.compare_digest(given.encode("utf-8"), pw.encode("utf-8"))
+
+    def _auth(self):
+        """Sesi (token) selalu diterima. Password saja hanya bila 2FA belum diaktifkan."""
+        self._base()
+        if token_ok(self.headers.get("X-Admin-Token", "")):
+            return
+        if not totp_secret() and self._pw_ok():
+            return
+        raise ApiError(401, "Sesi habis, masuk lagi")
+
+    def _login(self, payload):
+        sec = totp_secret()
+        ok = self._pw_ok()
+        if sec:
+            ok = totp_ok(sec, payload.get("code")) and ok
+        if not ok:
             time.sleep(1.0)
-            raise ApiError(401, "Password salah")
+            raise ApiError(401, "Password atau kode salah" if sec else "Password salah")
+        return {"ok": True, "token": make_token(), "ttl": TOKEN_TTL}
 
     def do_GET(self):
         try:
-            self._guard()
+            self._auth()
             self._send(200, read_manifest())
         except ApiError as e:
             self._send(e.code, {"ok": False, "error": e.msg})
@@ -233,7 +303,7 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            self._guard()
+            self._base()
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > MAX_BODY:
                 raise ApiError(413, "Ukuran request terlalu besar")
@@ -242,6 +312,10 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 raise ApiError(400, "JSON tidak valid")
             action = payload.get("action")
+            if action == "login":
+                self._send(200, self._login(payload))
+                return
+            self._auth()
             if action == "upload":
                 self._send(200, do_upload(payload))
             elif action == "delete":

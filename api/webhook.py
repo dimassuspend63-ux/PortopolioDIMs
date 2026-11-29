@@ -206,7 +206,7 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(b'{"ok":true,"service":"dmsdev forum bot"}')
 
     def do_POST(self):
-        if WEBHOOK_SECRET and not hmac.compare_digest(
+        if not WEBHOOK_SECRET or not hmac.compare_digest(
             self.headers.get("X-Telegram-Bot-Api-Secret-Token", ""), WEBHOOK_SECRET
         ):
             self.send_response(403)

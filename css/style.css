@@ -182,7 +182,7 @@ main {
 }
 
 .hero {
-  min-height: 92svh;
+  min-height: 92vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -327,7 +327,7 @@ main {
   color: var(--muted);
   font-size: 13px;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .filter-btn.active, .filter-btn:hover {
@@ -506,7 +506,7 @@ footer {
   font-weight: 600;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition: all 0.25s ease;
   z-index: 2000;
 }
 

@@ -1227,3 +1227,11 @@ body.lite-mode .project-card img { transition: none; }
   .skeleton-card, .img-skel, .skel-line { animation: none; background: rgba(255, 255, 255, 0.07); }
   .project-card:hover img { transform: none; }
 }
+
+/* ===== ANIMASI LENIS (smooth scroll desktop) ===== */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+/* ===== AKHIR ANIMASI LENIS ===== */

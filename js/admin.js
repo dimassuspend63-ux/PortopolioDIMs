@@ -62,6 +62,7 @@
   function showPanel(on) {
     $('loginBox').classList.toggle('hidden', on);
     $('panel').classList.toggle('hidden', !on);
+    document.body.classList.toggle('in-panel', on);
   }
 
   function showTab(name) {
@@ -87,6 +88,7 @@
     return fetch(path + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); });
   }
 
+  function setDock(on) { $('prevFrame').classList.toggle('hidden', !on); document.body.classList.toggle('dock-open', on); $('btnPrev').textContent = on ? '▼ Tutup' : '▲ Buka'; if (on) reloadPreview(); }
   function reloadPreview() { var f = $('prevFrame'); if (!f.classList.contains('hidden')) f.src = '/devlog?t=' + Date.now(); }
 
   function stopWatch() { watchNo++; clearTimeout(watchTimer); say($('deployMsg'), ''); }
@@ -541,7 +543,7 @@
 
   $('btnLogin').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); setDock(false); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;
@@ -556,7 +558,8 @@
   $('btnNewProj').onclick = function () { openForm(null); };
   $('btnCancelProj').onclick = closeForm;
   $('btnSaveProj').onclick = saveProj;
-  $('btnPrev').onclick = function () { var off = $('prevFrame').classList.toggle('hidden'); this.textContent = off ? 'Tampilkan' : 'Sembunyikan'; if (!off) reloadPreview(); };
+  $('btnPrev').onclick = function () { setDock($('prevFrame').classList.contains('hidden')); };
+  $('btnPrevReload').onclick = reloadPreview;
   $('tabDevlog').onclick = function () { showTab('devlog'); };
   $('btnNewDev').onclick = function () { openDevForm(null); };
   $('btnCancelDev').onclick = closeDevForm;

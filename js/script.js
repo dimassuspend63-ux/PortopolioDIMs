@@ -219,7 +219,11 @@ document.querySelectorAll('.tilt-card').forEach(card => {
   });
 });
 
-const words = ['Web Modern', 'Game Android', 'UI Interaktif', 'Aplikasi Kreatif'];
+let langEn = false;
+try { langEn = localStorage.getItem('lang') === 'en'; } catch (e) {}
+const words = langEn
+  ? ['Modern Web', 'Android Games', 'Interactive UI', 'Creative Apps']
+  : ['Web Modern', 'Game Android', 'UI Interaktif', 'Aplikasi Kreatif'];
 let wordIdx = 0, charIdx = 0, deleting = false;
 const typingEl = document.getElementById('typingText');
 

@@ -40,23 +40,41 @@
     window.gsap.ticker.lagSmoothing(0);
   }
 
+  var HIDE = { opacity: 0, y: 20 };
+
+  function hide(el) {
+    window.gsap.killTweensOf(el);
+    window.gsap.set(el, HIDE);
+    el._ah = true;
+  }
+
+  // Teks muncul saat masuk layar dan disembunyikan lagi saat keluar layar,
+  // jadi animasinya main ulang tiap kali dilihat (scroll turun maupun naik).
   function startReveal() {
     if (s.io || !window.gsap || !('IntersectionObserver' in window)) return;
     var vh = window.innerHeight || 800;
     var list = Array.prototype.filter.call(document.querySelectorAll(SEL), function (el) {
-      if (el.closest(SKIP) || !el.textContent.trim()) return false;
-      var r = el.getBoundingClientRect();
-      return r.top > vh * 0.92; // yang sudah terlihat dibiarkan, supaya tidak berkedip
+      return !el.closest(SKIP) && el.textContent.trim();
     });
     if (!list.length) return;
     s.els = list;
-    window.gsap.set(list, { opacity: 0, y: 20 });
+    list.forEach(function (el) {
+      el._ah = false;
+      // Yang sudah terlihat saat halaman dibuka dibiarkan, supaya tidak berkedip.
+      if (el.getBoundingClientRect().top > vh * 0.92) hide(el);
+    });
     s.io = new IntersectionObserver(function (entries) {
       var show = [];
       entries.forEach(function (e) {
-        if (e.isIntersecting) { show.push(e.target); s.io.unobserve(e.target); }
+        var el = e.target;
+        if (e.isIntersecting) {
+          if (el._ah) { el._ah = false; show.push(el); }
+        } else if (!el._ah) {
+          hide(el);
+        }
       });
       if (show.length) {
+        window.gsap.killTweensOf(show);
         window.gsap.to(show, {
           opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07,
           clearProps: 'opacity,transform', overwrite: 'auto'
@@ -74,6 +92,7 @@
       if (window.gsap) {
         window.gsap.killTweensOf(s.els);
         window.gsap.set(s.els, { clearProps: 'opacity,transform' });
+        s.els.forEach(function (el) { el._ah = false; });
         if (s.tick) window.gsap.ticker.remove(s.tick);
       }
       if (s.lenis) { s.lenis.destroy(); s.lenis = null; }

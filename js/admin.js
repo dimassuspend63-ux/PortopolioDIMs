@@ -15,14 +15,21 @@
 
   function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
-  function api(method, body) {
+  function api(method, body, extra) {
+    var hd = { 'X-Admin-Password': pw(), 'Content-Type': 'application/json' };
+    if (extra) for (var k in extra) hd[k] = extra[k];
     return fetch(API, {
       method: method,
-      headers: { 'X-Admin-Password': pw(), 'Content-Type': 'application/json' },
+      headers: hd,
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) { var err = new Error(j.error || ('Gagal (' + r.status + ')')); err.status = r.status; throw err; }
+        if (!r.ok) {
+          var m = typeof j.error === 'string' ? j.error : '';
+          var err = new Error(m || ('Gagal (' + r.status + ')')); err.status = r.status;
+          err.retry = parseInt(r.headers.get('retry-after'), 10) || 60;
+          throw err;
+        }
         return j;
       });
     });
@@ -425,12 +432,31 @@
 
   function refresh() { return api('GET').then(renderAll); }
 
+  var loginFail = 0, lockTimer = null;
+  function startLock(sec) {
+    var t = $('loginTimer'), b = $('btnLogin'), end = Date.now() + sec * 1000;
+    clearInterval(lockTimer); b.disabled = true; loginFail = 0;
+    say($('loginMsg'), 'Kamu salah 5 kali, coba lagi setelah 1 menit.', 'err');
+    function tick() {
+      var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      t.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+      if (!left) { clearInterval(lockTimer); t.textContent = ''; b.disabled = false; say($('loginMsg'), ''); }
+    }
+    tick(); lockTimer = setInterval(tick, 500);
+  }
+
   function login() {
     var v = $('pw').value;
     if (!v) { say($('loginMsg'), 'Isi password dulu.', 'err'); return; }
     setPw(v); say($('loginMsg'), 'Memeriksa…');
-    refresh().then(function () { $('pw').value = ''; say($('loginMsg'), ''); showPanel(true); })
-      .catch(function (e) { setPw(''); say($('loginMsg'), e.message, 'err'); });
+    api('GET', null, { 'X-Aksi': 'login' }).then(renderAll)
+      .then(function () { loginFail = 0; $('pw').value = ''; say($('loginMsg'), ''); showPanel(true); })
+      .catch(function (e) {
+        setPw('');
+        if (e.status === 429) { startLock(e.retry); return; }
+        if (e.status === 401 && ++loginFail >= 5) { startLock(60); return; }
+        say($('loginMsg'), e.message, 'err');
+      });
   }
 
   function uploadAll() {

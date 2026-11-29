@@ -17,7 +17,7 @@
     .sub { color:var(--mut); margin:0 0 20px; font-size:.92rem; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; }
     label { display:block; font-size:.85rem; color:var(--mut); margin-bottom:6px; }
-    input[type=password], input[type=text] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0a0c14; color:var(--txt); font-size:1rem; }
+    input[type=password], input[type=text], input[type=date] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0a0c14; color:var(--txt); font-size:1rem; }
     input[type=file] { width:100%; padding:10px; border:1px dashed var(--line); border-radius:10px; background:#0a0c14; color:var(--mut); }
     button { cursor:pointer; border:0; border-radius:10px; padding:12px 16px; font-size:1rem; font-weight:600; color:#fff; background:var(--acc); }
     button:disabled { opacity:.5; cursor:not-allowed; }
@@ -56,6 +56,12 @@
   #projList .item { grid-template-columns:64px minmax(0,1fr); min-width:0; }
   #projList .acts { grid-column:1/-1; display:flex; flex-direction:row; flex-wrap:wrap; gap:6px; }
   #projList .acts button { width:auto; min-width:0; flex:1; margin:0; }
+  #devList { grid-template-columns:minmax(0,1fr); }
+  #devList .item { grid-template-columns:minmax(0,1fr); min-width:0; }
+  #devList .ttl { font-weight:600; overflow-wrap:anywhere; }
+  #devList .id { white-space:normal; }
+  #devList .acts { display:flex; flex-direction:row; gap:6px; }
+  #devList .acts button { flex:1; margin:0; }
   </style>
 </head>
 <body>
@@ -83,6 +89,7 @@
         <button type="button" id="tabLink">Link</button>
         <button type="button" id="tabSeo">SEO</button>
         <button type="button" id="tabProyek">Proyek</button>
+        <button type="button" id="tabDevlog">Devlog</button>
       </div>
 
       <div id="viewFoto">
@@ -172,14 +179,40 @@
         </section>
       </div>
 
+      <div id="viewDevlog" class="hidden">
+        <section class="card">
+          <h2>Devlog</h2>
+          <p class="sub" style="margin:0 0 10px">Entri manual yang tampil di halaman Devlog, di atas entri bawaan. Isi tidak boleh berisi klaim yang belum benar.</p>
+          <div class="row"><button type="button" id="btnNewDev">+ Entri baru</button></div>
+          <div class="list" id="devList"></div>
+          <div class="msg" id="devListMsg" role="status"></div>
+        </section>
+        <section class="card hidden" id="devForm">
+          <h2 id="devFormTitle">Entri baru</h2>
+          <div class="tk"><label for="d_tanggal">Tanggal</label><input type="date" id="d_tanggal"></div>
+          <div class="tk"><label for="d_tag">Tag (mis. ADMIN, GAME, WEB)</label><input type="text" id="d_tag" maxlength="20"></div>
+          <div class="tk"><label for="d_judul">Judul</label><input type="text" id="d_judul" maxlength="100"></div>
+          <div class="tk"><label for="d_isi">Isi</label><textarea id="d_isi" rows="4" maxlength="600"></textarea></div>
+          <div class="row"><button type="button" id="btnSaveDev">Simpan entri</button><button type="button" id="btnCancelDev" class="ghost">Batal</button></div>
+          <div class="msg" id="devMsg" role="status"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Pratinjau Devlog</h2>
+        <p class="sub" style="margin:0 0 10px">Muat ulang otomatis setelah deploy selesai.</p>
+        <div class="row"><button type="button" id="btnPrev" class="ghost">Tampilkan</button><a href="devlog" target="_blank" rel="noopener">Buka di tab baru</a></div>
+        <iframe id="prevFrame" class="hidden" title="Pratinjau Devlog" style="width:100%;height:480px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#000"></iframe>
+      </section>
+
       <section class="card">
         <h2>Salah simpan?</h2>
-        <p class="sub" style="margin:0 0 10px">Membatalkan satu perubahan terakhir dari halaman admin (foto, teks, link, SEO, atau proyek).</p>
+        <p class="sub" style="margin:0 0 10px">Membatalkan satu perubahan terakhir dari halaman admin (foto, teks, link, SEO, proyek, atau devlog).</p>
         <button id="btnUndo" type="button" class="ghost">Batalkan perubahan terakhir</button>
         <div class="msg" id="undoMsg" role="status"></div>
       </section>
     </div>
   </main>
-  <script defer src="js/admin.js?v=7"></script>
+  <script defer src="js/admin.js?v=9"></script>
 </body>
 </html>

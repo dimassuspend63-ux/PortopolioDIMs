@@ -141,20 +141,6 @@
       "tag": "span"
     },
     {
-      "id": "devlog-9",
-      "orig": "Web & Freelance:",
-      "text": "Web & Freelance:",
-      "page": "devlog",
-      "tag": "strong"
-    },
-    {
-      "id": "devlog-10",
-      "orig": "DMSdev",
-      "text": "DMSdev",
-      "page": "devlog",
-      "tag": "strong"
-    },
-    {
       "id": "devlog-11",
       "orig": "Game Dev:",
       "text": "Game Dev:",
@@ -162,11 +148,25 @@
       "tag": "strong"
     },
     {
+      "id": "devlog-44",
+      "orig": "Memoles mekanik game web",
+      "text": "Memoles mekanik game web",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
       "id": "devlog-12",
       "orig": "Dark Knight",
       "text": "Dark Knight",
       "page": "devlog",
       "tag": "em"
+    },
+    {
+      "id": "devlog-45",
+      "orig": "di Scratch dan menyiapkan pembaruan konten untuk",
+      "text": "di Scratch dan menyiapkan pembaruan konten untuk",
+      "page": "devlog",
+      "tag": "span"
     },
     {
       "id": "devlog-13",
@@ -181,6 +181,13 @@
       "text": "Eksplorasi Teknis:",
       "page": "devlog",
       "tag": "strong"
+    },
+    {
+      "id": "devlog-46",
+      "orig": "Mengoptimalkan performa animasi antarmuka glassmorphism ringan agar tetap mulus di perangkat Android.",
+      "text": "Mengoptimalkan performa animasi antarmuka glassmorphism ringan agar tetap mulus di perangkat Android.",
+      "page": "devlog",
+      "tag": "span"
     },
     {
       "id": "devlog-15",

@@ -87,6 +87,8 @@
     return fetch(path + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); });
   }
 
+  function reloadPreview() { var f = $('prevFrame'); if (!f.classList.contains('hidden')) f.src = '/devlog?t=' + Date.now(); }
+
   function stopWatch() { watchNo++; clearTimeout(watchTimer); say($('deployMsg'), ''); }
 
   // m = data repo terbaru dari API; "live" bila situs publik sudah sama
@@ -102,7 +104,7 @@
         return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3], r[4].items || [], Array.isArray(r[5]) ? r[5] : []]) === want;
       }).catch(function () { return false; }).then(function (live) {
         if (no !== watchNo) return;
-        if (live) { say(el, 'Sudah live ✅', 'ok'); return; }
+        if (live) { say(el, 'Sudah live ✅', 'ok'); reloadPreview(); return; }
         var sec = Math.round((Date.now() - start) / 1000);
         if (sec * 1000 >= LIMIT_MS) { say(el, 'Belum terlihat, coba muat ulang.', 'err'); return; }
         say(el, '⏳ Sedang deploy… (' + sec + ' dtk)');
@@ -554,6 +556,7 @@
   $('btnNewProj').onclick = function () { openForm(null); };
   $('btnCancelProj').onclick = closeForm;
   $('btnSaveProj').onclick = saveProj;
+  $('btnPrev').onclick = function () { var off = $('prevFrame').classList.toggle('hidden'); this.textContent = off ? 'Tampilkan' : 'Sembunyikan'; if (!off) reloadPreview(); };
   $('tabDevlog').onclick = function () { showTab('devlog'); };
   $('btnNewDev').onclick = function () { openDevForm(null); };
   $('btnCancelDev').onclick = closeDevForm;

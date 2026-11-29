@@ -28,5 +28,11 @@
     "tag": "PERFORMANCE",
     "judul": "Skor PageSpeed mobile 95 sampai 100",
     "isi": "Halaman Beranda, Proyek, dan Galeri mencapai skor performa 95 sampai 100 di PageSpeed mobile. Skornya ditampilkan di bagian footer."
+  },
+  {
+    "tanggal": "2026-11-29",
+    "tag": "WEB UPDATE",
+    "judul": "Devlog di beranda berganti otomatis",
+    "isi": "Kartu devlog di beranda sekarang menampilkan beberapa catatan terbaru secara bergantian, dan berhenti sebentar saat disentuh atau di-hover."
   }
 ]

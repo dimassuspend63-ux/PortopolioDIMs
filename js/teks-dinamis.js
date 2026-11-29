@@ -1,4 +1,9 @@
 (function () {
+  var e = document.createElement('script');
+  e.src = '/js/efek-ui.js?v=1'; e.defer = true;
+  document.head.appendChild(e);
+})();
+(function () {
   var s = document.createElement('script');
   s.src = '/js/bahasa.js?v=1'; s.defer = true;
   document.head.appendChild(s);

@@ -1129,3 +1129,101 @@ main > .section:first-child {
   justify-content: flex-start;
   margin: 6px 0 4px;
 }
+
+/* ===== EFEK UI: animasi tombol, hover kartu, skeleton shimmer (berat otomatis mati di Mode Ringan) ===== */
+:root { --ui-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* --- Tombol --- */
+.btn-primary, .btn-glass, .btn-download, .btn-support, .filter-btn, .control-pill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s var(--ui-ease), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, filter 0.25s ease;
+}
+.btn-primary:focus-visible, .btn-glass:focus-visible, .btn-download:focus-visible, .btn-support:focus-visible,
+.filter-btn:focus-visible, .control-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.btn-primary::after, .btn-download::after, .btn-support::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 50%; height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: skewX(-20deg) translateX(-130%);
+}
+.ui-ripple {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.4);
+  transform: scale(0);
+  animation: uiRipple 0.6s ease-out forwards;
+}
+@keyframes uiRipple { to { transform: scale(1); opacity: 0; } }
+
+body:not(.lite-mode) .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(99, 102, 241, 0.5); filter: brightness(1.08); }
+body:not(.lite-mode) .btn-download:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(239, 68, 68, 0.5); filter: brightness(1.08); }
+body:not(.lite-mode) .btn-glass:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.14); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+body:not(.lite-mode) .btn-support:hover { filter: brightness(1.06); }
+body:not(.lite-mode) .control-pill:hover, body:not(.lite-mode) .filter-btn:hover { transform: translateY(-2px); }
+body:not(.lite-mode) .btn-primary:hover::after, body:not(.lite-mode) .btn-download:hover::after, body:not(.lite-mode) .btn-support:hover::after {
+  transform: skewX(-20deg) translateX(320%);
+  transition: transform 0.7s var(--ui-ease);
+}
+body:not(.lite-mode) .btn-primary:active, body:not(.lite-mode) .btn-download:active, body:not(.lite-mode) .btn-glass:active,
+body:not(.lite-mode) .btn-support:active, body:not(.lite-mode) .control-pill:active, body:not(.lite-mode) .filter-btn:active {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 0.08s;
+}
+
+/* --- Hover kartu --- */
+.project-card, .hub-card, .tilt-card { position: relative; transition: transform 0.35s var(--ui-ease), border-color 0.3s ease, box-shadow 0.35s ease; }
+.project-card::before, .hub-card::before, .tilt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.1), transparent 45%);
+}
+.project-card img { transition: transform 0.5s var(--ui-ease); }
+body:not(.lite-mode) .project-card:hover, body:not(.lite-mode) .hub-card:hover, body:not(.lite-mode) .tilt-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 26px rgba(99, 102, 241, 0.18);
+}
+body:not(.lite-mode) .project-card:hover::before, body:not(.lite-mode) .hub-card:hover::before, body:not(.lite-mode) .tilt-card:hover::before { opacity: 1; }
+body:not(.lite-mode) .project-card:hover img { transform: scale(1.06); }
+body:not(.lite-mode) .project-card:not(.tilt-card):hover, body:not(.lite-mode) .hub-card:not(.tilt-card):hover { transform: translateY(-6px); }
+
+/* --- Skeleton shimmer --- */
+@keyframes uiShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.skeleton-card, .img-skel, .skel-line {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.05) 20%, rgba(255, 255, 255, 0.15) 40%, rgba(255, 255, 255, 0.05) 60%);
+  background-size: 200% 100%;
+  animation: uiShimmer 1.4s linear infinite;
+}
+.skeleton-card { aspect-ratio: 1 / 1; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; }
+.skel-block { display: grid; gap: 10px; padding: 22px; border-left: 3px solid #38bdf8; }
+.skel-line { height: 12px; border-radius: 6px; width: 100%; }
+.skel-line.w60 { width: 60%; }
+.skel-line.w80 { width: 80%; }
+
+/* --- Mode Ringan & gerak dikurangi: efek berat mati --- */
+body.lite-mode .btn-primary::after, body.lite-mode .btn-download::after, body.lite-mode .btn-support::after,
+body.lite-mode .project-card::before, body.lite-mode .hub-card::before, body.lite-mode .tilt-card::before,
+body.lite-mode .ui-ripple { display: none; }
+body.lite-mode .skeleton-card, body.lite-mode .img-skel, body.lite-mode .skel-line { animation: none; background: rgba(255, 255, 255, 0.07); }
+body.lite-mode .project-card img { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-ripple, .btn-primary::after, .btn-download::after, .btn-support::after { display: none; }
+  .skeleton-card, .img-skel, .skel-line { animation: none; background: rgba(255, 255, 255, 0.07); }
+  .project-card:hover img { transform: none; }
+}

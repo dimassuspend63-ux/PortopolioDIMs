@@ -119,5 +119,8 @@
     host.insertBefore(card, host.firstChild);
   }
 
-  renderManual().then(renderLive);
+  const sk = el('div', 'glass-card devlog-entry skel-block');
+  sk.append(el('div', 'skel-line w60'), el('div', 'skel-line'), el('div', 'skel-line w80'));
+  host.insertBefore(sk, host.firstChild);
+  renderManual().then(renderLive).finally(() => sk.remove());
 })();

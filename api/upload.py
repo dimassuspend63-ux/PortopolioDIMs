@@ -42,6 +42,8 @@ MARK_A, MARK_B = "<!--proyek:mulai-->", "<!--proyek:selesai-->"
 MAX_PROYEK = 50
 DEVLOG_PATH = "data/devlog.json"
 MAX_DEVLOG = 100
+MAINT_PATH = "data/maintenance.json"
+MAINT_LIMIT = {"pesan": 300, "kembali": 60}
 DEVLOG_LIMIT = {"tag": 20, "judul": 100, "isi": 600}
 PROYEK_TEXT = {"cat": 40, "judul": 80, "desk": 300, "alt": 80, "link_label": 40, "link2_label": 40}
 PROYEK_URL = ("link", "link2", "kode")
@@ -442,6 +444,26 @@ def do_devlog_delete(payload):
     return {"ok": True}
 
 
+def do_maint_save(payload):
+    aktif = payload.get("aktif")
+    if not isinstance(aktif, bool):
+        raise ApiError(400, "Status maintenance tidak valid")
+    new = {"aktif": aktif}
+    for k, n in MAINT_LIMIT.items():
+        v = re.sub(r"[\s\x00-\x1f\x7f]+", " ", str(payload.get(k) or "")).strip()
+        if len(v) > n:
+            raise ApiError(400, "%s maksimal %d karakter" % (k, n))
+        new[k] = v
+    old = read_json(MAINT_PATH, {})
+    if not isinstance(old, dict):
+        old = {}
+    if old == new:
+        return {"ok": True, "changed": False}
+    label = ("aktif" if aktif else "nonaktif") if bool(old.get("aktif")) != aktif else "ubah pesan"
+    commit("Maintenance: " + label, {MAINT_PATH: dump(new)}, [], None)
+    return {"ok": True, "changed": True}
+
+
 def commit(message, add_files, delete_paths, manifest):
     """Satu commit: tambah/hapus file + perbarui manifest."""
     _, _, _, branch = cfg()
@@ -600,8 +622,8 @@ def do_teks_save(payload):
 
 
 # Hanya commit buatan admin (boleh sudah di-undo) yang bisa dibatalkan.
-ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html|Proyek: (tambah \S+|ubah \S+|hapus \S+)|Devlog: (tambah|ubah|hapus) [0-9a-f]{8})$")
-UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH, DEVLOG_PATH)
+ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html|Proyek: (tambah \S+|ubah \S+|hapus \S+)|Devlog: (tambah|ubah|hapus) [0-9a-f]{8}|Maintenance: (aktif|nonaktif|ubah pesan))$")
+UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH, DEVLOG_PATH, MAINT_PATH)
 UNDO_DIRS = (IMG_DIR + "/", "galery/")
 
 
@@ -707,6 +729,12 @@ class handler(BaseHTTPRequestHandler):
                 m["devlog"] = read_devlog()
             except Exception:
                 m["devlog"] = []  # file rusak/belum ada jangan mengunci admin
+            try:
+                m["maintenance"] = read_json(MAINT_PATH, {})
+                if not isinstance(m["maintenance"], dict):
+                    m["maintenance"] = {}
+            except Exception:
+                m["maintenance"] = {}
             m["devlog_ids"] = [devlog_id(x) for x in m["devlog"]]
             self._send(200, m)
         except ApiError as e:
@@ -749,6 +777,8 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_devlog_save(payload))
             elif action == "devlog_delete":
                 self._send(200, do_devlog_delete(payload))
+            elif action == "maint_save":
+                self._send(200, do_maint_save(payload))
             elif action == "undo_info":
                 self._send(200, last_commit())
             elif action == "undo":

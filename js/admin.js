@@ -10,6 +10,7 @@
   var links = [], linkEdit = {}, seo = null, seoNo = 0, seoSaving = false;
   var projects = [], projId = '', projDirty = false, projOrderDirty = false;
   var devlog = [], devId = '', devDirty = false;
+  var maint = { aktif: false, pesan: '', kembali: '' };
 
   function pw() { try { return sessionStorage.getItem('adm') || ''; } catch (e) { return ''; } }
   function setPw(v) { try { if (v) sessionStorage.setItem('adm', v); else sessionStorage.removeItem('adm'); } catch (e) {} }
@@ -66,7 +67,7 @@
   }
 
   function showTab(name) {
-    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Devlog'].forEach(function (n) {
+    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Devlog', 'Maint'].forEach(function (n) {
       $('view' + n).classList.toggle('hidden', n.toLowerCase() !== name);
       $('tab' + n).classList.toggle('on', n.toLowerCase() === name);
     });
@@ -97,13 +98,14 @@
   function watchDeploy(m) {
     stopWatch();
     var no = watchNo, start = Date.now(), el = $('deployMsg');
-    var want = canon([m.foto || [], (m.teks && m.teks.items) || [], (m.link && m.link.items) || [], m.meta || {}, (m.proyek && m.proyek.items) || [], m.devlog || []]);
+    var want = canon([m.foto || [], (m.teks && m.teks.items) || [], (m.link && m.link.items) || [], m.meta || {}, (m.proyek && m.proyek.items) || [], m.devlog || [], m.maintenance || {}]);
     say(el, '⏳ Sedang deploy…');
     function check() {
       var reads = ['galeri', 'teks', 'link', 'meta', 'proyek'].map(function (n) { return publicJson('/data/' + n + '.json'); });
       reads.push(publicJson('/data/devlog.json').catch(function () { return []; }));
+      reads.push(publicJson('/data/maintenance.json').catch(function () { return {}; }));
       Promise.all(reads).then(function (r) {
-        return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3], r[4].items || [], Array.isArray(r[5]) ? r[5] : []]) === want;
+        return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3], r[4].items || [], Array.isArray(r[5]) ? r[5] : [], r[6] && typeof r[6] === 'object' ? r[6] : {}]) === want;
       }).catch(function () { return false; }).then(function (live) {
         if (no !== watchNo) return;
         if (live) { say(el, 'Sudah live ✅', 'ok'); reloadPreview(); return; }
@@ -129,7 +131,7 @@
       if (!info.can) { say(msg, info.reason + ' (Terakhir: "' + info.message + '")', 'err'); return; }
       var d = new Date(info.date);
       var when = isNaN(d.getTime()) ? '' : '\nWaktu: ' + d.toLocaleString('id-ID');
-      var warn = (photosDirty() || teksPending() || linkPending() || Object.keys(seoChanges()).length || projDirty || projOrderDirty || devDirty) ? '\n\nPerubahan yang belum disimpan akan hilang.' : '';
+      var warn = (photosDirty() || teksPending() || linkPending() || Object.keys(seoChanges()).length || projDirty || projOrderDirty || devDirty || maintDirty()) ? '\n\nPerubahan yang belum disimpan akan hilang.' : '';
       if (!confirm('Batalkan perubahan ini?\n\n' + info.message + when + warn)) { say(msg, ''); return; }
       say(msg, 'Membatalkan…');
       return api('POST', { action: 'undo', sha: info.sha }).then(function (j) {
@@ -473,6 +475,27 @@
     devPost({ action: 'devlog_save', item: item }, 'Tersimpan.');
   }
 
+  // ---------- maintenance ----------
+  function maintNorm(m) { return JSON.stringify([!!(m && m.aktif), (m && m.pesan) || '', (m && m.kembali) || '']); }
+  function maintVals() { return { aktif: $('m_aktif').checked, pesan: $('m_pesan').value, kembali: $('m_kembali').value }; }
+  function maintDirty() { return maintNorm(maintVals()) !== maintNorm(maint); }
+  function updateMaintBtn() { $('btnSaveMaint').disabled = !maintDirty(); }
+  function renderMaint() {
+    $('m_aktif').checked = !!maint.aktif; $('m_pesan').value = maint.pesan || ''; $('m_kembali').value = maint.kembali || '';
+    $('tabMaint').textContent = maint.aktif ? '🔧 Maintenance: ON' : 'Maintenance';
+    updateMaintBtn();
+  }
+  function saveMaint() {
+    var v = maintVals();
+    if (v.aktif && !maint.aktif && !confirm('Aktifkan maintenance? Pengunjung tidak akan bisa membuka situs sampai dimatikan.')) return;
+    $('btnSaveMaint').disabled = true; say($('maintMsg'), 'Menyimpan…');
+    api('POST', { action: 'maint_save', aktif: v.aktif, pesan: v.pesan, kembali: v.kembali }).then(function (j) {
+      return (j.changed === false ? refresh() : refreshAndWatch()).then(function () {
+        say($('maintMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan. Maintenance ' + (v.aktif ? 'AKTIF.' : 'nonaktif.'), 'ok');
+      });
+    }).catch(function (e) { updateMaintBtn(); say($('maintMsg'), e.message, 'err'); });
+  }
+
   // ---------- muat data ----------
   function renderAll(m) {
     photos = ((m && m.foto) || []).map(function (x) { return { id: x.id, src: x.src, alt: x.alt || '', w: x.w, h: x.h }; });
@@ -486,7 +509,8 @@
     var ids = (m && m.devlog_ids) || [];
     devlog = ((m && m.devlog) || []).map(function (x, i) { var o = {}; for (var k in x) o[k] = x[k]; o._id = ids[i] || ''; return o; });
     closeDevForm();
-    renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderDevlog();
+    maint = (m && m.maintenance) || {};
+    renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderDevlog(); renderMaint();
     if (!$('viewSeo').classList.contains('hidden') && !seoSaving) loadSeo();
   }
 
@@ -564,6 +588,9 @@
   $('btnNewDev').onclick = function () { openDevForm(null); };
   $('btnCancelDev').onclick = closeDevForm;
   $('btnSaveDev').onclick = saveDev;
+  $('tabMaint').onclick = function () { showTab('maint'); };
+  $('btnSaveMaint').onclick = saveMaint;
+  ['m_aktif', 'm_pesan', 'm_kembali'].forEach(function (id) { $(id).addEventListener('input', updateMaintBtn); $(id).addEventListener('change', updateMaintBtn); });
   $('devForm').addEventListener('input', function () { devDirty = true; });
   $('btnSaveOrder').onclick = function () { projPost({ action: 'proyek_order', ids: projects.map(function (p) { return p.id; }) }, 'Urutan tersimpan.'); };
   $('projForm').addEventListener('input', function () { projDirty = true; });

@@ -62,6 +62,8 @@
   #devList .id { white-space:normal; }
   #devList .acts { display:flex; flex-direction:row; gap:6px; }
   #devList .acts button { flex:1; margin:0; }
+  .chk { display:flex; align-items:center; gap:10px; font-size:1rem; color:var(--txt); }
+  .chk input { width:20px; height:20px; }
   main { padding-bottom:90px; }
   body.dock-open main { padding-bottom:calc(40vh + 90px); }
   #prevDock { position:fixed; left:8px; right:8px; bottom:8px; z-index:20; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,.6); overflow:hidden; display:none; }
@@ -98,6 +100,7 @@
         <button type="button" id="tabSeo">SEO</button>
         <button type="button" id="tabProyek">Proyek</button>
         <button type="button" id="tabDevlog">Devlog</button>
+        <button type="button" id="tabMaint">Maintenance</button>
       </div>
 
       <div id="viewFoto">
@@ -187,6 +190,18 @@
         </section>
       </div>
 
+      <div id="viewMaint" class="hidden">
+        <section class="card">
+          <h2>Mode maintenance</h2>
+          <p class="sub" style="margin:0 0 12px">Saat aktif, pengunjung melihat layar "kembali lagi nanti" di semua halaman. Halaman admin tetap bisa dibuka. Berlaku setelah deploy ±1 menit.</p>
+          <label class="chk" for="m_aktif"><input type="checkbox" id="m_aktif"> Aktifkan maintenance</label>
+          <div class="tk" style="margin-top:14px"><label for="m_pesan">Pesan untuk pengunjung (kosong = pesan bawaan)</label><textarea id="m_pesan" rows="3" maxlength="300"></textarea></div>
+          <div class="tk"><label for="m_kembali">Perkiraan kembali (opsional, mis. Besok, 30 Nov)</label><input type="text" id="m_kembali" maxlength="60"></div>
+          <div class="row"><button type="button" id="btnSaveMaint" disabled>Simpan</button><a href="/?cek-maintenance=1" target="_blank" rel="noopener">Lihat tampilan pengunjung</a></div>
+          <div class="msg" id="maintMsg" role="status"></div>
+        </section>
+      </div>
+
       <div id="viewDevlog" class="hidden">
         <section class="card">
           <h2>Devlog</h2>
@@ -225,6 +240,6 @@
     </div>
     <iframe id="prevFrame" class="hidden" title="Pratinjau Devlog"></iframe>
   </div>
-  <script defer src="js/admin.js?v=10"></script>
+  <script defer src="js/admin.js?v=11"></script>
 </body>
 </html>

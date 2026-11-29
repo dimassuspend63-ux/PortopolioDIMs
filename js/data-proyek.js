@@ -12,43 +12,41 @@ const PROYEK = {
   dmsdev: {
     judul: "DMSdev Interactive Web",
     kat: "WEB DEV",
-    status: "Aktif dikembangkan",
-    img: "assets/foto/DMsDevPortofolio.webp",
+    img: "assets/foto/DMsDevPortofolio.jpeg",
     desk: "Website portofolio pribadi dengan desain Liquid Glass dan animasi interaktif berbasis web statis.",
-    tech: ["HTML5", "CSS3", "JavaScript", "Termux", "Vercel", "GitHub"],
-    fitur: ["Desain Liquid Glass dengan navigasi kapsul interaktif", "Mode Ringan untuk mematikan video latar dan blur di HP lemah", "Galeri multimedia dengan video musik, musik latar, dan lightbox foto", "Forum diskusi dan kolaborasi lewat bot Telegram", "Struktur multi-halaman"],
-    tantangan: "Sering kekurangan ide. Web dan game ini saya kembangkan sendiri, belajar lewat pencarian internet dan bantuan AI.",
+    tech: ["HTML5", "CSS3", "JavaScript", "Vercel"],
+    fitur: ["Desain Liquid Glass dengan navigasi kapsul interaktif", "Mode Ringan untuk mematikan video latar dan blur di HP lemah", "Galeri multimedia dengan video musik, musik latar, dan lightbox foto", "Struktur multi-halaman"],
+    tantangan: "Menjaga efek blur dan video latar tetap mulus di HP berspesifikasi rendah. Solusinya Mode Ringan.",
     links: [{"label": "Kunjungi Website", "url": "https://portofoliodms.vercel.app"}, {"label": "Source Code GitHub", "url": "https://github.com/dimassuspend63-ux/PortopolioDIMs"}]
   },
   cyberx: {
     judul: "Dimas CyberX Portal",
-    kat: "WEB DEV",
-    status: "Konsep",
+    kat: "WEB DEV • RENCANA",
     img: "assets/foto/cyberx.webp",
-    desk: "Konsep portal komunitas untuk berbagi pengetahuan, berdiskusi, dan berkolaborasi bersama. Websitenya belum dibuat, untuk sementara diskusi lewat Telegram dan email di halaman Kontak.",
+    desk: "Rencana portal untuk berbagi pengetahuan, berdiskusi, dan berkolaborasi bersama saya. Web-nya belum dibuat.",
     tech: [],
-    fitur: ["Kolaborasi bersama", "Berbagi pengalaman dan pengetahuan", "Diskusi"],
+    fiturJudul: "Rencana fitur",
+    fitur: ["Kolaborasi proyek", "Berbagi pengalaman dan pengetahuan", "Diskusi bersama"],
     tantangan: "Masih banyak orang yang enggan berbagi pengalaman, pengetahuan, atau berkolaborasi.",
-    links: [{"label": "Diskusi lewat Kontak", "url": "kontak.html"}]
+    links: [{"label": "Diskusi lewat Telegram", "url": "https://t.me/DMsDev"}, {"label": "Kirim Email", "url": "mailto:dimassuspend63@gmail.com"}]
   },
   darkknight: {
     judul: "Dark Knight Concept",
     kat: "GAME DEV",
     embed: "https://scratch.mit.edu/projects/1385955710",
     img: "assets/foto/darkknight.webp",
-    desk: "Game action-platformer 2D bertema ksatria kegelapan dengan gaya retro pixel-art. Dibuat di Scratch dari remix aset dan pengembangan mandiri.",
+    desk: "Game action-platformer 2D bergaya pixel art buatan Scratch. Seorang kesatria melintasi desa dan kastil, menghindari jebakan, dan melawan monster.",
     tech: ["Scratch"],
-    fitur: ["Action-platformer 2D side-scroller bergaya retro pixel-art", "Kontrol WASD untuk bergerak dan melompat, Space untuk menebas dengan pedang", "Musuh Small Skeleton dan Troll Raksasa sebagai mini-boss", "Jebakan duri dan jurang, tujuan mencapai peti harta karun di akhir level", "Kekerasan kartun tanpa darah, cocok untuk semua umur"],
-    tantangan: "Menyelesaikan 10 level sambil menghindari duri dan monster.",
+    fitur: ["Platformer 2D: bergerak dan melompati rintangan", "Serangan pedang untuk melawan skeleton dan troll", "Peti harta karun sebagai tujuan di akhir level", "Kontrol keyboard: A/D atau panah untuk bergerak, W untuk lompat, Spasi untuk menyerang"],
+    tantangan: "Menyelesaikan semua level sampai menang sambil menghindari duri dan monster.",
     links: [{"label": "Unduh GDD (.docx)", "url": "assets/Gdd file/GDDTemplate (Rancangan Desain Game).docx"}]
   },
   squad: {
     judul: "Gaming Squad Hub",
-    kat: "WEB DEV",
-    status: "Konsep",
+    kat: "WEB DEV • RENCANA",
     img: "assets/foto/squad.webp",
-    desk: "Konsep website untuk tim gaming (squad). Websitenya belum dibuat, saat ini masih tahap ide dan rancangan tampilan.",
-    tech: ["HTML", "CSS", "JavaScript"],
+    desk: "Rencana website untuk tim gaming. Web-nya belum dibuat.",
+    tech: [],
     fitur: [],
     tantangan: "",
     links: []
@@ -57,10 +55,10 @@ const PROYEK = {
     judul: "Web & Database System",
     kat: "WEB DEV",
     img: "assets/foto/database.webp",
-    desk: "Eksplorasi arsitektur web dinamis menggunakan PHP dan pengelolaan basis data lokal.",
-    tech: [],
-    fitur: ["Eksplorasi web dinamis dengan PHP", "Pengelolaan basis data lokal"],
-    tantangan: "",
-    links: [{"label": "Lihat Profil GitHub", "url": "https://github.com/dimassuspend63-ux"}]
+    desk: "Pengembangan web ini secara mandiri, dari desain Liquid Glass sampai online di Vercel.",
+    tech: ["HTML", "CSS", "JavaScript", "Termux", "Vercel", "GitHub"],
+    fitur: ["Tampilan Liquid Glass"],
+    tantangan: "Salah satu tantangannya kehabisan ide. Saya mengembangkan web dan game secara mandiri dengan mencari referensi di internet dan dibantu AI.",
+    links: [{"label": "Lihat Halaman Proyek", "url": "proyek.html"}]
   }
 };

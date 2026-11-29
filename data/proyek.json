@@ -85,6 +85,31 @@
       "link2": "",
       "kode": "",
       "tags": []
+    },
+    {
+      "id": "p2862c88d",
+      "gambar": "",
+      "w": 0,
+      "h": 0,
+      "cat": "RISET • MANDIRI",
+      "judul": "Riset SQL Mandiri",
+      "desk": "Riset mandiri tentang basis data SQL dan NoSQL: cara kerja, perbedaan, dan kapan masing-masing cocok dipakai.",
+      "alt": "",
+      "link_label": "",
+      "link2_label": "",
+      "kategori": "web",
+      "link": "",
+      "link2": "",
+      "kode": "",
+      "masalah": "Saya ingin memahami perbedaan basis data SQL dan NoSQL agar bisa memilih yang tepat untuk proyek web.",
+      "proses": "Mempelajari konsep dasar SQL dan NoSQL secara mandiri, lalu membuat tabel, menulis query.",
+      "alat": "Termux, MySQL",
+      "hasil": "Ya sedikit bisa dan mengerti apa itu sql dan NoSQL selebihnya masih belajar",
+      "tags": [
+        "SQL",
+        "NoSQL",
+        "Basis Data"
+      ]
     }
   ]
 }

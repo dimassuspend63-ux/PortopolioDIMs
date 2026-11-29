@@ -1,0 +1,1565 @@
+{
+  "items": [
+    {
+      "id": "404-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "404",
+      "tag": "span"
+    },
+    {
+      "id": "404-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "404",
+      "tag": "span"
+    },
+    {
+      "id": "404-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "404",
+      "tag": "span"
+    },
+    {
+      "id": "404-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "404",
+      "tag": "span"
+    },
+    {
+      "id": "404-5",
+      "orig": "tidak ketemu",
+      "text": "tidak ketemu",
+      "page": "404",
+      "tag": "span"
+    },
+    {
+      "id": "404-6",
+      "orig": "Link yang kamu buka salah atau halamannya sudah dipindah.",
+      "text": "Link yang kamu buka salah atau halamannya sudah dipindah.",
+      "page": "404",
+      "tag": "p"
+    },
+    {
+      "id": "404-7",
+      "orig": "Kembali ke Beranda",
+      "text": "Kembali ke Beranda",
+      "page": "404",
+      "tag": "a"
+    },
+    {
+      "id": "404-8",
+      "orig": "Lihat Proyek",
+      "text": "Lihat Proyek",
+      "page": "404",
+      "tag": "a"
+    },
+    {
+      "id": "detail-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "detail",
+      "tag": "span"
+    },
+    {
+      "id": "detail-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "detail",
+      "tag": "span"
+    },
+    {
+      "id": "detail-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "detail",
+      "tag": "span"
+    },
+    {
+      "id": "detail-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "detail",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-5",
+      "orig": "Pembaruan Proyek",
+      "text": "Pembaruan Proyek",
+      "page": "devlog",
+      "tag": "h1"
+    },
+    {
+      "id": "devlog-6",
+      "orig": "DMSdev",
+      "text": "DMSdev",
+      "page": "devlog",
+      "tag": "strong"
+    },
+    {
+      "id": "devlog-7",
+      "orig": "🧭 Now — Sedang Dikerjakan Saat Ini",
+      "text": "🧭 Now — Sedang Dikerjakan Saat Ini",
+      "page": "devlog",
+      "tag": "h3"
+    },
+    {
+      "id": "devlog-8",
+      "orig": "● ACTIVE FOCUS",
+      "text": "● ACTIVE FOCUS",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-9",
+      "orig": "Web & Freelance:",
+      "text": "Web & Freelance:",
+      "page": "devlog",
+      "tag": "strong"
+    },
+    {
+      "id": "devlog-10",
+      "orig": "DMSdev",
+      "text": "DMSdev",
+      "page": "devlog",
+      "tag": "strong"
+    },
+    {
+      "id": "devlog-11",
+      "orig": "Game Dev:",
+      "text": "Game Dev:",
+      "page": "devlog",
+      "tag": "strong"
+    },
+    {
+      "id": "devlog-12",
+      "orig": "Dark Knight",
+      "text": "Dark Knight",
+      "page": "devlog",
+      "tag": "em"
+    },
+    {
+      "id": "devlog-13",
+      "orig": "Rimba Angker",
+      "text": "Rimba Angker",
+      "page": "devlog",
+      "tag": "em"
+    },
+    {
+      "id": "devlog-14",
+      "orig": "Eksplorasi Teknis:",
+      "text": "Eksplorasi Teknis:",
+      "page": "devlog",
+      "tag": "strong"
+    },
+    {
+      "id": "devlog-15",
+      "orig": "✍️ Catatan Proses & Pemecahan Masalah",
+      "text": "✍️ Catatan Proses & Pemecahan Masalah",
+      "page": "devlog",
+      "tag": "h3"
+    },
+    {
+      "id": "devlog-16",
+      "orig": "PERFORMANCE",
+      "text": "PERFORMANCE",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-17",
+      "orig": "Catatan Teknis",
+      "text": "Catatan Teknis",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-18",
+      "orig": "Membuat Video Latar Tetap Ringan di Browser HP",
+      "text": "Membuat Video Latar Tetap Ringan di Browser HP",
+      "page": "devlog",
+      "tag": "h4"
+    },
+    {
+      "id": "devlog-19",
+      "orig": "Mode Ringan",
+      "text": "Mode Ringan",
+      "page": "devlog",
+      "tag": "em"
+    },
+    {
+      "id": "devlog-20",
+      "orig": "UI ARCHITECTURE",
+      "text": "UI ARCHITECTURE",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-21",
+      "orig": "Catatan Teknis",
+      "text": "Catatan Teknis",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-22",
+      "orig": "Menjaga Website Statis Cepat Tanpa Framework Berat",
+      "text": "Menjaga Website Statis Cepat Tanpa Framework Berat",
+      "page": "devlog",
+      "tag": "h4"
+    },
+    {
+      "id": "devlog-23",
+      "orig": "Dengan memisahkan struktur CSS, data proyek JavaScript, dan aset gambar terkompresi WebP, seluruh halaman portofolio dapat dimuat dalam hitungan milidetik di jaringan seluler Indonesia sekaligus mudah dikelola langsung dari Android.",
+      "text": "Dengan memisahkan struktur CSS, data proyek JavaScript, dan aset gambar terkompresi WebP, seluruh halaman portofolio dapat dimuat dalam hitungan milidetik di jaringan seluler Indonesia sekaligus mudah dikelola langsung dari Android.",
+      "page": "devlog",
+      "tag": "p"
+    },
+    {
+      "id": "devlog-24",
+      "orig": "WEB UPDATE",
+      "text": "WEB UPDATE",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-25",
+      "orig": "28 November 2026",
+      "text": "28 November 2026",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-26",
+      "orig": "Portofolio DMSdev v2.6 — Forum Diskusi & Kolaborasi",
+      "text": "Portofolio DMSdev v2.6 — Forum Diskusi & Kolaborasi",
+      "page": "devlog",
+      "tag": "h3"
+    },
+    {
+      "id": "devlog-27",
+      "orig": "Layanan jasa dihapus dan diganti Forum Diskusi & Kolaborasi lewat bot Telegram. Halaman detail proyek kini punya tombol bagikan, navigasi antar proyek, dan status Konsep untuk proyek yang belum dibuat.",
+      "text": "Layanan jasa dihapus dan diganti Forum Diskusi & Kolaborasi lewat bot Telegram. Halaman detail proyek kini punya tombol bagikan, navigasi antar proyek, dan status Konsep untuk proyek yang belum dibuat.",
+      "page": "devlog",
+      "tag": "p"
+    },
+    {
+      "id": "devlog-28",
+      "orig": "WEB UPDATE",
+      "text": "WEB UPDATE",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-29",
+      "orig": "28 November 2026",
+      "text": "28 November 2026",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-30",
+      "orig": "Portofolio DMSdev v2.5 — Search, FAQ, Devlog & Monetisasi",
+      "text": "Portofolio DMSdev v2.5 — Search, FAQ, Devlog & Monetisasi",
+      "page": "devlog",
+      "tag": "h3"
+    },
+    {
+      "id": "devlog-31",
+      "orig": "Menambahkan identitas logo resmi DMSdev, dukungan jalur karya via SociaBuzz, kartu layanan Open Jasa Web, pencarian proyek real-time, bagian FAQ interaktif, serta navigasi Liquid Glass responsif untuk layar sentuh Android.",
+      "text": "Menambahkan identitas logo resmi DMSdev, dukungan jalur karya via SociaBuzz, kartu layanan Open Jasa Web, pencarian proyek real-time, bagian FAQ interaktif, serta navigasi Liquid Glass responsif untuk layar sentuh Android.",
+      "page": "devlog",
+      "tag": "p"
+    },
+    {
+      "id": "devlog-32",
+      "orig": "GAME DEV",
+      "text": "GAME DEV",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-33",
+      "orig": "November 2026",
+      "text": "November 2026",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-34",
+      "orig": "Rilis Build Android Rimba Angker (APK)",
+      "text": "Rilis Build Android Rimba Angker (APK)",
+      "page": "devlog",
+      "tag": "h3"
+    },
+    {
+      "id": "devlog-35",
+      "orig": "Merilis paket instalasi \u00003\u0000 beserta trailer sinematik dan halaman unduhan langsung untuk pengujian gameplay di perangkat Android.",
+      "text": "Merilis paket instalasi \u00003\u0000 beserta trailer sinematik dan halaman unduhan langsung untuk pengujian gameplay di perangkat Android.",
+      "page": "devlog",
+      "tag": "p"
+    },
+    {
+      "id": "devlog-36",
+      "orig": "GAME DESIGN",
+      "text": "GAME DESIGN",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-37",
+      "orig": "November 2026",
+      "text": "November 2026",
+      "page": "devlog",
+      "tag": "span"
+    },
+    {
+      "id": "devlog-38",
+      "orig": "Penyusunan Game Design Document (GDD) Dark Knight",
+      "text": "Penyusunan Game Design Document (GDD) Dark Knight",
+      "page": "devlog",
+      "tag": "h3"
+    },
+    {
+      "id": "devlog-39",
+      "orig": "Dark Knight",
+      "text": "Dark Knight",
+      "page": "devlog",
+      "tag": "em"
+    },
+    {
+      "id": "devlog-40",
+      "orig": "Scratch",
+      "text": "Scratch",
+      "page": "devlog",
+      "tag": "strong"
+    },
+    {
+      "id": "devlog-41",
+      "orig": "Scratch Project #1385955710",
+      "text": "Scratch Project #1385955710",
+      "page": "devlog",
+      "tag": "a"
+    },
+    {
+      "id": "devlog-42",
+      "orig": "Lihat Semua Proyek",
+      "text": "Lihat Semua Proyek",
+      "page": "devlog",
+      "tag": "a"
+    },
+    {
+      "id": "devlog-43",
+      "orig": "Ikuti Update di Telegram",
+      "text": "Ikuti Update di Telegram",
+      "page": "devlog",
+      "tag": "a"
+    },
+    {
+      "id": "galeri-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "galeri",
+      "tag": "span"
+    },
+    {
+      "id": "galeri-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "galeri",
+      "tag": "span"
+    },
+    {
+      "id": "galeri-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "galeri",
+      "tag": "span"
+    },
+    {
+      "id": "galeri-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "galeri",
+      "tag": "span"
+    },
+    {
+      "id": "galeri-5",
+      "orig": "MULTIMEDIA",
+      "text": "MULTIMEDIA",
+      "page": "galeri",
+      "tag": "span"
+    },
+    {
+      "id": "galeri-6",
+      "orig": "Galeri Video, Musik & Karya",
+      "text": "Galeri Video, Musik & Karya",
+      "page": "galeri",
+      "tag": "h1"
+    },
+    {
+      "id": "galeri-7",
+      "orig": "🎬 Video Musik",
+      "text": "🎬 Video Musik",
+      "page": "galeri",
+      "tag": "h3"
+    },
+    {
+      "id": "galeri-8",
+      "orig": "Video Musik #1 — Musikvideo0",
+      "text": "Video Musik #1 — Musikvideo0",
+      "page": "galeri",
+      "tag": "h4"
+    },
+    {
+      "id": "galeri-9",
+      "orig": "Video Musik #2 — Musikvideo1",
+      "text": "Video Musik #2 — Musikvideo1",
+      "page": "galeri",
+      "tag": "h4"
+    },
+    {
+      "id": "galeri-10",
+      "orig": "Video Musik #3 — Musikvideo2",
+      "text": "Video Musik #3 — Musikvideo2",
+      "page": "galeri",
+      "tag": "h4"
+    },
+    {
+      "id": "galeri-11",
+      "orig": "🎧 Koleksi Audio & BGM",
+      "text": "🎧 Koleksi Audio & BGM",
+      "page": "galeri",
+      "tag": "h3"
+    },
+    {
+      "id": "galeri-12",
+      "orig": "🎵 Space",
+      "text": "🎵 Space",
+      "page": "galeri",
+      "tag": "span"
+    },
+    {
+      "id": "galeri-13",
+      "orig": "🖼️ Galeri Foto & Ilustrasi",
+      "text": "🖼️ Galeri Foto & Ilustrasi",
+      "page": "galeri",
+      "tag": "h3"
+    },
+    {
+      "id": "game-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-5",
+      "orig": "RILIS RESMI • ANDROID APK",
+      "text": "RILIS RESMI • ANDROID APK",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-6",
+      "orig": "Rimba Angker",
+      "text": "Rimba Angker",
+      "page": "game",
+      "tag": "h1"
+    },
+    {
+      "id": "game-7",
+      "orig": "Uji nyali kamu menyusuri hutan terlarang penuh teka-teki dan teror. Unduh file APK resmi dan pasang langsung di perangkat Android kamu.",
+      "text": "Uji nyali kamu menyusuri hutan terlarang penuh teka-teki dan teror. Unduh file APK resmi dan pasang langsung di perangkat Android kamu.",
+      "page": "game",
+      "tag": "p"
+    },
+    {
+      "id": "game-8",
+      "orig": "Versi",
+      "text": "Versi",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-9",
+      "orig": "v1.0",
+      "text": "v1.0",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-10",
+      "orig": "Ukuran",
+      "text": "Ukuran",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-11",
+      "orig": "30 MB",
+      "text": "30 MB",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-12",
+      "orig": "Platform",
+      "text": "Platform",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-13",
+      "orig": "Android",
+      "text": "Android",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-14",
+      "orig": "Download Rimba Angker (.APK)",
+      "text": "Download Rimba Angker (.APK)",
+      "page": "game",
+      "tag": "a"
+    },
+    {
+      "id": "game-15",
+      "orig": "SHA-256: \u00003\u0000",
+      "text": "SHA-256: \u00003\u0000",
+      "page": "game",
+      "tag": "p"
+    },
+    {
+      "id": "game-16",
+      "orig": "Cara pasang APK",
+      "text": "Cara pasang APK",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-17",
+      "orig": "Unduh file APK di atas.",
+      "text": "Unduh file APK di atas.",
+      "page": "game",
+      "tag": "li"
+    },
+    {
+      "id": "game-18",
+      "orig": "Instal dari sumber ini",
+      "text": "Instal dari sumber ini",
+      "page": "game",
+      "tag": "em"
+    },
+    {
+      "id": "game-19",
+      "orig": "Jika Play Protect memberi peringatan, pilih opsi untuk tetap melanjutkan instalasi. Game ini dibagikan langsung lewat web ini, bukan lewat Play Store.",
+      "text": "Jika Play Protect memberi peringatan, pilih opsi untuk tetap melanjutkan instalasi. Game ini dibagikan langsung lewat web ini, bukan lewat Play Store.",
+      "page": "game",
+      "tag": "li"
+    },
+    {
+      "id": "game-20",
+      "orig": "Cara pasang di Android",
+      "text": "Cara pasang di Android",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-21",
+      "orig": "Unduh file APK, lalu buka dari notifikasi atau aplikasi File.",
+      "text": "Unduh file APK, lalu buka dari notifikasi atau aplikasi File.",
+      "page": "game",
+      "tag": "li"
+    },
+    {
+      "id": "game-22",
+      "orig": "Kalau muncul \"instal dari sumber tidak dikenal\", izinkan untuk browser atau aplikasi File yang kamu pakai.",
+      "text": "Kalau muncul \"instal dari sumber tidak dikenal\", izinkan untuk browser atau aplikasi File yang kamu pakai.",
+      "page": "game",
+      "tag": "li"
+    },
+    {
+      "id": "game-23",
+      "orig": "Kalau Play Protect memberi peringatan, itu karena game ini belum ada di Play Store. Lanjutkan hanya jika kamu mengunduhnya dari web ini.",
+      "text": "Kalau Play Protect memberi peringatan, itu karena game ini belum ada di Play Store. Lanjutkan hanya jika kamu mengunduhnya dari web ini.",
+      "page": "game",
+      "tag": "li"
+    },
+    {
+      "id": "game-24",
+      "orig": "Riwayat Versi",
+      "text": "Riwayat Versi",
+      "page": "game",
+      "tag": "h3"
+    },
+    {
+      "id": "game-25",
+      "orig": "⚠️ Catatan Instalasi APK Android",
+      "text": "⚠️ Catatan Instalasi APK Android",
+      "page": "game",
+      "tag": "h4"
+    },
+    {
+      "id": "game-26",
+      "orig": "Rimba Angker",
+      "text": "Rimba Angker",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-27",
+      "orig": "Tetap Instal",
+      "text": "Tetap Instal",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-28",
+      "orig": "Izinkan dari sumber ini",
+      "text": "Izinkan dari sumber ini",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-29",
+      "orig": "☕ Dukung Pengembangan Rimba Angker",
+      "text": "☕ Dukung Pengembangan Rimba Angker",
+      "page": "game",
+      "tag": "h3"
+    },
+    {
+      "id": "game-30",
+      "orig": "● INDIE DEV SUPPORT",
+      "text": "● INDIE DEV SUPPORT",
+      "page": "game",
+      "tag": "span"
+    },
+    {
+      "id": "game-31",
+      "orig": "Rimba Angker",
+      "text": "Rimba Angker",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-32",
+      "orig": "DMSdev",
+      "text": "DMSdev",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-33",
+      "orig": "Dukung via SociaBuzz",
+      "text": "Dukung via SociaBuzz",
+      "page": "game",
+      "tag": "a"
+    },
+    {
+      "id": "game-34",
+      "orig": "Gabung Channel Update",
+      "text": "Gabung Channel Update",
+      "page": "game",
+      "tag": "a"
+    },
+    {
+      "id": "game-35",
+      "orig": "❓ Panduan & FAQ Rimba Angker",
+      "text": "❓ Panduan & FAQ Rimba Angker",
+      "page": "game",
+      "tag": "h3"
+    },
+    {
+      "id": "game-36",
+      "orig": "Bagaimana cara memasang file rimbaangker.apk di Android?",
+      "text": "Bagaimana cara memasang file rimbaangker.apk di Android?",
+      "page": "game",
+      "tag": "summary"
+    },
+    {
+      "id": "game-37",
+      "orig": "rimbaangker.apk",
+      "text": "rimbaangker.apk",
+      "page": "game",
+      "tag": "strong"
+    },
+    {
+      "id": "game-38",
+      "orig": "\"Izinkan dari sumber ini\" (Install Unknown Apps)",
+      "text": "\"Izinkan dari sumber ini\" (Install Unknown Apps)",
+      "page": "game",
+      "tag": "em"
+    },
+    {
+      "id": "game-39",
+      "orig": "Spesifikasi HP minimal untuk memainkan game ini?",
+      "text": "Spesifikasi HP minimal untuk memainkan game ini?",
+      "page": "game",
+      "tag": "summary"
+    },
+    {
+      "id": "game-40",
+      "orig": "Di mana tempat melaporkan bug atau mengusulkan fitur baru?",
+      "text": "Di mana tempat melaporkan bug atau mengusulkan fitur baru?",
+      "page": "game",
+      "tag": "summary"
+    },
+    {
+      "id": "game-41",
+      "orig": "t.me/DMsDev",
+      "text": "t.me/DMsDev",
+      "page": "game",
+      "tag": "a"
+    },
+    {
+      "id": "game-42",
+      "orig": "Kontak",
+      "text": "Kontak",
+      "page": "game",
+      "tag": "a"
+    },
+    {
+      "id": "index-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-5",
+      "orig": "Dimas",
+      "text": "Dimas",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-6",
+      "orig": "Membangun website modern, aplikasi web interaktif, dan game Android indie dari Cianjur.",
+      "text": "Membangun website modern, aplikasi web interaktif, dan game Android indie dari Cianjur.",
+      "page": "index",
+      "tag": "p"
+    },
+    {
+      "id": "index-7",
+      "orig": "Download Rimba Angker",
+      "text": "Download Rimba Angker",
+      "page": "index",
+      "tag": "a"
+    },
+    {
+      "id": "index-8",
+      "orig": "Lihat Proyek",
+      "text": "Lihat Proyek",
+      "page": "index",
+      "tag": "a"
+    },
+    {
+      "id": "index-9",
+      "orig": "PROFIL",
+      "text": "PROFIL",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-10",
+      "orig": "Tentang",
+      "text": "Tentang",
+      "page": "index",
+      "tag": "h2"
+    },
+    {
+      "id": "index-11",
+      "orig": "Siapa Dimas dan skill yang dipakai.",
+      "text": "Siapa Dimas dan skill yang dipakai.",
+      "page": "index",
+      "tag": "p"
+    },
+    {
+      "id": "index-12",
+      "orig": "KARYA",
+      "text": "KARYA",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-13",
+      "orig": "Proyek",
+      "text": "Proyek",
+      "page": "index",
+      "tag": "h2"
+    },
+    {
+      "id": "index-14",
+      "orig": "Web dan game yang pernah dibuat.",
+      "text": "Web dan game yang pernah dibuat.",
+      "page": "index",
+      "tag": "p"
+    },
+    {
+      "id": "index-15",
+      "orig": "MULTIMEDIA",
+      "text": "MULTIMEDIA",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-16",
+      "orig": "Galeri",
+      "text": "Galeri",
+      "page": "index",
+      "tag": "h2"
+    },
+    {
+      "id": "index-17",
+      "orig": "Video musik, audio, dan ilustrasi.",
+      "text": "Video musik, audio, dan ilustrasi.",
+      "page": "index",
+      "tag": "p"
+    },
+    {
+      "id": "index-18",
+      "orig": "GAME DEV",
+      "text": "GAME DEV",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-19",
+      "orig": "Rimba Angker",
+      "text": "Rimba Angker",
+      "page": "index",
+      "tag": "h2"
+    },
+    {
+      "id": "index-20",
+      "orig": "Trailer dan download APK.",
+      "text": "Trailer dan download APK.",
+      "page": "index",
+      "tag": "p"
+    },
+    {
+      "id": "index-21",
+      "orig": "📝 Devlog & Pembaruan Terbaru",
+      "text": "📝 Devlog & Pembaruan Terbaru",
+      "page": "index",
+      "tag": "h2"
+    },
+    {
+      "id": "index-22",
+      "orig": "UPDATE TERBARU",
+      "text": "UPDATE TERBARU",
+      "page": "index",
+      "tag": "span"
+    },
+    {
+      "id": "index-23",
+      "orig": "28 Nov 2026:",
+      "text": "28 Nov 2026:",
+      "page": "index",
+      "tag": "strong"
+    },
+    {
+      "id": "index-24",
+      "orig": "Baca Semua Catatan Rilis →",
+      "text": "Baca Semua Catatan Rilis →",
+      "page": "index",
+      "tag": "a"
+    },
+    {
+      "id": "kontak-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "kontak",
+      "tag": "span"
+    },
+    {
+      "id": "kontak-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "kontak",
+      "tag": "span"
+    },
+    {
+      "id": "kontak-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "kontak",
+      "tag": "span"
+    },
+    {
+      "id": "kontak-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "kontak",
+      "tag": "span"
+    },
+    {
+      "id": "kontak-5",
+      "orig": "KONTAK",
+      "text": "KONTAK",
+      "page": "kontak",
+      "tag": "span"
+    },
+    {
+      "id": "kontak-6",
+      "orig": "Mari Berkolaborasi",
+      "text": "Mari Berkolaborasi",
+      "page": "kontak",
+      "tag": "h1"
+    },
+    {
+      "id": "kontak-7",
+      "orig": "Tertarik berdiskusi soal pengembangan web, proyek kreatif, atau masukan untuk game Rimba Angker?",
+      "text": "Tertarik berdiskusi soal pengembangan web, proyek kreatif, atau masukan untuk game Rimba Angker?",
+      "page": "kontak",
+      "tag": "p"
+    },
+    {
+      "id": "kontak-8",
+      "orig": "Salin Email (dimassuspend63@gmail.com)",
+      "text": "Salin Email (dimassuspend63@gmail.com)",
+      "page": "kontak",
+      "tag": "button"
+    },
+    {
+      "id": "kontak-9",
+      "orig": "💬 Forum Diskusi",
+      "text": "💬 Forum Diskusi",
+      "page": "kontak",
+      "tag": "a"
+    },
+    {
+      "id": "kontak-10",
+      "orig": "GitHub Profile",
+      "text": "GitHub Profile",
+      "page": "kontak",
+      "tag": "a"
+    },
+    {
+      "id": "kontak-11",
+      "orig": "MASUKAN",
+      "text": "MASUKAN",
+      "page": "kontak",
+      "tag": "span"
+    },
+    {
+      "id": "kontak-12",
+      "orig": "Kritik & Saran",
+      "text": "Kritik & Saran",
+      "page": "kontak",
+      "tag": "h2"
+    },
+    {
+      "id": "kontak-13",
+      "orig": "Ada bug di Rimba Angker, saran untuk web ini, atau ajakan kerja sama? Tulis di sini.",
+      "text": "Ada bug di Rimba Angker, saran untuk web ini, atau ajakan kerja sama? Tulis di sini.",
+      "page": "kontak",
+      "tag": "p"
+    },
+    {
+      "id": "kontak-14",
+      "orig": "Kirim Masukan",
+      "text": "Kirim Masukan",
+      "page": "kontak",
+      "tag": "button"
+    },
+    {
+      "id": "kontak-15",
+      "orig": "FORUM",
+      "text": "FORUM",
+      "page": "kontak",
+      "tag": "span"
+    },
+    {
+      "id": "kontak-16",
+      "orig": "Forum Diskusi & Kolaborasi",
+      "text": "Forum Diskusi & Kolaborasi",
+      "page": "kontak",
+      "tag": "h2"
+    },
+    {
+      "id": "kontak-17",
+      "orig": "Tempat berbagi pengetahuan dan pengalaman, bertanya, serta mencari teman kolaborasi seputar web dan game. Berjalan lewat bot Telegram yang siap menjawab dan mengarahkanmu.",
+      "text": "Tempat berbagi pengetahuan dan pengalaman, bertanya, serta mencari teman kolaborasi seputar web dan game. Berjalan lewat bot Telegram yang siap menjawab dan mengarahkanmu.",
+      "page": "kontak",
+      "tag": "p"
+    },
+    {
+      "id": "kontak-18",
+      "orig": "💬 Buka Forum di Telegram",
+      "text": "💬 Buka Forum di Telegram",
+      "page": "kontak",
+      "tag": "a"
+    },
+    {
+      "id": "kontak-19",
+      "orig": "💬 Seputar Forum Diskusi & Kolaborasi",
+      "text": "💬 Seputar Forum Diskusi & Kolaborasi",
+      "page": "kontak",
+      "tag": "h3"
+    },
+    {
+      "id": "kontak-20",
+      "orig": "Apa itu Forum Diskusi DMSdev?",
+      "text": "Apa itu Forum Diskusi DMSdev?",
+      "page": "kontak",
+      "tag": "summary"
+    },
+    {
+      "id": "kontak-21",
+      "orig": "Bagaimana cara ikut berdiskusi atau bertanya?",
+      "text": "Bagaimana cara ikut berdiskusi atau bertanya?",
+      "page": "kontak",
+      "tag": "summary"
+    },
+    {
+      "id": "kontak-22",
+      "orig": "Forum Diskusi",
+      "text": "Forum Diskusi",
+      "page": "kontak",
+      "tag": "strong"
+    },
+    {
+      "id": "kontak-23",
+      "orig": "Diskusi",
+      "text": "Diskusi",
+      "page": "kontak",
+      "tag": "strong"
+    },
+    {
+      "id": "kontak-24",
+      "orig": "Tanya Jawab",
+      "text": "Tanya Jawab",
+      "page": "kontak",
+      "tag": "strong"
+    },
+    {
+      "id": "kontak-25",
+      "orig": "Bagaimana cara berkolaborasi?",
+      "text": "Bagaimana cara berkolaborasi?",
+      "page": "kontak",
+      "tag": "summary"
+    },
+    {
+      "id": "kontak-26",
+      "orig": "Kolaborasi",
+      "text": "Kolaborasi",
+      "page": "kontak",
+      "tag": "strong"
+    },
+    {
+      "id": "kontak-27",
+      "orig": "Apa saja aturan di forum?",
+      "text": "Apa saja aturan di forum?",
+      "page": "kontak",
+      "tag": "summary"
+    },
+    {
+      "id": "kontak-28",
+      "orig": "Saling menghargai. Tidak merendahkan, menghina, atau menyinggung SARA.",
+      "text": "Saling menghargai. Tidak merendahkan, menghina, atau menyinggung SARA.",
+      "page": "kontak",
+      "tag": "li"
+    },
+    {
+      "id": "kontak-29",
+      "orig": "Tidak spam, promosi, atau menyebar link tanpa izin.",
+      "text": "Tidak spam, promosi, atau menyebar link tanpa izin.",
+      "page": "kontak",
+      "tag": "li"
+    },
+    {
+      "id": "kontak-30",
+      "orig": "Jangan membagikan data pribadi atau rahasia seperti password, token, dan kode OTP.",
+      "text": "Jangan membagikan data pribadi atau rahasia seperti password, token, dan kode OTP.",
+      "page": "kontak",
+      "tag": "li"
+    },
+    {
+      "id": "kontak-31",
+      "orig": "Tidak membagikan konten ilegal, bajakan, atau dewasa.",
+      "text": "Tidak membagikan konten ilegal, bajakan, atau dewasa.",
+      "page": "kontak",
+      "tag": "li"
+    },
+    {
+      "id": "kontak-32",
+      "orig": "Berbagi dengan jujur dan sebutkan sumber kalau memakai karya orang lain.",
+      "text": "Berbagi dengan jujur dan sebutkan sumber kalau memakai karya orang lain.",
+      "page": "kontak",
+      "tag": "li"
+    },
+    {
+      "id": "kontak-33",
+      "orig": "Tulis pertanyaan dengan jelas dan sabar menunggu balasan.",
+      "text": "Tulis pertanyaan dengan jelas dan sabar menunggu balasan.",
+      "page": "kontak",
+      "tag": "li"
+    },
+    {
+      "id": "kontak-34",
+      "orig": "Pesan yang melanggar aturan tidak akan ditanggapi.",
+      "text": "Pesan yang melanggar aturan tidak akan ditanggapi.",
+      "page": "kontak",
+      "tag": "p"
+    },
+    {
+      "id": "proyek-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-5",
+      "orig": "KARYA",
+      "text": "KARYA",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-6",
+      "orig": "Proyek Pilihan",
+      "text": "Proyek Pilihan",
+      "page": "proyek",
+      "tag": "h1"
+    },
+    {
+      "id": "proyek-7",
+      "orig": "Semua",
+      "text": "Semua",
+      "page": "proyek",
+      "tag": "button"
+    },
+    {
+      "id": "proyek-8",
+      "orig": "Web Dev",
+      "text": "Web Dev",
+      "page": "proyek",
+      "tag": "button"
+    },
+    {
+      "id": "proyek-9",
+      "orig": "Game Dev",
+      "text": "Game Dev",
+      "page": "proyek",
+      "tag": "button"
+    },
+    {
+      "id": "proyek-10",
+      "orig": "GAME DEV",
+      "text": "GAME DEV",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-11",
+      "orig": "Rimba Angker",
+      "text": "Rimba Angker",
+      "page": "proyek",
+      "tag": "h3"
+    },
+    {
+      "id": "proyek-12",
+      "orig": "Game horor petualangan Android dengan atmosfer hutan misterius dan eksplorasi menegangkan.",
+      "text": "Game horor petualangan Android dengan atmosfer hutan misterius dan eksplorasi menegangkan.",
+      "page": "proyek",
+      "tag": "p"
+    },
+    {
+      "id": "proyek-13",
+      "orig": "Lihat detail →",
+      "text": "Lihat detail →",
+      "page": "proyek",
+      "tag": "a"
+    },
+    {
+      "id": "proyek-14",
+      "orig": "WEB DEV",
+      "text": "WEB DEV",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-15",
+      "orig": "DMSdev Interactive Web",
+      "text": "DMSdev Interactive Web",
+      "page": "proyek",
+      "tag": "h3"
+    },
+    {
+      "id": "proyek-16",
+      "orig": "Website portofolio pribadi dengan desain Liquid Glass dan animasi interaktif berbasis web statis.",
+      "text": "Website portofolio pribadi dengan desain Liquid Glass dan animasi interaktif berbasis web statis.",
+      "page": "proyek",
+      "tag": "p"
+    },
+    {
+      "id": "proyek-17",
+      "orig": "Lihat detail →",
+      "text": "Lihat detail →",
+      "page": "proyek",
+      "tag": "a"
+    },
+    {
+      "id": "proyek-18",
+      "orig": "WEB DEV • KONSEP",
+      "text": "WEB DEV • KONSEP",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-19",
+      "orig": "Dimas CyberX Portal",
+      "text": "Dimas CyberX Portal",
+      "page": "proyek",
+      "tag": "h3"
+    },
+    {
+      "id": "proyek-20",
+      "orig": "Konsep portal komunitas untuk berbagi pengetahuan, berdiskusi, dan berkolaborasi bersama.",
+      "text": "Konsep portal komunitas untuk berbagi pengetahuan, berdiskusi, dan berkolaborasi bersama.",
+      "page": "proyek",
+      "tag": "p"
+    },
+    {
+      "id": "proyek-21",
+      "orig": "Lihat detail →",
+      "text": "Lihat detail →",
+      "page": "proyek",
+      "tag": "a"
+    },
+    {
+      "id": "proyek-22",
+      "orig": "GAME DEV",
+      "text": "GAME DEV",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-23",
+      "orig": "Dark Knight Concept",
+      "text": "Dark Knight Concept",
+      "page": "proyek",
+      "tag": "h3"
+    },
+    {
+      "id": "proyek-24",
+      "orig": "Game action-platformer retro pixel-art yang bisa dimainkan di browser (Scratch), lengkap dengan dokumen desain (GDD).",
+      "text": "Game action-platformer retro pixel-art yang bisa dimainkan di browser (Scratch), lengkap dengan dokumen desain (GDD).",
+      "page": "proyek",
+      "tag": "p"
+    },
+    {
+      "id": "proyek-25",
+      "orig": "Lihat detail →",
+      "text": "Lihat detail →",
+      "page": "proyek",
+      "tag": "a"
+    },
+    {
+      "id": "proyek-26",
+      "orig": "▶ Main di Scratch",
+      "text": "▶ Main di Scratch",
+      "page": "proyek",
+      "tag": "a"
+    },
+    {
+      "id": "proyek-27",
+      "orig": "WEB DEV • KONSEP",
+      "text": "WEB DEV • KONSEP",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-28",
+      "orig": "Gaming Squad Hub",
+      "text": "Gaming Squad Hub",
+      "page": "proyek",
+      "tag": "h3"
+    },
+    {
+      "id": "proyek-29",
+      "orig": "Konsep website tim gaming. Websitenya belum dibuat, masih tahap rancangan.",
+      "text": "Konsep website tim gaming. Websitenya belum dibuat, masih tahap rancangan.",
+      "page": "proyek",
+      "tag": "p"
+    },
+    {
+      "id": "proyek-30",
+      "orig": "Lihat detail →",
+      "text": "Lihat detail →",
+      "page": "proyek",
+      "tag": "a"
+    },
+    {
+      "id": "proyek-31",
+      "orig": "WEB DEV",
+      "text": "WEB DEV",
+      "page": "proyek",
+      "tag": "span"
+    },
+    {
+      "id": "proyek-32",
+      "orig": "Web & Database System",
+      "text": "Web & Database System",
+      "page": "proyek",
+      "tag": "h3"
+    },
+    {
+      "id": "proyek-33",
+      "orig": "Eksplorasi arsitektur web dinamis menggunakan PHP dan pengelolaan basis data lokal.",
+      "text": "Eksplorasi arsitektur web dinamis menggunakan PHP dan pengelolaan basis data lokal.",
+      "page": "proyek",
+      "tag": "p"
+    },
+    {
+      "id": "proyek-34",
+      "orig": "Lihat detail →",
+      "text": "Lihat detail →",
+      "page": "proyek",
+      "tag": "a"
+    },
+    {
+      "id": "proyek-35",
+      "orig": "Semua",
+      "text": "Semua",
+      "page": "proyek",
+      "tag": "strong"
+    },
+    {
+      "id": "tentang-1",
+      "orig": "Mode Ringan: Off",
+      "text": "Mode Ringan: Off",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-2",
+      "orig": "Warna: Indigo",
+      "text": "Warna: Indigo",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-3",
+      "orig": "Space",
+      "text": "Space",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-4",
+      "orig": "Audio: Off",
+      "text": "Audio: Off",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-5",
+      "orig": "PROFIL",
+      "text": "PROFIL",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-6",
+      "orig": "Tentang DMSdev",
+      "text": "Tentang DMSdev",
+      "page": "tentang",
+      "tag": "h1"
+    },
+    {
+      "id": "tentang-7",
+      "orig": "Dimas Abdurahman",
+      "text": "Dimas Abdurahman",
+      "page": "tentang",
+      "tag": "h2"
+    },
+    {
+      "id": "tentang-8",
+      "orig": "Pelajar SMK Jurusan PPLG • Web & Indie Game Developer",
+      "text": "Pelajar SMK Jurusan PPLG • Web & Indie Game Developer",
+      "page": "tentang",
+      "tag": "p"
+    },
+    {
+      "id": "tentang-9",
+      "orig": "Dimas Abdurahman",
+      "text": "Dimas Abdurahman",
+      "page": "tentang",
+      "tag": "strong"
+    },
+    {
+      "id": "tentang-10",
+      "orig": "DMSdev",
+      "text": "DMSdev",
+      "page": "tentang",
+      "tag": "strong"
+    },
+    {
+      "id": "tentang-11",
+      "orig": "Pengembangan Perangkat Lunak dan Gim (PPLG)",
+      "text": "Pengembangan Perangkat Lunak dan Gim (PPLG)",
+      "page": "tentang",
+      "tag": "strong"
+    },
+    {
+      "id": "tentang-12",
+      "orig": "Rimba Angker",
+      "text": "Rimba Angker",
+      "page": "tentang",
+      "tag": "em"
+    },
+    {
+      "id": "tentang-13",
+      "orig": "coding",
+      "text": "coding",
+      "page": "tentang",
+      "tag": "em"
+    },
+    {
+      "id": "tentang-14",
+      "orig": "PPLG",
+      "text": "PPLG",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-15",
+      "orig": "HTML5",
+      "text": "HTML5",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-16",
+      "orig": "CSS3",
+      "text": "CSS3",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-17",
+      "orig": "JavaScript",
+      "text": "JavaScript",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-18",
+      "orig": "PHP",
+      "text": "PHP",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-19",
+      "orig": "C++",
+      "text": "C++",
+      "page": "tentang",
+      "tag": "span"
+    },
+    {
+      "id": "tentang-20",
+      "orig": "Android Game Dev",
+      "text": "Android Game Dev",
+      "page": "tentang",
+      "tag": "span"
+    }
+  ]
+}

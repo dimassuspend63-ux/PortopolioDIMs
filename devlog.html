@@ -44,60 +44,60 @@
   <div class="floating-controls">
     <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
       <span class="dot"></span>
-      <span id="liteLabel">Mode Ringan: Off</span>
+      <span id="liteLabel" data-teks="devlog-1">Mode Ringan: Off</span>
     </button>
     <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
       <span class="dot"></span>
-      <span id="accentLabel">Warna: Indigo</span>
+      <span id="accentLabel" data-teks="devlog-2">Warna: Indigo</span>
     </button>
     <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
-      <span id="trackName">Space</span>
+      <span id="trackName" data-teks="devlog-3">Space</span>
     </button>
     <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
       <span class="dot" id="audioDot"></span>
-      <span id="audioLabel">Audio: Off</span>
+      <span id="audioLabel" data-teks="devlog-4">Audio: Off</span>
     </button>
   </div>
 
   <main class="container" style="padding-top: 110px; padding-bottom: 90px; text-align: center;">
     <div class="glass-badge">DEVLOG &amp; CHANGELOG</div>
-    <h1 class="hero-title" style="margin-top: 14px;">Pembaruan Proyek</h1>
+    <h1 class="hero-title" style="margin-top: 14px;" data-teks="devlog-5">Pembaruan Proyek</h1>
     <p class="hero-subtitle" style="max-width: 620px; margin: 12px auto 0;">
-      Catatan perkembangan website, rilis game indie, dan eksperimen teknologi terbaru dari <strong>DMSdev</strong>.
+      Catatan perkembangan website, rilis game indie, dan eksperimen teknologi terbaru dari <strong data-teks="devlog-6">DMSdev</strong>.
     </p>
 
     
     <div class="glass-card monetize-box" style="margin-top: 22px;">
       <div class="monetize-header">
-        <h3 style="margin: 0; font-size: 1.15rem;">🧭 Now — Sedang Dikerjakan Saat Ini</h3>
-        <span class="status-open">● ACTIVE FOCUS</span>
+        <h3 style="margin: 0; font-size: 1.15rem;" data-teks="devlog-7">🧭 Now — Sedang Dikerjakan Saat Ini</h3>
+        <span class="status-open" data-teks="devlog-8">● ACTIVE FOCUS</span>
       </div>
       <ul style="margin: 10px 0 0; padding-left: 18px; font-size: 0.92rem; color: #d4d4d8; line-height: 1.75;">
-        <li><strong>Web &amp; Freelance:</strong> Membuka slot pembuatan website portofolio, landing page, dan web komunitas ringan lewat <strong>DMSdev</strong>.</li>
-        <li><strong>Game Dev:</strong> Memoles mekanik game web <em>Dark Knight</em> di Scratch dan menyiapkan pembaruan konten untuk <em>Rimba Angker</em>.</li>
-        <li><strong>Eksplorasi Teknis:</strong> Mengoptimalkan performa animasi antarmuka glassmorphism ringan agar tetap mulus di perangkat Android.</li>
+        <li><strong data-teks="devlog-9">Web &amp; Freelance:</strong> Membuka slot pembuatan website portofolio, landing page, dan web komunitas ringan lewat <strong data-teks="devlog-10">DMSdev</strong>.</li>
+        <li><strong data-teks="devlog-11">Game Dev:</strong> Memoles mekanik game web <em data-teks="devlog-12">Dark Knight</em> di Scratch dan menyiapkan pembaruan konten untuk <em data-teks="devlog-13">Rimba Angker</em>.</li>
+        <li><strong data-teks="devlog-14">Eksplorasi Teknis:</strong> Mengoptimalkan performa animasi antarmuka glassmorphism ringan agar tetap mulus di perangkat Android.</li>
       </ul>
     </div>
 
     <div class="devlog-timeline" style="margin-top: 26px;">
-      <h3 style="margin: 0 0 4px; font-size: 1.15rem;">✍️ Catatan Proses &amp; Pemecahan Masalah</h3>
+      <h3 style="margin: 0 0 4px; font-size: 1.15rem;" data-teks="devlog-15">✍️ Catatan Proses &amp; Pemecahan Masalah</h3>
       <article class="glass-card devlog-entry">
         <div class="devlog-meta">
-          <span class="devlog-tag">PERFORMANCE</span>
-          <span>Catatan Teknis</span>
+          <span class="devlog-tag" data-teks="devlog-16">PERFORMANCE</span>
+          <span data-teks="devlog-17">Catatan Teknis</span>
         </div>
-        <h4 style="margin: 0 0 6px; font-size: 1rem;">Membuat Video Latar Tetap Ringan di Browser HP</h4>
+        <h4 style="margin: 0 0 6px; font-size: 1rem;" data-teks="devlog-18">Membuat Video Latar Tetap Ringan di Browser HP</h4>
         <p style="margin: 0; font-size: 0.9rem; color: #d4d4d8; line-height: 1.65;">
-          Video latar beresolusi tinggi sering membuat browser seluler berat. Solusinya adalah mengompresi MP4 menggunakan flag <code>-movflags +faststart</code> agar langsung terputar bertahap, dipadukan dengan deteksi otomatis <em>Mode Ringan</em> saat perangkat mengaktifkan penghemat data.
+          Video latar beresolusi tinggi sering membuat browser seluler berat. Solusinya adalah mengompresi MP4 menggunakan flag <code>-movflags +faststart</code> agar langsung terputar bertahap, dipadukan dengan deteksi otomatis <em data-teks="devlog-19">Mode Ringan</em> saat perangkat mengaktifkan penghemat data.
         </p>
       </article>
       <article class="glass-card devlog-entry">
         <div class="devlog-meta">
-          <span class="devlog-tag">UI ARCHITECTURE</span>
-          <span>Catatan Teknis</span>
+          <span class="devlog-tag" data-teks="devlog-20">UI ARCHITECTURE</span>
+          <span data-teks="devlog-21">Catatan Teknis</span>
         </div>
-        <h4 style="margin: 0 0 6px; font-size: 1rem;">Menjaga Website Statis Cepat Tanpa Framework Berat</h4>
-        <p style="margin: 0; font-size: 0.9rem; color: #d4d4d8; line-height: 1.65;">
+        <h4 style="margin: 0 0 6px; font-size: 1rem;" data-teks="devlog-22">Menjaga Website Statis Cepat Tanpa Framework Berat</h4>
+        <p style="margin: 0; font-size: 0.9rem; color: #d4d4d8; line-height: 1.65;" data-teks="devlog-23">
           Dengan memisahkan struktur CSS, data proyek JavaScript, dan aset gambar terkompresi WebP, seluruh halaman portofolio dapat dimuat dalam hitungan milidetik di jaringan seluler Indonesia sekaligus mudah dikelola langsung dari Android.
         </p>
       </article>
@@ -106,52 +106,52 @@
     <div class="devlog-timeline">
       <article class="glass-card devlog-entry reveal">
         <div class="devlog-meta">
-          <span class="devlog-tag">WEB UPDATE</span>
-          <span>28 November 2026</span>
+          <span class="devlog-tag" data-teks="devlog-24">WEB UPDATE</span>
+          <span data-teks="devlog-25">28 November 2026</span>
         </div>
-        <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Portofolio DMSdev v2.6 — Forum Diskusi &amp; Kolaborasi</h3>
-        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
+        <h3 style="margin: 0 0 8px; font-size: 1.1rem;" data-teks="devlog-26">Portofolio DMSdev v2.6 — Forum Diskusi &amp; Kolaborasi</h3>
+        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;" data-teks="devlog-27">
           Layanan jasa dihapus dan diganti Forum Diskusi &amp; Kolaborasi lewat bot Telegram. Halaman detail proyek kini punya tombol bagikan, navigasi antar proyek, dan status Konsep untuk proyek yang belum dibuat.
         </p>
       </article>
 
       <article class="glass-card devlog-entry reveal">
         <div class="devlog-meta">
-          <span class="devlog-tag">WEB UPDATE</span>
-          <span>28 November 2026</span>
+          <span class="devlog-tag" data-teks="devlog-28">WEB UPDATE</span>
+          <span data-teks="devlog-29">28 November 2026</span>
         </div>
-        <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Portofolio DMSdev v2.5 — Search, FAQ, Devlog &amp; Monetisasi</h3>
-        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
+        <h3 style="margin: 0 0 8px; font-size: 1.1rem;" data-teks="devlog-30">Portofolio DMSdev v2.5 — Search, FAQ, Devlog &amp; Monetisasi</h3>
+        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;" data-teks="devlog-31">
           Menambahkan identitas logo resmi DMSdev, dukungan jalur karya via SociaBuzz, kartu layanan Open Jasa Web, pencarian proyek real-time, bagian FAQ interaktif, serta navigasi Liquid Glass responsif untuk layar sentuh Android.
         </p>
       </article>
 
       <article class="glass-card devlog-entry reveal">
         <div class="devlog-meta">
-          <span class="devlog-tag">GAME DEV</span>
-          <span>November 2026</span>
+          <span class="devlog-tag" data-teks="devlog-32">GAME DEV</span>
+          <span data-teks="devlog-33">November 2026</span>
         </div>
-        <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Rilis Build Android Rimba Angker (APK)</h3>
-        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
+        <h3 style="margin: 0 0 8px; font-size: 1.1rem;" data-teks="devlog-34">Rilis Build Android Rimba Angker (APK)</h3>
+        <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;" data-teks="devlog-35">
           Merilis paket instalasi <code>rimbaangker.apk</code> beserta trailer sinematik dan halaman unduhan langsung untuk pengujian gameplay di perangkat Android.
         </p>
       </article>
 
       <article class="glass-card devlog-entry reveal">
         <div class="devlog-meta">
-          <span class="devlog-tag">GAME DESIGN</span>
-          <span>November 2026</span>
+          <span class="devlog-tag" data-teks="devlog-36">GAME DESIGN</span>
+          <span data-teks="devlog-37">November 2026</span>
         </div>
-        <h3 style="margin: 0 0 8px; font-size: 1.1rem;">Penyusunan Game Design Document (GDD) Dark Knight</h3>
+        <h3 style="margin: 0 0 8px; font-size: 1.1rem;" data-teks="devlog-38">Penyusunan Game Design Document (GDD) Dark Knight</h3>
         <p style="margin: 0; font-size: 0.92rem; color: #d4d4d8; line-height: 1.65;">
-          Game <em>Dark Knight</em> selesai dibangun menggunakan <strong>Scratch</strong> sebagai game berbasis web (bukan APK) dan kini dapat langsung dimainkan di browser melalui <a href="https://scratch.mit.edu/projects/1385955710" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;">Scratch Project #1385955710</a>.
+          Game <em data-teks="devlog-39">Dark Knight</em> selesai dibangun menggunakan <strong data-teks="devlog-40">Scratch</strong> sebagai game berbasis web (bukan APK) dan kini dapat langsung dimainkan di browser melalui <a href="https://scratch.mit.edu/projects/1385955710" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;" data-teks="devlog-41">Scratch Project #1385955710</a>.
         </p>
       </article>
     </div>
 
     <div style="margin-top: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-      <a href="proyek.html" class="btn-primary">Lihat Semua Proyek</a>
-      <a href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" class="btn-glass">Ikuti Update di Telegram</a>
+      <a href="proyek.html" class="btn-primary" data-teks="devlog-42">Lihat Semua Proyek</a>
+      <a href="https://t.me/DMsDev" target="_blank" rel="noopener noreferrer" class="btn-glass" data-teks="devlog-43">Ikuti Update di Telegram</a>
     </div>
   </main>
 
@@ -168,5 +168,6 @@
   <script defer src="js/site-config.js?v=8"></script>
   <script defer src="js/script.js?v=9"></script>
   <script defer src="js/fitur.js?v=16"></script>
+  <script defer src="/js/teks-dinamis.js"></script>
 </body>
 </html>

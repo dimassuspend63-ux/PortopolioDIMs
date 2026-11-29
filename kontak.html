@@ -43,93 +43,93 @@
   <div class="floating-controls">
     <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
       <span class="dot"></span>
-      <span id="liteLabel">Mode Ringan: Off</span>
+      <span id="liteLabel" data-teks="kontak-1">Mode Ringan: Off</span>
     </button>
     <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
       <span class="dot"></span>
-      <span id="accentLabel">Warna: Indigo</span>
+      <span id="accentLabel" data-teks="kontak-2">Warna: Indigo</span>
     </button>
     <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
-      <span id="trackName">Space</span>
+      <span id="trackName" data-teks="kontak-3">Space</span>
     </button>
     <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
       <span class="dot" id="audioDot"></span>
-      <span id="audioLabel">Audio: Off</span>
+      <span id="audioLabel" data-teks="kontak-4">Audio: Off</span>
     </button>
   </div>
 
   <main>
     <section id="kontak" class="section reveal">
       <div class="glass-card contact-box">
-        <span class="tag">KONTAK</span>
-        <h1>Mari Berkolaborasi</h1>
-        <p>Tertarik berdiskusi soal pengembangan web, proyek kreatif, atau masukan untuk game Rimba Angker?</p>
+        <span class="tag" data-teks="kontak-5">KONTAK</span>
+        <h1 data-teks="kontak-6">Mari Berkolaborasi</h1>
+        <p data-teks="kontak-7">Tertarik berdiskusi soal pengembangan web, proyek kreatif, atau masukan untuk game Rimba Angker?</p>
         <div class="contact-actions">
-          <button class="btn-primary" id="copyEmailBtn" data-email="dimassuspend63@gmail.com">
+          <button class="btn-primary" id="copyEmailBtn" data-email="dimassuspend63@gmail.com" data-teks="kontak-8">
             Salin Email (dimassuspend63@gmail.com)
           </button>
-          <a class="btn-primary btn-tg" id="tgBtn" href="https://t.me/DMSdevOrder_bot?start=forum" target="_blank" rel="noopener">💬 Forum Diskusi</a>
-          <a href="https://github.com/dimassuspend63-ux" target="_blank" rel="noopener" class="btn-glass">
+          <a class="btn-primary btn-tg" id="tgBtn" href="https://t.me/DMSdevOrder_bot?start=forum" target="_blank" rel="noopener" data-teks="kontak-9">💬 Forum Diskusi</a>
+          <a href="https://github.com/dimassuspend63-ux" target="_blank" rel="noopener" class="btn-glass" data-teks="kontak-10">
             GitHub Profile
           </a>
         </div>
       </div>
           <div class="glass-card contact-box" style="margin-top:20px">
-        <span class="tag">MASUKAN</span>
-        <h2>Kritik & Saran</h2>
-        <p>Ada bug di Rimba Angker, saran untuk web ini, atau ajakan kerja sama? Tulis di sini.</p>
+        <span class="tag" data-teks="kontak-11">MASUKAN</span>
+        <h2 data-teks="kontak-12">Kritik & Saran</h2>
+        <p data-teks="kontak-13">Ada bug di Rimba Angker, saran untuk web ini, atau ajakan kerja sama? Tulis di sini.</p>
         <form id="feedbackForm" class="fb-form">
         <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input name="nama" aria-label="Nama" placeholder="Nama" required maxlength="60">
           <select name="topik" aria-label="Topik masukan"><option>Rimba Angker</option><option>Website</option><option>Kerja sama</option><option>Lainnya</option></select>
           <textarea name="pesan" aria-label="Pesan" placeholder="Pesan kamu" required maxlength="1000"></textarea>
-          <button class="btn-primary" type="submit">Kirim Masukan</button>
+          <button class="btn-primary" type="submit" data-teks="kontak-14">Kirim Masukan</button>
           <p id="formMsg"></p>
         </form>
       </div>
 
     <div class="glass-card contact-box" style="margin-top:20px">
-      <span class="tag">FORUM</span>
-      <h2>Forum Diskusi &amp; Kolaborasi</h2>
-      <p>Tempat berbagi pengetahuan dan pengalaman, bertanya, serta mencari teman kolaborasi seputar web dan game. Berjalan lewat bot Telegram yang siap menjawab dan mengarahkanmu.</p>
+      <span class="tag" data-teks="kontak-15">FORUM</span>
+      <h2 data-teks="kontak-16">Forum Diskusi &amp; Kolaborasi</h2>
+      <p data-teks="kontak-17">Tempat berbagi pengetahuan dan pengalaman, bertanya, serta mencari teman kolaborasi seputar web dan game. Berjalan lewat bot Telegram yang siap menjawab dan mengarahkanmu.</p>
       <div class="contact-actions">
-        <a class="btn-primary btn-tg" href="https://t.me/DMSdevOrder_bot?start=forum" id="forumBtn" target="_blank" rel="noopener">💬 Buka Forum di Telegram</a>
+        <a class="btn-primary btn-tg" href="https://t.me/DMSdevOrder_bot?start=forum" id="forumBtn" target="_blank" rel="noopener" data-teks="kontak-18">💬 Buka Forum di Telegram</a>
       </div>
     </div>
     </section>
 
     <section class="faq-section">
-      <h3>💬 Seputar Forum Diskusi &amp; Kolaborasi</h3>
+      <h3 data-teks="kontak-19">💬 Seputar Forum Diskusi &amp; Kolaborasi</h3>
       <details class="faq-item" open>
-        <summary>Apa itu Forum Diskusi DMSdev?</summary>
+        <summary data-teks="kontak-20">Apa itu Forum Diskusi DMSdev?</summary>
         <div class="faq-answer">
           Ruang untuk berbagi pengetahuan dan pengalaman, bertanya, berdiskusi, serta mencari teman kolaborasi seputar web dan game. Semuanya berjalan lewat bot Telegram.
         </div>
       </details>
       <details class="faq-item">
-        <summary>Bagaimana cara ikut berdiskusi atau bertanya?</summary>
+        <summary data-teks="kontak-21">Bagaimana cara ikut berdiskusi atau bertanya?</summary>
         <div class="faq-answer">
-          Tekan tombol <strong>Forum Diskusi</strong>, buka bot di Telegram, lalu pilih menu <strong>Diskusi</strong> atau <strong>Tanya Jawab</strong> dan tulis topik atau pertanyaanmu. Pesanmu diteruskan langsung ke Dimas.
+          Tekan tombol <strong data-teks="kontak-22">Forum Diskusi</strong>, buka bot di Telegram, lalu pilih menu <strong data-teks="kontak-23">Diskusi</strong> atau <strong data-teks="kontak-24">Tanya Jawab</strong> dan tulis topik atau pertanyaanmu. Pesanmu diteruskan langsung ke Dimas.
         </div>
       </details>
       <details class="faq-item">
-        <summary>Bagaimana cara berkolaborasi?</summary>
+        <summary data-teks="kontak-25">Bagaimana cara berkolaborasi?</summary>
         <div class="faq-answer">
-          Pilih menu <strong>Kolaborasi</strong> di bot. Bot akan mengarahkanmu untuk lanjut mengobrol langsung dengan Dimas lewat WhatsApp.
+          Pilih menu <strong data-teks="kontak-26">Kolaborasi</strong> di bot. Bot akan mengarahkanmu untuk lanjut mengobrol langsung dengan Dimas lewat WhatsApp.
         </div>
       </details>
       <details class="faq-item">
-        <summary>Apa saja aturan di forum?</summary>
+        <summary data-teks="kontak-27">Apa saja aturan di forum?</summary>
         <div class="faq-answer">
           <ul style="padding-left:18px;margin:0">
-            <li>Saling menghargai. Tidak merendahkan, menghina, atau menyinggung SARA.</li>
-            <li>Tidak spam, promosi, atau menyebar link tanpa izin.</li>
-            <li>Jangan membagikan data pribadi atau rahasia seperti password, token, dan kode OTP.</li>
-            <li>Tidak membagikan konten ilegal, bajakan, atau dewasa.</li>
-            <li>Berbagi dengan jujur dan sebutkan sumber kalau memakai karya orang lain.</li>
-            <li>Tulis pertanyaan dengan jelas dan sabar menunggu balasan.</li>
+            <li data-teks="kontak-28">Saling menghargai. Tidak merendahkan, menghina, atau menyinggung SARA.</li>
+            <li data-teks="kontak-29">Tidak spam, promosi, atau menyebar link tanpa izin.</li>
+            <li data-teks="kontak-30">Jangan membagikan data pribadi atau rahasia seperti password, token, dan kode OTP.</li>
+            <li data-teks="kontak-31">Tidak membagikan konten ilegal, bajakan, atau dewasa.</li>
+            <li data-teks="kontak-32">Berbagi dengan jujur dan sebutkan sumber kalau memakai karya orang lain.</li>
+            <li data-teks="kontak-33">Tulis pertanyaan dengan jelas dan sabar menunggu balasan.</li>
           </ul>
-          <p style="margin:10px 0 0">Pesan yang melanggar aturan tidak akan ditanggapi.</p>
+          <p style="margin:10px 0 0" data-teks="kontak-34">Pesan yang melanggar aturan tidak akan ditanggapi.</p>
         </div>
       </details>
     </section>
@@ -149,5 +149,6 @@
   <script defer src="js/site-config.js?v=8"></script>
   <script defer src="js/script.js?v=9"></script>
   <script defer src="js/fitur.js?v=16"></script>
+  <script defer src="/js/teks-dinamis.js"></script>
 </body>
 </html>

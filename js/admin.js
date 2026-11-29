@@ -2,7 +2,11 @@
   'use strict';
   var API = '/api/upload';
   var $ = function (id) { return document.getElementById(id); };
-  var queue = []; // {file, alt}
+  var queue = [];      // {file, alt}
+  var photos = [];     // salinan kerja: {id, src, alt, w, h}
+  var photosSig = '';  // tanda urutan+keterangan awal
+  var teks = [];       // {id, page, tag, orig, text}
+  var teksEdit = {};   // id -> teks baru yang belum disimpan
 
   function pw() { try { return sessionStorage.getItem('adm') || ''; } catch (e) { return ''; } }
   function setPw(v) { try { if (v) sessionStorage.setItem('adm', v); else sessionStorage.removeItem('adm'); } catch (e) {} }
@@ -50,6 +54,14 @@
     $('panel').classList.toggle('hidden', !on);
   }
 
+  function showTab(name) {
+    $('viewFoto').classList.toggle('hidden', name !== 'foto');
+    $('viewTeks').classList.toggle('hidden', name !== 'teks');
+    $('tabFoto').classList.toggle('on', name === 'foto');
+    $('tabTeks').classList.toggle('on', name === 'teks');
+  }
+
+  // ---------- upload (antrean) ----------
   function renderQueue() {
     var box = $('queue'); box.textContent = '';
     queue.forEach(function (q, i) {
@@ -68,28 +80,141 @@
     $('btnUpload').disabled = queue.length === 0;
   }
 
-  function renderList(m) {
+  // ---------- foto: edit keterangan, urutan, hapus ----------
+  function sig(arr) { return JSON.stringify(arr.map(function (x) { return [x.id, x.alt]; })); }
+  function photosDirty() { return sig(photos) !== photosSig; }
+  function updateFotoBtn() { $('btnSaveFoto').disabled = !photosDirty(); }
+
+  function move(i, d) {
+    var j = i + d;
+    if (j < 0 || j >= photos.length) return;
+    var t = photos[i]; photos[i] = photos[j]; photos[j] = t;
+    renderPhotos();
+  }
+
+  function renderPhotos() {
     var box = $('list'); box.textContent = '';
-    var items = (m && m.foto) || [];
-    $('count').textContent = items.length;
-    items.forEach(function (f) {
-      var row = document.createElement('div'); row.className = 'item';
+    $('count').textContent = photos.length;
+    photos.forEach(function (f, i) {
+      var row = document.createElement('div'); row.className = 'item edit';
       var img = document.createElement('img'); img.alt = f.alt || 'foto'; img.src = '/' + f.src; img.loading = 'lazy';
-      var mid = document.createElement('div'); mid.className = 'meta'; mid.textContent = (f.alt || 'foto') + ' · ' + f.id;
+      var mid = document.createElement('div');
+      var alt = document.createElement('input'); alt.type = 'text'; alt.maxLength = 80; alt.value = f.alt || '';
+      alt.placeholder = 'Keterangan foto'; alt.setAttribute('aria-label', 'Keterangan foto ' + (i + 1));
+      alt.oninput = function () { f.alt = alt.value; updateFotoBtn(); };
+      var id = document.createElement('div'); id.className = 'id'; id.textContent = f.id;
+      mid.appendChild(alt); mid.appendChild(id);
+      var acts = document.createElement('div'); acts.className = 'acts';
+      var up = document.createElement('button'); up.type = 'button'; up.className = 'ghost'; up.textContent = '↑'; up.setAttribute('aria-label', 'Naikkan'); up.disabled = i === 0;
+      up.onclick = function () { move(i, -1); };
+      var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'ghost'; dn.textContent = '↓'; dn.setAttribute('aria-label', 'Turunkan'); dn.disabled = i === photos.length - 1;
+      dn.onclick = function () { move(i, 1); };
       var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Hapus';
       del.onclick = function () {
-        if (!confirm('Hapus foto ini dari galeri?')) return;
+        var warn = photosDirty() ? '\nPerubahan keterangan/urutan yang belum disimpan akan hilang.' : '';
+        if (!confirm('Hapus foto ini dari galeri?' + warn)) return;
         del.disabled = true; say($('listMsg'), 'Menghapus…');
         api('POST', { action: 'delete', id: f.id }).then(function () {
           say($('listMsg'), 'Terhapus. Situs diperbarui ±1 menit.', 'ok'); return refresh();
         }).catch(function (e) { del.disabled = false; say($('listMsg'), e.message, 'err'); });
       };
-      row.appendChild(img); row.appendChild(mid); row.appendChild(del);
+      acts.appendChild(up); acts.appendChild(dn); acts.appendChild(del);
+      row.appendChild(img); row.appendChild(mid); row.appendChild(acts);
       box.appendChild(row);
+    });
+    updateFotoBtn();
+  }
+
+  function saveFoto() {
+    var btn = $('btnSaveFoto'); btn.disabled = true; say($('listMsg'), 'Menyimpan…');
+    api('POST', { action: 'photos_save', foto: photos.map(function (x) { return { id: x.id, alt: x.alt }; }) })
+      .then(function (j) {
+        say($('listMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan. Situs diperbarui ±1 menit.', 'ok');
+        return refresh();
+      }).catch(function (e) { updateFotoBtn(); say($('listMsg'), e.message, 'err'); });
+  }
+
+  // ---------- teks situs ----------
+  function teksPending() { return Object.keys(teksEdit).length; }
+  function updateTeksBtn() {
+    var n = teksPending();
+    $('btnSaveTeks').disabled = n === 0;
+    $('btnSaveTeks').textContent = n ? 'Simpan teks (' + n + ')' : 'Simpan teks';
+  }
+
+  function applyFilter() {
+    var q = $('teksFilter').value.toLowerCase().trim();
+    var pages = {};
+    Array.prototype.forEach.call($('teksList').querySelectorAll('.tk'), function (el) {
+      var show = !q || el.getAttribute('data-q').indexOf(q) !== -1;
+      el.classList.toggle('hidden', !show);
+      if (show) pages[el.getAttribute('data-page')] = true;
+    });
+    Array.prototype.forEach.call($('teksList').querySelectorAll('h3.pg'), function (h) {
+      h.classList.toggle('hidden', !pages[h.getAttribute('data-page')]);
     });
   }
 
-  function refresh() { return api('GET').then(renderList); }
+  function renderTeks() {
+    var box = $('teksList'); box.textContent = '';
+    if (!teks.length) {
+      say($('teksMsg'), 'Belum ada teks yang ditandai. Jalankan pasang-fitur.sh di Termux (lihat panduan).', '');
+      updateTeksBtn(); return;
+    }
+    say($('teksMsg'), '');
+    var lastPage = null;
+    teks.forEach(function (it) {
+      if (it.page !== lastPage) {
+        var h = document.createElement('h3'); h.className = 'pg'; h.setAttribute('data-page', it.page); h.textContent = it.page + '.html';
+        box.appendChild(h); lastPage = it.page;
+      }
+      var wrap = document.createElement('div'); wrap.className = 'tk';
+      wrap.setAttribute('data-page', it.page);
+      wrap.setAttribute('data-q', (it.page + ' ' + it.id + ' ' + it.orig + ' ' + it.text).toLowerCase());
+      var meta = document.createElement('div'); meta.className = 'meta';
+      var lab = document.createElement('span'); lab.textContent = '<' + it.tag + '> · ' + it.id;
+      var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'ghost'; reset.textContent = 'Asli';
+      meta.appendChild(lab); meta.appendChild(reset);
+      var ta = document.createElement('textarea');
+      ta.rows = Math.min(6, Math.max(2, Math.ceil(it.text.length / 40)));
+      ta.maxLength = 2000; ta.value = it.text; ta.setAttribute('aria-label', 'Teks ' + it.id);
+      function mark() { ta.classList.toggle('changed', ta.value !== it.text || it.text !== it.orig); }
+      ta.oninput = function () {
+        if (ta.value === it.text) delete teksEdit[it.id]; else teksEdit[it.id] = ta.value;
+        mark(); updateTeksBtn();
+      };
+      reset.onclick = function () {
+        ta.value = it.orig;
+        if (it.orig === it.text) delete teksEdit[it.id]; else teksEdit[it.id] = it.orig;
+        mark(); updateTeksBtn();
+      };
+      mark();
+      wrap.appendChild(meta); wrap.appendChild(ta);
+      box.appendChild(wrap);
+    });
+    updateTeksBtn(); applyFilter();
+  }
+
+  function saveTeks() {
+    var changes = Object.keys(teksEdit).map(function (id) { return { id: id, text: teksEdit[id] }; });
+    if (!changes.length) return;
+    $('btnSaveTeks').disabled = true; say($('teksMsg'), 'Menyimpan…');
+    api('POST', { action: 'teks_save', changes: changes }).then(function (j) {
+      say($('teksMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan. Situs diperbarui ±1 menit.', 'ok');
+      return refresh();
+    }).catch(function (e) { updateTeksBtn(); say($('teksMsg'), e.message, 'err'); });
+  }
+
+  // ---------- muat data ----------
+  function renderAll(m) {
+    photos = ((m && m.foto) || []).map(function (x) { return { id: x.id, src: x.src, alt: x.alt || '', w: x.w, h: x.h }; });
+    photosSig = sig(photos);
+    teks = (m && m.teks && m.teks.items) || [];
+    teksEdit = {};
+    renderPhotos(); renderTeks();
+  }
+
+  function refresh() { return api('GET').then(renderAll); }
 
   function login() {
     var v = $('pw').value;
@@ -123,8 +248,13 @@
 
   $('btnLogin').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
+  $('btnSaveFoto').onclick = saveFoto;
+  $('btnSaveTeks').onclick = saveTeks;
+  $('teksFilter').addEventListener('input', applyFilter);
+  $('tabFoto').onclick = function () { showTab('foto'); };
+  $('tabTeks').onclick = function () { showTab('teks'); };
   $('files').onchange = function (e) {
     Array.prototype.forEach.call(e.target.files, function (f) {
       if (/^image\//.test(f.type)) queue.push({ file: f, alt: '' });

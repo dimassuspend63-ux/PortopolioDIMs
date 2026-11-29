@@ -24,6 +24,8 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 MANIFEST_PATH = "data/galeri.json"
+TEKS_PATH = "data/teks.json"
+MAX_TEKS = 2000                    # panjang maksimum satu teks
 IMG_DIR = "galeri-media/foto"
 MAX_BYTES = 3 * 1024 * 1024        # batas foto setelah dikompres
 MAX_BODY = 4_400_000               # batas body request Vercel ~4,5 MB
@@ -93,6 +95,18 @@ def read_manifest():
     return m
 
 
+def read_teks():
+    _, _, _, branch = cfg()
+    st, js = gh("GET", "/contents/%s?ref=%s" % (TEKS_PATH, branch))
+    if st == 404:
+        return {"items": []}
+    need(st, (200,), "baca teks")
+    m = json.loads(base64.b64decode(js["content"]).decode("utf-8"))
+    if not isinstance(m.get("items"), list):
+        m["items"] = []
+    return m
+
+
 def commit(message, add_files, delete_paths, manifest):
     """Satu commit: tambah/hapus file + perbarui manifest."""
     _, _, _, branch = cfg()
@@ -109,16 +123,18 @@ def commit(message, add_files, delete_paths, manifest):
         need(st, (201,), "unggah foto")
         entries.append({"path": path, "mode": "100644", "type": "blob", "sha": b["sha"]})
 
-    mjson = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-    st, b = gh("POST", "/git/blobs", {"content": mjson, "encoding": "utf-8"})
-    need(st, (201,), "unggah manifest")
-    manifest_entry = {"path": MANIFEST_PATH, "mode": "100644", "type": "blob", "sha": b["sha"]}
+    manifest_entries = []
+    if manifest is not None:
+        mjson = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+        st, b = gh("POST", "/git/blobs", {"content": mjson, "encoding": "utf-8"})
+        need(st, (201,), "unggah manifest")
+        manifest_entries = [{"path": MANIFEST_PATH, "mode": "100644", "type": "blob", "sha": b["sha"]}]
 
     deletions = [{"path": p, "mode": "100644", "type": "blob", "sha": None} for p in delete_paths]
-    st, t = gh("POST", "/git/trees", {"base_tree": base_tree, "tree": entries + deletions + [manifest_entry]})
+    st, t = gh("POST", "/git/trees", {"base_tree": base_tree, "tree": entries + deletions + manifest_entries})
     if st == 422 and deletions:
         # file sudah tidak ada di repo: cukup perbarui manifest
-        st, t = gh("POST", "/git/trees", {"base_tree": base_tree, "tree": entries + [manifest_entry]})
+        st, t = gh("POST", "/git/trees", {"base_tree": base_tree, "tree": entries + manifest_entries})
     need(st, (201,), "buat tree")
 
     st, nc = gh("POST", "/git/commits", {"message": message, "tree": t["sha"], "parents": [head]})
@@ -196,6 +212,58 @@ def do_delete(payload):
     return {"ok": True}
 
 
+def do_photos_save(payload):
+    """Simpan urutan + keterangan semua foto dalam satu commit."""
+    manifest = read_manifest()
+    cur = {x.get("id"): x for x in manifest["foto"]}
+    req = payload.get("foto")
+    if not isinstance(req, list):
+        raise ApiError(400, "Data foto tidak valid")
+    ids = [str(x.get("id", "")) if isinstance(x, dict) else "" for x in req]
+    if len(set(ids)) != len(ids) or set(ids) != set(cur.keys()):
+        raise ApiError(409, "Daftar foto berubah, muat ulang halaman")
+    new = []
+    for x in req:
+        item = dict(cur[str(x["id"])])
+        item["alt"] = clean_alt(x.get("alt"))
+        new.append(item)
+    if new == manifest["foto"]:
+        return {"ok": True, "changed": False}
+    manifest["foto"] = new
+    commit("Galeri: ubah urutan/keterangan", {}, [], manifest)
+    return {"ok": True, "changed": True}
+
+
+def clean_teks(v):
+    v = str(v if v is not None else "")
+    v = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", v).strip()
+    if len(v) > MAX_TEKS:
+        raise ApiError(400, "Teks terlalu panjang (maks %d karakter)" % MAX_TEKS)
+    return v
+
+
+def do_teks_save(payload):
+    """Simpan perubahan teks situs (data/teks.json) dalam satu commit."""
+    changes = payload.get("changes")
+    if not isinstance(changes, list) or not changes or len(changes) > 300:
+        raise ApiError(400, "Data teks tidak valid")
+    teks = read_teks()
+    by_id = {x.get("id"): x for x in teks["items"]}
+    changed = 0
+    for c in changes:
+        if not isinstance(c, dict) or str(c.get("id", "")) not in by_id:
+            raise ApiError(404, "Teks tidak ditemukan, jalankan ulang tag-teks")
+        it = by_id[str(c["id"])]
+        val = clean_teks(c.get("text")) or it.get("orig", "")
+        if it.get("text") != val:
+            it["text"] = val
+            changed += 1
+    if not changed:
+        return {"ok": True, "changed": False}
+    commit("Teks: ubah %d bagian" % changed, {TEKS_PATH: (json.dumps(teks, ensure_ascii=False, indent=2) + "\n").encode("utf-8")}, [], None)
+    return {"ok": True, "changed": True}
+
+
 class handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -225,7 +293,9 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             self._guard()
-            self._send(200, read_manifest())
+            m = read_manifest()
+            m["teks"] = read_teks()
+            self._send(200, m)
         except ApiError as e:
             self._send(e.code, {"ok": False, "error": e.msg})
         except Exception:
@@ -246,6 +316,10 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_upload(payload))
             elif action == "delete":
                 self._send(200, do_delete(payload))
+            elif action == "photos_save":
+                self._send(200, do_photos_save(payload))
+            elif action == "teks_save":
+                self._send(200, do_teks_save(payload))
             else:
                 raise ApiError(400, "Aksi tidak dikenal")
         except ApiError as e:

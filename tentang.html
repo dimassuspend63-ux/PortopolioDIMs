@@ -44,55 +44,55 @@
   <div class="floating-controls">
     <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
       <span class="dot"></span>
-      <span id="liteLabel">Mode Ringan: Off</span>
+      <span id="liteLabel" data-teks="tentang-1">Mode Ringan: Off</span>
     </button>
     <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
       <span class="dot"></span>
-      <span id="accentLabel">Warna: Indigo</span>
+      <span id="accentLabel" data-teks="tentang-2">Warna: Indigo</span>
     </button>
     <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
-      <span id="trackName">Space</span>
+      <span id="trackName" data-teks="tentang-3">Space</span>
     </button>
     <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
       <span class="dot" id="audioDot"></span>
-      <span id="audioLabel">Audio: Off</span>
+      <span id="audioLabel" data-teks="tentang-4">Audio: Off</span>
     </button>
   </div>
 
   <main>
     <section id="tentang" class="section reveal">
       <div class="section-header">
-        <span class="tag">PROFIL</span>
-        <h1>Tentang DMSdev</h1>
+        <span class="tag" data-teks="tentang-5">PROFIL</span>
+        <h1 data-teks="tentang-6">Tentang DMSdev</h1>
       </div>
 
       <div class="glass-card" style="max-width: 760px; margin: 0 auto; padding: 32px 26px; text-align: center;">
         <img src="assets/foto/fotodimas.png" width="400" height="400" alt="Dimas Abdurahman" style="width: 112px; height: 112px; border-radius: 24px; object-fit: cover; margin: 0 auto 16px; border: 2px solid rgba(255,255,255,0.18);">
-        <h2 style="font-size: 1.45rem; margin-bottom: 6px;">Dimas Abdurahman</h2>
-        <p style="color: #a5b4fc; font-size: 0.92rem; font-weight: 600; margin-bottom: 20px;">
+        <h2 style="font-size: 1.45rem; margin-bottom: 6px;" data-teks="tentang-7">Dimas Abdurahman</h2>
+        <p style="color: #a5b4fc; font-size: 0.92rem; font-weight: 600; margin-bottom: 20px;" data-teks="tentang-8">
           Pelajar SMK Jurusan PPLG • Web & Indie Game Developer
         </p>
 
         <div style="text-align: left; color: #d4d4d8; font-size: 0.96rem; line-height: 1.75; display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px;">
           <p>
-            Halo, saya <strong>Dimas Abdurahman</strong> (<strong>DMSdev</strong>), pelajar SMK jurusan <strong>Pengembangan Perangkat Lunak dan Gim (PPLG)</strong> asal Cianjur. Ketertarikan saya di dunia pemrograman berawal dari rasa penasaran yang saya tekuni secara otodidak, sembari terus memperdalam materi lewat bimbingan guru di sekolah.
+            Halo, saya <strong data-teks="tentang-9">Dimas Abdurahman</strong> (<strong data-teks="tentang-10">DMSdev</strong>), pelajar SMK jurusan <strong data-teks="tentang-11">Pengembangan Perangkat Lunak dan Gim (PPLG)</strong> asal Cianjur. Ketertarikan saya di dunia pemrograman berawal dari rasa penasaran yang saya tekuni secara otodidak, sembari terus memperdalam materi lewat bimbingan guru di sekolah.
           </p>
           <p>
-            Belum memiliki PC atau laptop tidak menjadi penghalang bagi saya untuk tetap berkarya. Bermodalkan smartphone, saya belajar membangun website interaktif, merancang struktur database, hingga mengembangkan game indie Android seperti <em>Rimba Angker</em>. Ke depannya, saya juga menargetkan untuk mulai mengeksplorasi pembuatan aplikasi mobile.
+            Belum memiliki PC atau laptop tidak menjadi penghalang bagi saya untuk tetap berkarya. Bermodalkan smartphone, saya belajar membangun website interaktif, merancang struktur database, hingga mengembangkan game indie Android seperti <em data-teks="tentang-12">Rimba Angker</em>. Ke depannya, saya juga menargetkan untuk mulai mengeksplorasi pembuatan aplikasi mobile.
           </p>
           <p>
-            Fokus saya saat ini adalah terus konsisten belajar, mengasah kemampuan <em>coding</em> lewat berbagai eksperimen proyek nyata, hingga nantinya mampu menghasilkan pendapatan mandiri dari karya digital buatan sendiri.
+            Fokus saya saat ini adalah terus konsisten belajar, mengasah kemampuan <em data-teks="tentang-13">coding</em> lewat berbagai eksperimen proyek nyata, hingga nantinya mampu menghasilkan pendapatan mandiri dari karya digital buatan sendiri.
           </p>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
-          <span class="glass-badge">PPLG</span>
-          <span class="glass-badge">HTML5</span>
-          <span class="glass-badge">CSS3</span>
-          <span class="glass-badge">JavaScript</span>
-          <span class="glass-badge">PHP</span>
-          <span class="glass-badge">C++</span>
-          <span class="glass-badge">Android Game Dev</span>
+          <span class="glass-badge" data-teks="tentang-14">PPLG</span>
+          <span class="glass-badge" data-teks="tentang-15">HTML5</span>
+          <span class="glass-badge" data-teks="tentang-16">CSS3</span>
+          <span class="glass-badge" data-teks="tentang-17">JavaScript</span>
+          <span class="glass-badge" data-teks="tentang-18">PHP</span>
+          <span class="glass-badge" data-teks="tentang-19">C++</span>
+          <span class="glass-badge" data-teks="tentang-20">Android Game Dev</span>
         </div>
       </div>
     </section>
@@ -111,5 +111,6 @@
   <script defer src="js/site-config.js?v=8"></script>
   <script defer src="js/script.js?v=9"></script>
   <script defer src="js/fitur.js?v=16"></script>
+  <script defer src="/js/teks-dinamis.js"></script>
 </body>
 </html>

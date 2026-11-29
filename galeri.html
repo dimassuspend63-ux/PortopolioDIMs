@@ -43,61 +43,61 @@
   <div class="floating-controls">
     <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
       <span class="dot"></span>
-      <span id="liteLabel">Mode Ringan: Off</span>
+      <span id="liteLabel" data-teks="galeri-1">Mode Ringan: Off</span>
     </button>
     <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
       <span class="dot"></span>
-      <span id="accentLabel">Warna: Indigo</span>
+      <span id="accentLabel" data-teks="galeri-2">Warna: Indigo</span>
     </button>
     <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
-      <span id="trackName">Space</span>
+      <span id="trackName" data-teks="galeri-3">Space</span>
     </button>
     <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
       <span class="dot" id="audioDot"></span>
-      <span id="audioLabel">Audio: Off</span>
+      <span id="audioLabel" data-teks="galeri-4">Audio: Off</span>
     </button>
   </div>
 
   <main>
     <section id="galeri" class="section reveal">
       <div class="section-header">
-        <span class="tag">MULTIMEDIA</span>
-        <h1>Galeri Video, Musik & Karya</h1>
+        <span class="tag" data-teks="galeri-5">MULTIMEDIA</span>
+        <h1 data-teks="galeri-6">Galeri Video, Musik & Karya</h1>
       </div>
 
-      <h3 class="galeri-subtitle">🎬 Video Musik</h3>
+      <h3 class="galeri-subtitle" data-teks="galeri-7">🎬 Video Musik</h3>
       <div class="media-video-grid">
         <div class="glass-card media-video-card">
           <video controls playsinline preload="none">
             <source src="galeri-media/video/musikvideo0.mp4" type="video/mp4">
           </video>
-          <h4>Video Musik #1 — Musikvideo0</h4>
+          <h4 data-teks="galeri-8">Video Musik #1 — Musikvideo0</h4>
         </div>
         <div class="glass-card media-video-card">
           <video controls playsinline preload="none">
             <source src="galeri-media/video/musikvideo1.mp4" type="video/mp4">
           </video>
-          <h4>Video Musik #2 — Musikvideo1</h4>
+          <h4 data-teks="galeri-9">Video Musik #2 — Musikvideo1</h4>
         </div>
         <div class="glass-card media-video-card">
           <video controls playsinline preload="none">
             <source src="galeri-media/video/musikvideo2.mp4" type="video/mp4">
           </video>
-          <h4>Video Musik #3 — Musikvideo2</h4>
+          <h4 data-teks="galeri-10">Video Musik #3 — Musikvideo2</h4>
         </div>
       </div>
 
-      <h3 class="galeri-subtitle">🎧 Koleksi Audio & BGM</h3>
+      <h3 class="galeri-subtitle" data-teks="galeri-11">🎧 Koleksi Audio & BGM</h3>
       <div class="audio-list-grid">
         <div class="glass-card audio-item-card">
-          <span>🎵 Space</span>
+          <span data-teks="galeri-12">🎵 Space</span>
           <audio controls preload="none">
             <source src="assets/audio/space.mp3">
           </audio>
         </div>
       </div>
 
-      <h3 class="galeri-subtitle">🖼️ Galeri Foto & Ilustrasi</h3>
+      <h3 class="galeri-subtitle" data-teks="galeri-13">🖼️ Galeri Foto & Ilustrasi</h3>
       <div class="galeri-photo-grid" id="photoGrid"></div>
     </section>
   </main>
@@ -116,5 +116,6 @@
   <script defer src="js/script.js?v=9"></script>
   <script defer src="js/fitur.js?v=16"></script>
   <script defer src="js/galeri-dinamis.js"></script>
+  <script defer src="/js/teks-dinamis.js"></script>
 </body>
 </html>

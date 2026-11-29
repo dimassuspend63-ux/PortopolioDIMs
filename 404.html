@@ -41,29 +41,29 @@
   <div class="floating-controls">
     <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
       <span class="dot"></span>
-      <span id="liteLabel">Mode Ringan: Off</span>
+      <span id="liteLabel" data-teks="404-1">Mode Ringan: Off</span>
     </button>
     <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
       <span class="dot"></span>
-      <span id="accentLabel">Warna: Indigo</span>
+      <span id="accentLabel" data-teks="404-2">Warna: Indigo</span>
     </button>
     <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
-      <span id="trackName">Space</span>
+      <span id="trackName" data-teks="404-3">Space</span>
     </button>
     <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
       <span class="dot" id="audioDot"></span>
-      <span id="audioLabel">Audio: Off</span>
+      <span id="audioLabel" data-teks="404-4">Audio: Off</span>
     </button>
   </div>
 
   <main>
     <section id="notfound" class="hero reveal">
       <div class="glass-badge">ERROR 404</div>
-      <h1>Halaman <span class="gradient-text">tidak ketemu</span></h1>
-      <p class="hero-desc">Link yang kamu buka salah atau halamannya sudah dipindah.</p>
+      <h1>Halaman <span class="gradient-text" data-teks="404-5">tidak ketemu</span></h1>
+      <p class="hero-desc" data-teks="404-6">Link yang kamu buka salah atau halamannya sudah dipindah.</p>
       <div class="hero-actions">
-        <a href="index.html" class="btn-primary">Kembali ke Beranda</a>
-        <a href="proyek.html" class="btn-glass">Lihat Proyek</a>
+        <a href="index.html" class="btn-primary" data-teks="404-7">Kembali ke Beranda</a>
+        <a href="proyek.html" class="btn-glass" data-teks="404-8">Lihat Proyek</a>
       </div>
     </section>
   </main>
@@ -81,5 +81,6 @@
   <script defer src="js/site-config.js?v=8"></script>
   <script defer src="js/script.js?v=9"></script>
   <script defer src="js/fitur.js?v=16"></script>
+  <script defer src="/js/teks-dinamis.js"></script>
 </body>
 </html>

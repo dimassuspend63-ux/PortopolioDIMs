@@ -1,13 +1,6 @@
 {
   "foto": [
     {
-      "id": "20261129-011136-859f",
-      "src": "galeri-media/foto/20261129-011136-859f.webp",
-      "alt": "1000832983",
-      "w": 1600,
-      "h": 720
-    },
-    {
       "id": "foto",
       "src": "galeri-media/foto/foto.png",
       "alt": "foto",

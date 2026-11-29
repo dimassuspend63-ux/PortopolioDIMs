@@ -1,4 +1,9 @@
 (function () {
+  var s = document.createElement('script');
+  s.src = '/js/bahasa.js?v=1'; s.defer = true;
+  document.head.appendChild(s);
+})();
+(function () {
   if (!document.querySelector('[data-teks]')) return;
   fetch('/data/teks.json', { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.json() : null; })

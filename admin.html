@@ -31,7 +31,7 @@
     .item img { width:64px; height:64px; object-fit:cover; border-radius:8px; background:#000; }
     .item .meta { min-width:0; font-size:.85rem; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .item input[type=text] { padding:8px 10px; font-size:.9rem; }
-    .tabs { display:flex; gap:8px; margin:0 0 16px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
     .tabs button { background:transparent; border:1px solid var(--line); color:var(--mut); flex:1; }
     .tabs button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
     .item.edit { grid-template-columns:64px 1fr 92px; align-items:start; }
@@ -52,6 +52,10 @@
     .tk .meta label { margin:0; }
     .hidden { display:none !important; }
     a { color:#8b9dff; }
+    #projList { grid-template-columns:minmax(0,1fr); }
+  #projList .item { grid-template-columns:64px minmax(0,1fr); min-width:0; }
+  #projList .acts { grid-column:1/-1; display:flex; flex-direction:row; flex-wrap:wrap; gap:6px; }
+  #projList .acts button { width:auto; min-width:0; flex:1; margin:0; }
   </style>
 </head>
 <body>
@@ -76,6 +80,7 @@
         <button type="button" id="tabTeks">Teks</button>
         <button type="button" id="tabLink">Link</button>
         <button type="button" id="tabSeo">SEO</button>
+        <button type="button" id="tabProyek">Proyek</button>
       </div>
 
       <div id="viewFoto">
@@ -140,14 +145,40 @@
         </section>
       </div>
 
+      <div id="viewProyek" class="hidden">
+        <section class="card">
+          <h2>Proyek</h2>
+          <div class="row"><button type="button" id="btnNewProj">+ Proyek baru</button><button type="button" id="btnSaveOrder" class="ghost" disabled>Simpan urutan</button></div>
+          <div class="list" id="projList"></div>
+          <div class="msg" id="projListMsg" role="status"></div>
+        </section>
+        <section class="card hidden" id="projForm">
+          <h2 id="projFormTitle">Proyek baru</h2>
+          <div class="tk"><label for="p_judul">Judul</label><input type="text" id="p_judul" maxlength="80"></div>
+          <div class="tk"><label for="p_desk">Deskripsi singkat</label><textarea id="p_desk" rows="3" maxlength="300"></textarea></div>
+          <div class="tk"><label for="p_kategori">Kategori (filter)</label><select id="p_kategori"><option value="web">Web Dev</option><option value="game">Game Dev</option></select></div>
+          <div class="tk"><label for="p_cat">Label kecil (opsional, mis. WEB DEV • KONSEP)</label><input type="text" id="p_cat" maxlength="40"></div>
+          <div class="tk"><label for="p_tags">Tag, pisahkan koma (opsional)</label><input type="text" id="p_tags" maxlength="260"></div>
+          <div class="tk"><label for="p_link">Link proyek (opsional)</label><input type="text" id="p_link" maxlength="500"></div>
+          <div class="tk"><label for="p_link_label">Teks tombol (kosong = Lihat detail →)</label><input type="text" id="p_link_label" maxlength="40"></div>
+          <div class="tk"><label for="p_link2">Link kedua (opsional)</label><input type="text" id="p_link2" maxlength="500"></div>
+          <div class="tk"><label for="p_link2_label">Teks tombol kedua</label><input type="text" id="p_link2_label" maxlength="40"></div>
+          <div class="tk"><label for="p_kode">Link kode (opsional)</label><input type="text" id="p_kode" maxlength="500"></div>
+          <div class="tk"><label for="p_img">Gambar (kosong = tidak diubah)</label><input type="file" id="p_img" accept="image/*"></div>
+          <div class="tk"><label for="p_alt">Keterangan gambar</label><input type="text" id="p_alt" maxlength="80"></div>
+          <div class="row"><button type="button" id="btnSaveProj">Simpan proyek</button><button type="button" id="btnCancelProj" class="ghost">Batal</button></div>
+          <div class="msg" id="projMsg" role="status"></div>
+        </section>
+      </div>
+
       <section class="card">
         <h2>Salah simpan?</h2>
-        <p class="sub" style="margin:0 0 10px">Membatalkan satu perubahan terakhir dari halaman admin (foto, teks, link, atau SEO).</p>
+        <p class="sub" style="margin:0 0 10px">Membatalkan satu perubahan terakhir dari halaman admin (foto, teks, link, SEO, atau proyek).</p>
         <button id="btnUndo" type="button" class="ghost">Batalkan perubahan terakhir</button>
         <div class="msg" id="undoMsg" role="status"></div>
       </section>
     </div>
   </main>
-  <script defer src="js/admin.js?v=5"></script>
+  <script defer src="js/admin.js?v=6"></script>
 </body>
 </html>

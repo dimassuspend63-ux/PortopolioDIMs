@@ -57,55 +57,6 @@
       "url": "devlog.html"
     },
     {
-      "id": "proyek-1",
-      "page": "proyek",
-      "label": "Lihat detail →",
-      "orig": "detail.html?p=rimba",
-      "url": "detail.html?p=rimba"
-    },
-    {
-      "id": "proyek-2",
-      "page": "proyek",
-      "label": "Lihat detail →",
-      "orig": "detail.html?p=dmsdev",
-      "url": "detail.html?p=dmsdev"
-    },
-    {
-      "id": "proyek-3",
-      "page": "proyek",
-      "label": "Lihat detail →",
-      "orig": "detail.html?p=cyberx",
-      "url": "detail.html?p=cyberx"
-    },
-    {
-      "id": "proyek-4",
-      "page": "proyek",
-      "label": "Lihat detail →",
-      "orig": "detail.html?p=darkknight",
-      "url": "detail.html?p=darkknight"
-    },
-    {
-      "id": "proyek-5",
-      "page": "proyek",
-      "label": "▶ Main di Scratch",
-      "orig": "https://scratch.mit.edu/projects/1385955710",
-      "url": "https://scratch.mit.edu/projects/1385955710"
-    },
-    {
-      "id": "proyek-6",
-      "page": "proyek",
-      "label": "Lihat detail →",
-      "orig": "detail.html?p=squad",
-      "url": "detail.html?p=squad"
-    },
-    {
-      "id": "proyek-7",
-      "page": "proyek",
-      "label": "Lihat detail →",
-      "orig": "detail.html?p=database",
-      "url": "detail.html?p=database"
-    },
-    {
       "id": "game-1",
       "page": "game",
       "label": "Download Rimba Angker (.APK)",

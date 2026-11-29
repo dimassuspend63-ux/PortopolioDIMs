@@ -34,6 +34,13 @@ PAGES = ("index", "tentang", "proyek", "detail", "galeri", "game", "kontak", "de
 META_LIMIT = {"title": 70, "description": 200, "og_title": 70, "og_description": 200}
 META_ATTR = {"description": ("name", "description"), "og_title": ("property", "og:title"), "og_description": ("property", "og:description")}
 MAX_URL = 500
+PROYEK_PATH = "data/proyek.json"
+PROYEK_HTML = "proyek.html"
+PROYEK_DIR = "galeri-media/proyek"
+MARK_A, MARK_B = "<!--proyek:mulai-->", "<!--proyek:selesai-->"
+MAX_PROYEK = 50
+PROYEK_TEXT = {"cat": 40, "judul": 80, "desk": 300, "alt": 80, "link_label": 40, "link2_label": 40}
+PROYEK_URL = ("link", "link2", "kode")
 MAX_BYTES = 3 * 1024 * 1024        # batas foto setelah dikompres
 MAX_BODY = 4_400_000               # batas body request Vercel ~4,5 MB
 MAX_ITEMS = 500
@@ -221,6 +228,151 @@ def do_meta_save(payload):
     return {"ok": True, "changed": True}
 
 
+def render_card(p):
+    e = lambda k: html.escape(str(p.get(k) or ""))
+
+    def a(url, label, attrs):
+        ext = ' target="_blank" rel="noopener noreferrer"' if re.match(r"https?:", url, re.I) else ""
+        return '<a href="%s"%s %s>%s</a>' % (html.escape(url), ext, attrs, html.escape(label))
+
+    extra = 'class="btn-glass" style="margin-left: 8px; padding: 6px 12px; font-size: 0.82rem;"'
+    out = ['        <article class="glass-card project-card tilt-card" data-category="%s">' % e("kategori")]
+    if p.get("gambar"):
+        size = ' width="%d" height="%d"' % (p["w"], p["h"]) if p.get("w") and p.get("h") else ""
+        out.append('          <img src="%s" alt="%s"%s loading="lazy" decoding="async" class="lightbox-trigger">'
+                   % (e("gambar"), html.escape(p.get("alt") or p.get("judul", "")), size))
+    out += ['          <div class="card-body">',
+            '            <span class="card-cat">%s</span>' % e("cat"),
+            '            <h3>%s</h3>' % e("judul"),
+            '            <p>%s</p>' % e("desk")]
+    if p.get("tags"):
+        out.append('            <p style="font-size: 0.8rem; opacity: 0.75;">%s</p>' % html.escape(" • ".join(p["tags"])))
+    if p.get("link"):
+        out.append("            " + a(p["link"], p.get("link_label") or "Lihat detail →", 'class="card-link"'))
+    if p.get("link2"):
+        out.append("            " + a(p["link2"], p.get("link2_label") or "Buka", extra))
+    if p.get("kode"):
+        out.append("            " + a(p["kode"], "Source Code", extra))
+    out += ["          </div>", "        </article>"]
+    return "\n".join(out)
+
+
+def render_page(src, items):
+    if src.count(MARK_A) != 1 or src.count(MARK_B) != 1 or src.index(MARK_A) > src.index(MARK_B):
+        raise ApiError(400, "Penanda proyek di proyek.html tidak ditemukan")
+    head, rest = src.split(MARK_A)
+    cards = "\n\n".join(render_card(p) for p in items)
+    return head + MARK_A + "\n" + cards + "\n        " + MARK_B + rest.split(MARK_B)[1]
+
+
+def read_proyek():
+    data = read_json(PROYEK_PATH, None)
+    if data is None:
+        raise ApiError(404, "data/proyek.json belum ada, pasang Fase 3 dulu")
+    return data
+
+
+def save_proyek(message, data, add=None, delete=()):
+    src = read_file(PROYEK_HTML)
+    if src is None:
+        raise ApiError(404, "proyek.html tidak ditemukan")
+    files = {PROYEK_PATH: dump(data), PROYEK_HTML: render_page(src, data["items"]).encode("utf-8")}
+    files.update(add or {})
+    commit(message, files, list(delete), None)
+
+
+def unused_images(old, items):
+    """Hanya hapus gambar buatan admin yang tidak dipakai proyek lain."""
+    if old and old.startswith(PROYEK_DIR + "/") and ".." not in old and all(x.get("gambar") != old for x in items):
+        return [old]
+    return []
+
+
+def do_proyek_save(payload):
+    req = payload.get("item")
+    if not isinstance(req, dict):
+        raise ApiError(400, "Data proyek tidak valid")
+    data = read_proyek()
+    pid = str(req.get("id") or "")
+    old = next((x for x in data["items"] if x["id"] == pid), None)
+    if pid and not old:
+        raise ApiError(404, "Proyek tidak ditemukan, muat ulang halaman")
+    if not old and len(data["items"]) >= MAX_PROYEK:
+        raise ApiError(400, "Maksimal %d proyek" % MAX_PROYEK)
+    item = dict(old or {"id": "p" + secrets.token_hex(4), "gambar": "", "w": 0, "h": 0})
+    for k, n in PROYEK_TEXT.items():
+        v = re.sub(r"[\s\x00-\x1f]+", " ", str(req.get(k) or "")).strip()
+        if len(v) > n:
+            raise ApiError(400, "%s maksimal %d karakter" % (k, n))
+        item[k] = v
+    if not item["judul"] or not item["desk"]:
+        raise ApiError(400, "Judul dan deskripsi wajib diisi")
+    if req.get("kategori") not in ("web", "game"):
+        raise ApiError(400, "Kategori harus web atau game")
+    item["kategori"] = req["kategori"]
+    item["cat"] = item["cat"] or ("WEB DEV" if item["kategori"] == "web" else "GAME DEV")
+    for k in PROYEK_URL:
+        v = str(req.get(k) or "").strip()
+        if v and not safe_url(v):
+            raise ApiError(400, "Link tidak diizinkan: " + v[:60])
+        item[k] = v
+    tags = req.get("tags") or []
+    if not isinstance(tags, list):
+        raise ApiError(400, "Tag tidak valid")
+    tags = [t for t in (re.sub(r"\s+", " ", str(t)).strip() for t in tags) if t]
+    if len(tags) > 8 or any(len(t) > 30 for t in tags):
+        raise ApiError(400, "Maksimal 8 tag, tiap tag 30 karakter")
+    item["tags"] = tags
+
+    add = {}
+    if payload.get("image"):
+        try:
+            raw = base64.b64decode(payload["image"], validate=True)
+        except Exception:
+            raise ApiError(400, "Gambar tidak valid")
+        if not raw or len(raw) > MAX_BYTES:
+            raise ApiError(413, "Gambar kosong atau lebih dari 3 MB")
+        ext = sniff(raw)
+        if not ext:
+            raise ApiError(415, "Format harus WebP, PNG, atau JPG")
+        path = "%s/%s-%s.%s" % (PROYEK_DIR, item["id"], secrets.token_hex(2), ext)
+        add[path] = raw
+        item.update(gambar=path, w=clamp_dim(payload.get("w")), h=clamp_dim(payload.get("h")))
+    if item == old:
+        return {"ok": True, "changed": False}
+    if old:
+        data["items"][data["items"].index(old)] = item
+    else:
+        data["items"].append(item)
+    dels = unused_images(old.get("gambar"), data["items"]) if old else []
+    save_proyek("Proyek: %s %s" % ("ubah" if old else "tambah", item["id"]), data, add, dels)
+    return {"ok": True, "changed": True}
+
+
+def do_proyek_delete(payload):
+    data = read_proyek()
+    target = next((x for x in data["items"] if x["id"] == str(payload.get("id", ""))), None)
+    if not target:
+        raise ApiError(404, "Proyek tidak ditemukan")
+    data["items"].remove(target)
+    save_proyek("Proyek: hapus %s" % target["id"], data, None, unused_images(target.get("gambar"), data["items"]))
+    return {"ok": True}
+
+
+def do_proyek_order(payload):
+    data = read_proyek()
+    by_id = {x["id"]: x for x in data["items"]}
+    ids = payload.get("ids")
+    if not isinstance(ids, list) or sorted(map(str, ids)) != sorted(by_id):
+        raise ApiError(409, "Daftar proyek berubah, muat ulang halaman")
+    new = [by_id[str(i)] for i in ids]
+    if new == data["items"]:
+        return {"ok": True, "changed": False}
+    data["items"] = new
+    save_proyek("Proyek: ubah urutan", data)
+    return {"ok": True, "changed": True}
+
+
 def commit(message, add_files, delete_paths, manifest):
     """Satu commit: tambah/hapus file + perbarui manifest."""
     _, _, _, branch = cfg()
@@ -379,7 +531,7 @@ def do_teks_save(payload):
 
 
 # Hanya commit buatan admin (boleh sudah di-undo) yang bisa dibatalkan.
-ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html)$")
+ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html|Proyek: (tambah \S+|ubah \S+|hapus \S+))$")
 UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH)
 UNDO_DIRS = (IMG_DIR + "/", "galery/")
 
@@ -387,7 +539,11 @@ UNDO_DIRS = (IMG_DIR + "/", "galery/")
 def seo_page(msg, paths):
     """File HTML hanya boleh di-undo untuk commit SEO halaman itu sendiri."""
     m = re.search(r"SEO: ubah ([a-z0-9]+)\.html$", msg)
-    return (m.group(1) + ".html",) if m and m.group(1) in PAGES and META_PATH in paths else ()
+    if m and m.group(1) in PAGES and META_PATH in paths:
+        return (m.group(1) + ".html",)
+    if re.search(r"^(Undo: )*Proyek: ", msg) and PROYEK_PATH in paths:
+        return (PROYEK_PATH, PROYEK_HTML) + tuple(p for p in paths if p.startswith(PROYEK_DIR + "/"))
+    return ()
 
 
 def last_commit():
@@ -477,6 +633,7 @@ class handler(BaseHTTPRequestHandler):
             m["teks"] = read_teks()
             m["link"] = read_json(LINK_PATH, {"items": []})
             m["meta"] = read_json(META_PATH, {})
+            m["proyek"] = read_json(PROYEK_PATH, {"items": []})
             self._send(200, m)
         except ApiError as e:
             self._send(e.code, {"ok": False, "error": e.msg})
@@ -508,6 +665,12 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_meta_get(payload))
             elif action == "meta_save":
                 self._send(200, do_meta_save(payload))
+            elif action == "proyek_save":
+                self._send(200, do_proyek_save(payload))
+            elif action == "proyek_delete":
+                self._send(200, do_proyek_delete(payload))
+            elif action == "proyek_order":
+                self._send(200, do_proyek_order(payload))
             elif action == "undo_info":
                 self._send(200, last_commit())
             elif action == "undo":

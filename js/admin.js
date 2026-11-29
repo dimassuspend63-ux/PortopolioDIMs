@@ -363,7 +363,7 @@
   }
 
   // ---------- proyek ----------
-  var PF = ['judul', 'desk', 'kategori', 'cat', 'link', 'link_label', 'link2', 'link2_label', 'kode', 'alt'];
+  var PF = ['judul', 'desk', 'kategori', 'cat', 'link', 'link_label', 'link2', 'link2_label', 'kode', 'alt', 'masalah', 'proses', 'alat', 'hasil'];
   function pEl(k) { return $('p_' + k); }
   function orderBtn() { $('btnSaveOrder').disabled = !projOrderDirty; }
   function closeForm() { $('projForm').classList.add('hidden'); projDirty = false; }

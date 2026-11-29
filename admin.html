@@ -183,6 +183,10 @@
           <div class="tk"><label for="p_link2">Link kedua (opsional)</label><input type="text" id="p_link2" maxlength="500"></div>
           <div class="tk"><label for="p_link2_label">Teks tombol kedua</label><input type="text" id="p_link2_label" maxlength="40"></div>
           <div class="tk"><label for="p_kode">Link kode (opsional)</label><input type="text" id="p_kode" maxlength="500"></div>
+          <div class="tk"><label for="p_masalah">Studi kasus: Masalah (opsional)</label><textarea id="p_masalah" rows="3" maxlength="600"></textarea></div>
+          <div class="tk"><label for="p_proses">Studi kasus: Proses (opsional, baris baru = paragraf baru)</label><textarea id="p_proses" rows="5" maxlength="900"></textarea></div>
+          <div class="tk"><label for="p_alat">Studi kasus: Alat, pisahkan koma (opsional)</label><input type="text" id="p_alat" maxlength="200"></div>
+          <div class="tk"><label for="p_hasil">Studi kasus: Hasil (opsional)</label><textarea id="p_hasil" rows="3" maxlength="600"></textarea></div>
           <div class="tk"><label for="p_img">Gambar (kosong = tidak diubah)</label><input type="file" id="p_img" accept="image/*"></div>
           <div class="tk"><label for="p_alt">Keterangan gambar</label><input type="text" id="p_alt" maxlength="80"></div>
           <div class="row"><button type="button" id="btnSaveProj">Simpan proyek</button><button type="button" id="btnCancelProj" class="ghost">Batal</button></div>
@@ -240,6 +244,6 @@
     </div>
     <iframe id="prevFrame" class="hidden" title="Pratinjau Devlog"></iframe>
   </div>
-  <script defer src="js/admin.js?v=11"></script>
+  <script defer src="js/admin.js?v=12"></script>
 </body>
 </html>

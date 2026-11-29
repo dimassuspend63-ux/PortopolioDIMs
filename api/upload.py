@@ -47,6 +47,7 @@ MAINT_LIMIT = {"pesan": 300, "kembali": 60}
 DEVLOG_LIMIT = {"tag": 20, "judul": 100, "isi": 600}
 PROYEK_TEXT = {"cat": 40, "judul": 80, "desk": 300, "alt": 80, "link_label": 40, "link2_label": 40}
 PROYEK_URL = ("link", "link2", "kode")
+STUDI_TEXT = {"masalah": 600, "proses": 900, "alat": 200, "hasil": 600}
 MAX_BYTES = 3 * 1024 * 1024        # batas foto setelah dikompres
 MAX_BODY = 4_400_000               # batas body request Vercel ~4,5 MB
 MAX_ITEMS = 500
@@ -322,6 +323,15 @@ def do_proyek_save(payload):
         if v and not safe_url(v):
             raise ApiError(400, "Link tidak diizinkan: " + v[:60])
         item[k] = v
+    for k, n in STUDI_TEXT.items():
+        v = re.sub(r"[ \t]+", " ", re.sub(r"[\x00-\x09\x0b-\x1f]", "", str(req.get(k) or ""))).strip()
+        v = re.sub(r"\n{3,}", "\n\n", v)
+        if len(v) > n:
+            raise ApiError(400, "%s maksimal %d karakter" % (k, n))
+        if v:
+            item[k] = v
+        else:
+            item.pop(k, None)
     tags = req.get("tags") or []
     if not isinstance(tags, list):
         raise ApiError(400, "Tag tidak valid")

@@ -12,6 +12,7 @@ yang berisi foto + data/galeri.json -> Vercel deploy otomatis (+-1 menit).
 """
 from http.server import BaseHTTPRequestHandler
 import base64
+import hashlib
 import hmac
 import html
 import json
@@ -39,6 +40,9 @@ PROYEK_HTML = "proyek.html"
 PROYEK_DIR = "galeri-media/proyek"
 MARK_A, MARK_B = "<!--proyek:mulai-->", "<!--proyek:selesai-->"
 MAX_PROYEK = 50
+DEVLOG_PATH = "data/devlog.json"
+MAX_DEVLOG = 100
+DEVLOG_LIMIT = {"tag": 20, "judul": 100, "isi": 600}
 PROYEK_TEXT = {"cat": 40, "judul": 80, "desk": 300, "alt": 80, "link_label": 40, "link2_label": 40}
 PROYEK_URL = ("link", "link2", "kode")
 MAX_BYTES = 3 * 1024 * 1024        # batas foto setelah dikompres
@@ -373,6 +377,71 @@ def do_proyek_order(payload):
     return {"ok": True, "changed": True}
 
 
+def read_devlog():
+    data = read_json(DEVLOG_PATH, [])
+    if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
+        raise ApiError(400, "Format data/devlog.json harus berupa larik entri")
+    return data
+
+
+def devlog_id(item):
+    """ID dari isi entri (tidak disimpan di file, supaya skema devlog.json tetap sama)."""
+    raw = json.dumps(item, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha1(raw).hexdigest()[:8]
+
+
+def do_devlog_save(payload):
+    req = payload.get("item")
+    if not isinstance(req, dict):
+        raise ApiError(400, "Data devlog tidak valid")
+    data = read_devlog()
+    rid = str(req.get("id") or "")
+    old = next((x for x in data if devlog_id(x) == rid), None) if rid else None
+    if rid and not old:
+        raise ApiError(404, "Entri tidak ditemukan, muat ulang halaman")
+    if not old and len(data) >= MAX_DEVLOG:
+        raise ApiError(400, "Maksimal %d entri" % MAX_DEVLOG)
+    tanggal = str(req.get("tanggal") or "").strip()
+    try:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", tanggal):
+            raise ValueError
+        datetime.strptime(tanggal, "%Y-%m-%d")
+    except ValueError:
+        raise ApiError(400, "Tanggal harus berformat YYYY-MM-DD")
+    item = dict(old or {})
+    item["tanggal"] = tanggal
+    for k, n in DEVLOG_LIMIT.items():
+        v = re.sub(r"[\s\x00-\x1f\x7f]+", " ", str(req.get(k) or "")).strip()
+        if len(v) > n:
+            raise ApiError(400, "%s maksimal %d karakter" % (k, n))
+        item[k] = v
+    item["tag"] = item["tag"].upper() or "UPDATE"
+    if not item["judul"] or not item["isi"]:
+        raise ApiError(400, "Judul dan isi wajib diisi")
+    if item == old:
+        return {"ok": True, "changed": False}
+    if any(x is not old and x == item for x in data):
+        raise ApiError(400, "Entri yang sama sudah ada")
+    if old:
+        data[data.index(old)] = item
+    else:
+        data.append(item)
+    commit("Devlog: %s %s" % ("ubah" if old else "tambah", rid if old else devlog_id(item)),
+           {DEVLOG_PATH: dump(data)}, [], None)
+    return {"ok": True, "changed": True}
+
+
+def do_devlog_delete(payload):
+    data = read_devlog()
+    rid = str(payload.get("id", ""))
+    target = next((x for x in data if devlog_id(x) == rid), None)
+    if not target:
+        raise ApiError(404, "Entri tidak ditemukan, muat ulang halaman")
+    data.remove(target)
+    commit("Devlog: hapus %s" % rid, {DEVLOG_PATH: dump(data)}, [], None)
+    return {"ok": True}
+
+
 def commit(message, add_files, delete_paths, manifest):
     """Satu commit: tambah/hapus file + perbarui manifest."""
     _, _, _, branch = cfg()
@@ -531,8 +600,8 @@ def do_teks_save(payload):
 
 
 # Hanya commit buatan admin (boleh sudah di-undo) yang bisa dibatalkan.
-ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html|Proyek: (tambah \S+|ubah \S+|hapus \S+))$")
-UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH)
+ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html|Proyek: (tambah \S+|ubah \S+|hapus \S+)|Devlog: (tambah|ubah|hapus) [0-9a-f]{8})$")
+UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH, DEVLOG_PATH)
 UNDO_DIRS = (IMG_DIR + "/", "galery/")
 
 
@@ -634,6 +703,11 @@ class handler(BaseHTTPRequestHandler):
             m["link"] = read_json(LINK_PATH, {"items": []})
             m["meta"] = read_json(META_PATH, {})
             m["proyek"] = read_json(PROYEK_PATH, {"items": []})
+            try:
+                m["devlog"] = read_devlog()
+            except Exception:
+                m["devlog"] = []  # file rusak/belum ada jangan mengunci admin
+            m["devlog_ids"] = [devlog_id(x) for x in m["devlog"]]
             self._send(200, m)
         except ApiError as e:
             self._send(e.code, {"ok": False, "error": e.msg})
@@ -671,6 +745,10 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_proyek_delete(payload))
             elif action == "proyek_order":
                 self._send(200, do_proyek_order(payload))
+            elif action == "devlog_save":
+                self._send(200, do_devlog_save(payload))
+            elif action == "devlog_delete":
+                self._send(200, do_devlog_delete(payload))
             elif action == "undo_info":
                 self._send(200, last_commit())
             elif action == "undo":

@@ -9,6 +9,7 @@
   var teksEdit = {};   // id -> teks baru yang belum disimpan
   var links = [], linkEdit = {}, seo = null, seoNo = 0, seoSaving = false;
   var projects = [], projId = '', projDirty = false, projOrderDirty = false;
+  var devlog = [], devId = '', devDirty = false;
 
   function pw() { try { return sessionStorage.getItem('adm') || ''; } catch (e) { return ''; } }
   function setPw(v) { try { if (v) sessionStorage.setItem('adm', v); else sessionStorage.removeItem('adm'); } catch (e) {} }
@@ -64,7 +65,7 @@
   }
 
   function showTab(name) {
-    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek'].forEach(function (n) {
+    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Devlog'].forEach(function (n) {
       $('view' + n).classList.toggle('hidden', n.toLowerCase() !== name);
       $('tab' + n).classList.toggle('on', n.toLowerCase() === name);
     });
@@ -92,11 +93,13 @@
   function watchDeploy(m) {
     stopWatch();
     var no = watchNo, start = Date.now(), el = $('deployMsg');
-    var want = canon([m.foto || [], (m.teks && m.teks.items) || [], (m.link && m.link.items) || [], m.meta || {}, (m.proyek && m.proyek.items) || []]);
+    var want = canon([m.foto || [], (m.teks && m.teks.items) || [], (m.link && m.link.items) || [], m.meta || {}, (m.proyek && m.proyek.items) || [], m.devlog || []]);
     say(el, '⏳ Sedang deploy…');
     function check() {
-      Promise.all(['galeri', 'teks', 'link', 'meta', 'proyek'].map(function (n) { return publicJson('/data/' + n + '.json'); })).then(function (r) {
-        return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3], r[4].items || []]) === want;
+      var reads = ['galeri', 'teks', 'link', 'meta', 'proyek'].map(function (n) { return publicJson('/data/' + n + '.json'); });
+      reads.push(publicJson('/data/devlog.json').catch(function () { return []; }));
+      Promise.all(reads).then(function (r) {
+        return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3], r[4].items || [], Array.isArray(r[5]) ? r[5] : []]) === want;
       }).catch(function () { return false; }).then(function (live) {
         if (no !== watchNo) return;
         if (live) { say(el, 'Sudah live ✅', 'ok'); return; }
@@ -122,7 +125,7 @@
       if (!info.can) { say(msg, info.reason + ' (Terakhir: "' + info.message + '")', 'err'); return; }
       var d = new Date(info.date);
       var when = isNaN(d.getTime()) ? '' : '\nWaktu: ' + d.toLocaleString('id-ID');
-      var warn = (photosDirty() || teksPending() || linkPending() || Object.keys(seoChanges()).length || projDirty || projOrderDirty) ? '\n\nPerubahan yang belum disimpan akan hilang.' : '';
+      var warn = (photosDirty() || teksPending() || linkPending() || Object.keys(seoChanges()).length || projDirty || projOrderDirty || devDirty) ? '\n\nPerubahan yang belum disimpan akan hilang.' : '';
       if (!confirm('Batalkan perubahan ini?\n\n' + info.message + when + warn)) { say(msg, ''); return; }
       say(msg, 'Membatalkan…');
       return api('POST', { action: 'undo', sha: info.sha }).then(function (j) {
@@ -416,6 +419,56 @@
     }).catch(function () { $('btnSaveProj').disabled = false; say($('projMsg'), 'Gagal membaca gambar.', 'err'); });
   }
 
+  // ---------- devlog ----------
+  var DF = ['tanggal', 'tag', 'judul', 'isi'];
+  function dEl(k) { return $('d_' + k); }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function closeDevForm() { $('devForm').classList.add('hidden'); devDirty = false; }
+  function openDevForm(e) {
+    if (devDirty && !confirm('Buang isian yang belum disimpan?')) return;
+    devId = e ? e._id : '';
+    $('devFormTitle').textContent = e ? 'Edit: ' + (e.judul || '') : 'Entri baru';
+    DF.forEach(function (k) { dEl(k).value = (e && e[k]) || (k === 'tanggal' ? todayStr() : k === 'tag' ? 'UPDATE' : ''); });
+    $('devForm').classList.remove('hidden'); devDirty = false; say($('devMsg'), '');
+    $('devForm').scrollIntoView();
+  }
+  function renderDevlog() {
+    var box = $('devList'); box.textContent = '';
+    var rows = devlog.slice().sort(function (a, b) { return String(b.tanggal || '').localeCompare(String(a.tanggal || '')); });
+    say($('devListMsg'), rows.length ? '' : 'Belum ada entri manual.', '');
+    rows.forEach(function (e) {
+      var row = document.createElement('div'); row.className = 'item';
+      var mid = document.createElement('div');
+      var ttl = document.createElement('div'); ttl.className = 'ttl'; ttl.textContent = e.judul || '(tanpa judul)';
+      var meta = document.createElement('div'); meta.className = 'id'; meta.textContent = (e.tanggal || '') + ' · ' + (e.tag || '');
+      mid.appendChild(ttl); mid.appendChild(meta);
+      var acts = document.createElement('div'); acts.className = 'acts';
+      var ed = document.createElement('button'); ed.type = 'button'; ed.className = 'ghost'; ed.textContent = 'Edit'; ed.onclick = function () { openDevForm(e); };
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Hapus';
+      del.onclick = function () {
+        if (!confirm('Hapus entri "' + (e.judul || '') + '"?' + (devDirty ? '\nPerubahan yang belum disimpan akan hilang.' : ''))) return;
+        devPost({ action: 'devlog_delete', id: e._id }, 'Terhapus.');
+      };
+      acts.appendChild(ed); acts.appendChild(del);
+      row.appendChild(mid); row.appendChild(acts); box.appendChild(row);
+    });
+  }
+  function devPost(body, done) {
+    say($('devListMsg'), 'Menyimpan…'); say($('devMsg'), ''); $('btnSaveDev').disabled = true;
+    return api('POST', body).then(function (j) {
+      if (j.changed !== false) devDirty = false;
+      return (j.changed === false ? refresh() : refreshAndWatch()).then(function () {
+        say($('devListMsg'), j.changed === false ? 'Tidak ada perubahan.' : done, 'ok');
+      });
+    }).catch(function (e) { say($('devListMsg'), ''); say($('devMsg'), e.message, 'err'); if ($('devForm').classList.contains('hidden')) say($('devListMsg'), e.message, 'err'); })
+      .then(function () { $('btnSaveDev').disabled = false; });
+  }
+  function saveDev() {
+    var item = { id: devId };
+    DF.forEach(function (k) { item[k] = dEl(k).value; });
+    devPost({ action: 'devlog_save', item: item }, 'Tersimpan.');
+  }
+
   // ---------- muat data ----------
   function renderAll(m) {
     photos = ((m && m.foto) || []).map(function (x) { return { id: x.id, src: x.src, alt: x.alt || '', w: x.w, h: x.h }; });
@@ -426,7 +479,10 @@
     linkEdit = {}; seo = null;
     projects = (((m && m.proyek) || {}).items || []).slice();
     projOrderDirty = false; closeForm();
-    renderPhotos(); renderTeks(); renderLinks(); renderProjects();
+    var ids = (m && m.devlog_ids) || [];
+    devlog = ((m && m.devlog) || []).map(function (x, i) { var o = {}; for (var k in x) o[k] = x[k]; o._id = ids[i] || ''; return o; });
+    closeDevForm();
+    renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderDevlog();
     if (!$('viewSeo').classList.contains('hidden') && !seoSaving) loadSeo();
   }
 
@@ -483,7 +539,7 @@
 
   $('btnLogin').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;
@@ -498,6 +554,11 @@
   $('btnNewProj').onclick = function () { openForm(null); };
   $('btnCancelProj').onclick = closeForm;
   $('btnSaveProj').onclick = saveProj;
+  $('tabDevlog').onclick = function () { showTab('devlog'); };
+  $('btnNewDev').onclick = function () { openDevForm(null); };
+  $('btnCancelDev').onclick = closeDevForm;
+  $('btnSaveDev').onclick = saveDev;
+  $('devForm').addEventListener('input', function () { devDirty = true; });
   $('btnSaveOrder').onclick = function () { projPost({ action: 'proyek_order', ids: projects.map(function (p) { return p.id; }) }, 'Urutan tersimpan.'); };
   $('projForm').addEventListener('input', function () { projDirty = true; });
   $('linkFilter').addEventListener('input', filterLinks);

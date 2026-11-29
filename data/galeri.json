@@ -1,13 +1,6 @@
 {
   "foto": [
     {
-      "id": "foto",
-      "src": "galeri-media/foto/foto.png",
-      "alt": "foto",
-      "w": 701,
-      "h": 438
-    },
-    {
       "id": "foto1",
       "src": "galeri-media/foto/foto1.png",
       "alt": "foto1",
@@ -15,18 +8,25 @@
       "h": 1308
     },
     {
-      "id": "foto2",
-      "src": "galeri-media/foto/foto2.png",
-      "alt": "foto2",
-      "w": 510,
-      "h": 602
-    },
-    {
       "id": "foto3",
       "src": "galeri-media/foto/foto3.png",
       "alt": "foto3",
       "w": 400,
       "h": 400
+    },
+    {
+      "id": "foto",
+      "src": "galeri-media/foto/foto.png",
+      "alt": "foto",
+      "w": 701,
+      "h": 438
+    },
+    {
+      "id": "foto2",
+      "src": "galeri-media/foto/foto2.png",
+      "alt": "foto2",
+      "w": 510,
+      "h": 602
     },
     {
       "id": "foto4",

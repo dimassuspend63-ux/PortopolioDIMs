@@ -69,23 +69,6 @@
       "tags": []
     },
     {
-      "id": "p5",
-      "gambar": "assets/foto/squad.webp",
-      "w": 640,
-      "h": 640,
-      "cat": "WEB DEV • KONSEP",
-      "judul": "Gaming Squad Hub",
-      "desk": "Konsep website tim gaming. Websitenya belum dibuat, masih tahap rancangan.",
-      "alt": "Squad Gallery",
-      "link_label": "Lihat detail →",
-      "link2_label": "",
-      "kategori": "web",
-      "link": "detail.html?p=squad",
-      "link2": "",
-      "kode": "",
-      "tags": []
-    },
-    {
       "id": "p6",
       "gambar": "assets/foto/database.webp",
       "w": 640,

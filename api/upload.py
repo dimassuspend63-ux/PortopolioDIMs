@@ -264,6 +264,66 @@ def do_teks_save(payload):
     return {"ok": True, "changed": True}
 
 
+# Hanya commit buatan admin (boleh sudah di-undo) yang bisa dibatalkan.
+ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian)$")
+UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH)
+UNDO_DIRS = (IMG_DIR + "/", "galery/")
+
+
+def last_commit():
+    """Commit teratas di branch + apakah boleh dibatalkan."""
+    _, _, _, branch = cfg()
+    st, ref = gh("GET", "/git/ref/heads/" + branch)
+    need(st, (200,), "baca branch")
+    head = ref["object"]["sha"]
+    st, c = gh("GET", "/commits/" + head)
+    need(st, (200,), "baca commit")
+    msg = str(c["commit"]["message"]).strip()
+    paths = []
+    for x in c.get("files") or []:
+        paths.append(x.get("filename", ""))
+        if x.get("previous_filename"):
+            paths.append(x["previous_filename"])
+    parents = [p["sha"] for p in c.get("parents", [])]
+    reason = ""
+    if not ADMIN_MSG.match(msg) or len(parents) != 1:
+        reason = "Perubahan terakhir bukan dari halaman admin (misalnya dari Termux), jadi tidak dibatalkan."
+    elif not paths or any(p not in UNDO_PATHS and not p.startswith(UNDO_DIRS) for p in paths):
+        reason = "Perubahan terakhir menyentuh file lain, jadi tidak dibatalkan lewat admin."
+    return {
+        "ok": True,
+        "sha": head,
+        "parent": parents[0] if parents else "",
+        "message": msg.split("\n")[0][:200],
+        "date": c["commit"].get("committer", {}).get("date", ""),
+        "can": not reason,
+        "reason": reason,
+    }
+
+
+def do_undo(payload):
+    """Commit baru yang isinya sama dengan kondisi sebelum commit teratas."""
+    info = last_commit()
+    if str(payload.get("sha", "")) != info["sha"]:
+        raise ApiError(409, "Ada perubahan baru di repo, tekan tombol batalkan lagi")
+    if not info["can"]:
+        raise ApiError(409, info["reason"])
+    _, _, _, branch = cfg()
+    st, parent = gh("GET", "/git/commits/" + info["parent"])
+    need(st, (200,), "baca commit sebelumnya")
+    st, nc = gh("POST", "/git/commits", {
+        "message": "Undo: " + info["message"],
+        "tree": parent["tree"]["sha"],
+        "parents": [info["sha"]],
+    })
+    need(st, (201,), "buat commit")
+    st, _ = gh("PATCH", "/git/refs/heads/" + branch, {"sha": nc["sha"]})
+    if st in (409, 422):
+        raise ApiError(409, "Ada perubahan lain di repo, coba lagi")
+    need(st, (200,), "perbarui branch")
+    return {"ok": True, "undone": info["message"]}
+
+
 class handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -320,6 +380,10 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_photos_save(payload))
             elif action == "teks_save":
                 self._send(200, do_teks_save(payload))
+            elif action == "undo_info":
+                self._send(200, last_commit())
+            elif action == "undo":
+                self._send(200, do_undo(payload))
             else:
                 raise ApiError(400, "Aksi tidak dikenal")
         except ApiError as e:

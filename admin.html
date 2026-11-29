@@ -46,6 +46,8 @@
     .tk .meta { font-size:.78rem; color:var(--mut); margin-bottom:4px; display:flex; justify-content:space-between; gap:8px; }
     .tk .meta button { padding:2px 8px; font-size:.75rem; }
     h3.pg { font-size:.95rem; margin:18px 0 8px; color:#8b9dff; }
+    #deployMsg { position:sticky; top:0; z-index:5; margin:0 0 12px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+    #deployMsg:empty { display:none; }
     .hidden { display:none !important; }
     a { color:#8b9dff; }
   </style>
@@ -66,6 +68,7 @@
     </section>
 
     <div id="panel" class="hidden">
+      <div class="msg" id="deployMsg" role="status"></div>
       <div class="tabs">
         <button type="button" id="tabFoto" class="on">Foto</button>
         <button type="button" id="tabTeks">Teks situs</button>
@@ -108,8 +111,15 @@
           <div class="msg" id="teksMsg" role="status"></div>
         </section>
       </div>
+
+      <section class="card">
+        <h2>Salah simpan?</h2>
+        <p class="sub" style="margin:0 0 10px">Membatalkan satu perubahan terakhir dari halaman admin (foto atau teks).</p>
+        <button id="btnUndo" type="button" class="ghost">Batalkan perubahan terakhir</button>
+        <div class="msg" id="undoMsg" role="status"></div>
+      </section>
     </div>
   </main>
-  <script defer src="js/admin.js?v=3"></script>
+  <script defer src="js/admin.js?v=4"></script>
 </body>
 </html>

@@ -61,6 +61,67 @@
     $('tabTeks').classList.toggle('on', name === 'teks');
   }
 
+  // ---------- status deploy ----------
+  var POLL_MS = 5000, LIMIT_MS = 180000;
+  var watchNo = 0, watchTimer = null;
+
+  // Bandingkan isi JSON tanpa peduli urutan kunci
+  function canon(v) {
+    if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+    return JSON.stringify(v);
+  }
+
+  function publicJson(path) {
+    return fetch(path + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); });
+  }
+
+  function stopWatch() { watchNo++; clearTimeout(watchTimer); say($('deployMsg'), ''); }
+
+  // m = data repo terbaru dari API; "live" bila situs publik sudah sama
+  function watchDeploy(m) {
+    stopWatch();
+    var no = watchNo, start = Date.now(), el = $('deployMsg');
+    var wantFoto = canon(m.foto || []), wantTeks = canon((m.teks && m.teks.items) || []);
+    say(el, '⏳ Sedang deploy…');
+    function check() {
+      Promise.all([publicJson('/data/galeri.json'), publicJson('/data/teks.json')]).then(function (res) {
+        return canon(res[0].foto || []) === wantFoto && canon(res[1].items || []) === wantTeks;
+      }).catch(function () { return false; }).then(function (live) {
+        if (no !== watchNo) return;
+        if (live) { say(el, 'Sudah live ✅', 'ok'); return; }
+        var sec = Math.round((Date.now() - start) / 1000);
+        if (sec * 1000 >= LIMIT_MS) { say(el, 'Belum terlihat, coba muat ulang.', 'err'); return; }
+        say(el, '⏳ Sedang deploy… (' + sec + ' dtk)');
+        watchTimer = setTimeout(check, POLL_MS);
+      });
+    }
+    watchTimer = setTimeout(check, POLL_MS);
+  }
+
+  // Muat ulang data repo, lalu pantau sampai tampil di situs
+  function refreshAndWatch() {
+    return api('GET').then(function (m) { renderAll(m); watchDeploy(m); });
+  }
+
+  // ---------- batalkan perubahan terakhir ----------
+  function undoLast() {
+    var btn = $('btnUndo'), msg = $('undoMsg');
+    btn.disabled = true; say(msg, 'Memeriksa…');
+    api('POST', { action: 'undo_info' }).then(function (info) {
+      if (!info.can) { say(msg, info.reason + ' (Terakhir: "' + info.message + '")', 'err'); return; }
+      var d = new Date(info.date);
+      var when = isNaN(d.getTime()) ? '' : '\nWaktu: ' + d.toLocaleString('id-ID');
+      var warn = (photosDirty() || teksPending()) ? '\n\nPerubahan yang belum disimpan akan hilang.' : '';
+      if (!confirm('Batalkan perubahan ini?\n\n' + info.message + when + warn)) { say(msg, ''); return; }
+      say(msg, 'Membatalkan…');
+      return api('POST', { action: 'undo', sha: info.sha }).then(function (j) {
+        say(msg, 'Dibatalkan: ' + j.undone + '. Tekan lagi kalau mau mengembalikannya.', 'ok');
+        return refreshAndWatch();
+      });
+    }).catch(function (e) { say(msg, e.message, 'err'); }).then(function () { btn.disabled = false; });
+  }
+
   // ---------- upload (antrean) ----------
   function renderQueue() {
     var box = $('queue'); box.textContent = '';
@@ -115,7 +176,7 @@
         if (!confirm('Hapus foto ini dari galeri?' + warn)) return;
         del.disabled = true; say($('listMsg'), 'Menghapus…');
         api('POST', { action: 'delete', id: f.id }).then(function () {
-          say($('listMsg'), 'Terhapus. Situs diperbarui ±1 menit.', 'ok'); return refresh();
+          say($('listMsg'), 'Terhapus.', 'ok'); return refreshAndWatch();
         }).catch(function (e) { del.disabled = false; say($('listMsg'), e.message, 'err'); });
       };
       acts.appendChild(up); acts.appendChild(dn); acts.appendChild(del);
@@ -129,8 +190,8 @@
     var btn = $('btnSaveFoto'); btn.disabled = true; say($('listMsg'), 'Menyimpan…');
     api('POST', { action: 'photos_save', foto: photos.map(function (x) { return { id: x.id, alt: x.alt }; }) })
       .then(function (j) {
-        say($('listMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan. Situs diperbarui ±1 menit.', 'ok');
-        return refresh();
+        say($('listMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan.', 'ok');
+        return j.changed === false ? refresh() : refreshAndWatch();
       }).catch(function (e) { updateFotoBtn(); say($('listMsg'), e.message, 'err'); });
   }
 
@@ -200,8 +261,10 @@
     if (!changes.length) return;
     $('btnSaveTeks').disabled = true; say($('teksMsg'), 'Menyimpan…');
     api('POST', { action: 'teks_save', changes: changes }).then(function (j) {
-      say($('teksMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan. Situs diperbarui ±1 menit.', 'ok');
-      return refresh();
+      // renderTeks() mengosongkan pesan, jadi tulis pesan setelah data dimuat
+      return (j.changed === false ? refresh() : refreshAndWatch()).then(function () {
+        say($('teksMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan.', 'ok');
+      });
     }).catch(function (e) { updateTeksBtn(); say($('teksMsg'), e.message, 'err'); });
   }
 
@@ -241,17 +304,18 @@
     });
     chain.then(function () {
       renderQueue();
-      if (done) say($('upMsg'), done + ' foto berhasil diunggah' + (failed ? ', ' + failed + ' gagal' : '') + '. Situs diperbarui ±1 menit.', failed ? 'err' : 'ok');
-      return refresh();
+      if (done) say($('upMsg'), done + ' foto berhasil diunggah' + (failed ? ', ' + failed + ' gagal' : '') + '.', failed ? 'err' : 'ok');
+      return done ? refreshAndWatch() : refresh();
     }).catch(function (e) { if (e.status === 401) { setPw(''); showPanel(false); } renderQueue(); });
   }
 
   $('btnLogin').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;
+  $('btnUndo').onclick = undoLast;
   $('teksFilter').addEventListener('input', applyFilter);
   $('tabFoto').onclick = function () { showTab('foto'); };
   $('tabTeks').onclick = function () { showTab('teks'); };

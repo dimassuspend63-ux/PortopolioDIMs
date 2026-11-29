@@ -715,6 +715,7 @@ main > .section:first-child {
   color: inherit;
 }
 
+.hub-card h2,
 .hub-card h3 {
   margin: 6px 0;
 }

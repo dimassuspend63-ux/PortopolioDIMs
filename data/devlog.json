@@ -16,5 +16,11 @@
     "tag": "FITUR BARU",
     "judul": "Studi kasus di halaman detail proyek",
     "isi": "Halaman detail proyek kini bisa menampilkan studi kasus: Masalah, Proses, Alat, dan Hasil. Isinya diisi lewat panel admin, jadi mudah diperbarui tanpa mengubah kode."
+  },
+  {
+    "tanggal": "2026-11-29",
+    "tag": "FITUR BARU",
+    "judul": "Situs kini punya versi Inggris",
+    "isi": "Tombol 🌐 di pojok layar mengganti bahasa Indonesia dan Inggris, dan pilihannya diingat. Teks yang diubah lewat admin masih berbahasa Indonesia sampai ditambahkan ke kamus terjemahan."
   }
 ]

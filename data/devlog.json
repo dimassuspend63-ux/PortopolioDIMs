@@ -10,5 +10,11 @@
     "tag": "FITUR BARU",
     "judul": "Tombol Unduh CV di halaman Tentang",
     "isi": "Sekarang CV bisa diunduh langsung dalam format PDF dari halaman Tentang. CV yang dipublikasikan tidak memuat kontak pribadi."
+  },
+  {
+    "tanggal": "2026-11-29",
+    "tag": "FITUR BARU",
+    "judul": "Studi kasus di halaman detail proyek",
+    "isi": "Halaman detail proyek kini bisa menampilkan studi kasus: Masalah, Proses, Alat, dan Hasil. Isinya diisi lewat panel admin, jadi mudah diperbarui tanpa mengubah kode."
   }
 ]

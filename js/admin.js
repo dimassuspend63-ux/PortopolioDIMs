@@ -7,6 +7,7 @@
   var photosSig = '';  // tanda urutan+keterangan awal
   var teks = [];       // {id, page, tag, orig, text}
   var teksEdit = {};   // id -> teks baru yang belum disimpan
+  var links = [], linkEdit = {}, seo = null, seoNo = 0, seoSaving = false;
 
   function pw() { try { return sessionStorage.getItem('adm') || ''; } catch (e) { return ''; } }
   function setPw(v) { try { if (v) sessionStorage.setItem('adm', v); else sessionStorage.removeItem('adm'); } catch (e) {} }
@@ -55,10 +56,11 @@
   }
 
   function showTab(name) {
-    $('viewFoto').classList.toggle('hidden', name !== 'foto');
-    $('viewTeks').classList.toggle('hidden', name !== 'teks');
-    $('tabFoto').classList.toggle('on', name === 'foto');
-    $('tabTeks').classList.toggle('on', name === 'teks');
+    ['Foto', 'Teks', 'Link', 'Seo'].forEach(function (n) {
+      $('view' + n).classList.toggle('hidden', n.toLowerCase() !== name);
+      $('tab' + n).classList.toggle('on', n.toLowerCase() === name);
+    });
+    if (name === 'seo' && !seo) loadSeo();
   }
 
   // ---------- status deploy ----------
@@ -82,11 +84,11 @@
   function watchDeploy(m) {
     stopWatch();
     var no = watchNo, start = Date.now(), el = $('deployMsg');
-    var wantFoto = canon(m.foto || []), wantTeks = canon((m.teks && m.teks.items) || []);
+    var want = canon([m.foto || [], (m.teks && m.teks.items) || [], (m.link && m.link.items) || [], m.meta || {}]);
     say(el, '⏳ Sedang deploy…');
     function check() {
-      Promise.all([publicJson('/data/galeri.json'), publicJson('/data/teks.json')]).then(function (res) {
-        return canon(res[0].foto || []) === wantFoto && canon(res[1].items || []) === wantTeks;
+      Promise.all(['galeri', 'teks', 'link', 'meta'].map(function (n) { return publicJson('/data/' + n + '.json'); })).then(function (r) {
+        return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3]]) === want;
       }).catch(function () { return false; }).then(function (live) {
         if (no !== watchNo) return;
         if (live) { say(el, 'Sudah live ✅', 'ok'); return; }
@@ -112,7 +114,7 @@
       if (!info.can) { say(msg, info.reason + ' (Terakhir: "' + info.message + '")', 'err'); return; }
       var d = new Date(info.date);
       var when = isNaN(d.getTime()) ? '' : '\nWaktu: ' + d.toLocaleString('id-ID');
-      var warn = (photosDirty() || teksPending()) ? '\n\nPerubahan yang belum disimpan akan hilang.' : '';
+      var warn = (photosDirty() || teksPending() || linkPending() || Object.keys(seoChanges()).length) ? '\n\nPerubahan yang belum disimpan akan hilang.' : '';
       if (!confirm('Batalkan perubahan ini?\n\n' + info.message + when + warn)) { say(msg, ''); return; }
       say(msg, 'Membatalkan…');
       return api('POST', { action: 'undo', sha: info.sha }).then(function (j) {
@@ -268,13 +270,91 @@
     }).catch(function (e) { updateTeksBtn(); say($('teksMsg'), e.message, 'err'); });
   }
 
+  // ---------- link ----------
+  function linkPending() { return Object.keys(linkEdit).length; }
+  function updateLinkBtn() {
+    var n = linkPending();
+    $('btnSaveLink').disabled = n === 0;
+    $('btnSaveLink').textContent = n ? 'Simpan link (' + n + ')' : 'Simpan link';
+  }
+  function filterLinks() {
+    var q = $('linkFilter').value.toLowerCase().trim();
+    Array.prototype.forEach.call($('linkList').children, function (el) {
+      el.classList.toggle('hidden', !!q && el.getAttribute('data-q').indexOf(q) === -1);
+    });
+  }
+  function renderLinks() {
+    var box = $('linkList'); box.textContent = '';
+    links.forEach(function (it) {
+      var wrap = document.createElement('div'); wrap.className = 'tk';
+      wrap.setAttribute('data-q', (it.page + ' ' + it.label + ' ' + it.url).toLowerCase());
+      var meta = document.createElement('div'); meta.className = 'meta';
+      var lab = document.createElement('span'); lab.textContent = it.page + '.html · ' + (it.label || it.id);
+      var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'ghost'; reset.textContent = 'Asli';
+      meta.appendChild(lab); meta.appendChild(reset);
+      var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 500; inp.value = it.url; inp.setAttribute('aria-label', 'Link ' + it.id);
+      function mark() { if (inp.value === it.url) delete linkEdit[it.id]; else linkEdit[it.id] = inp.value; updateLinkBtn(); }
+      inp.oninput = mark;
+      reset.onclick = function () { inp.value = it.orig; mark(); };
+      wrap.appendChild(meta); wrap.appendChild(inp); box.appendChild(wrap);
+    });
+    updateLinkBtn(); filterLinks();
+  }
+  function saveLinks() {
+    var changes = Object.keys(linkEdit).map(function (id) { return { id: id, url: linkEdit[id] }; });
+    if (!changes.length) return;
+    $('btnSaveLink').disabled = true; say($('linkMsg'), 'Menyimpan…');
+    api('POST', { action: 'link_save', changes: changes }).then(function (j) {
+      return (j.changed === false ? refresh() : refreshAndWatch()).then(function () {
+        say($('linkMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan.', 'ok');
+      });
+    }).catch(function (e) { updateLinkBtn(); say($('linkMsg'), e.message, 'err'); });
+  }
+
+  // ---------- judul & SEO ----------
+  var SEO = { title: 'seoTitle', description: 'seoDesc', og_title: 'seoOgTitle', og_description: 'seoOgDesc' };
+  function seoChanges() {
+    var out = {};
+    if (seo) Object.keys(SEO).forEach(function (k) { var v = $(SEO[k]).value; if (seo[k] !== null && v !== seo[k]) out[k] = v; });
+    return out;
+  }
+  function updateSeoBtn() {
+    Object.keys(SEO).forEach(function (k) { var el = $(SEO[k]); $(SEO[k] + 'N').textContent = el.value.length + '/' + el.maxLength; });
+    $('btnSaveSeo').disabled = !Object.keys(seoChanges()).length;
+  }
+  function loadSeo() {
+    var page = $('seoPage').value, no = ++seoNo;
+    seo = null;
+    Object.keys(SEO).forEach(function (k) { var el = $(SEO[k]); el.value = ''; el.disabled = true; });
+    updateSeoBtn(); say($('seoMsg'), 'Memuat…');
+    return api('POST', { action: 'meta_get', page: page }).then(function (j) {
+      if (no !== seoNo) return;
+      seo = j.meta;
+      Object.keys(SEO).forEach(function (k) { var el = $(SEO[k]); el.value = seo[k] || ''; el.disabled = seo[k] === null; el.placeholder = seo[k] === null ? 'Tag belum ada' : ''; });
+      updateSeoBtn(); say($('seoMsg'), '');
+    }).catch(function (e) { if (no === seoNo) say($('seoMsg'), e.message, 'err'); });
+  }
+  function saveSeo() {
+    var fields = seoChanges();
+    if (!Object.keys(fields).length) return;
+    $('btnSaveSeo').disabled = true; seoSaving = true; say($('seoMsg'), 'Menyimpan…');
+    api('POST', { action: 'meta_save', page: $('seoPage').value, fields: fields }).then(function (j) {
+      return (j.changed === false ? refresh() : refreshAndWatch()).then(function () { seoSaving = false; return loadSeo(); }).then(function () {
+        say($('seoMsg'), j.changed === false ? 'Tidak ada perubahan.' : 'Tersimpan.', 'ok');
+      });
+    }).catch(function (e) { seoSaving = false; updateSeoBtn(); say($('seoMsg'), e.message, 'err'); });
+  }
+
   // ---------- muat data ----------
   function renderAll(m) {
     photos = ((m && m.foto) || []).map(function (x) { return { id: x.id, src: x.src, alt: x.alt || '', w: x.w, h: x.h }; });
     photosSig = sig(photos);
     teks = (m && m.teks && m.teks.items) || [];
     teksEdit = {};
-    renderPhotos(); renderTeks();
+    links = (m && m.link && m.link.items) || [];
+    linkEdit = {}; seo = null;
+    renderPhotos(); renderTeks(); renderLinks();
+    if (!$('viewSeo').classList.contains('hidden') && !seoSaving) loadSeo();
   }
 
   function refresh() { return api('GET').then(renderAll); }
@@ -311,7 +391,7 @@
 
   $('btnLogin').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;
@@ -319,6 +399,13 @@
   $('teksFilter').addEventListener('input', applyFilter);
   $('tabFoto').onclick = function () { showTab('foto'); };
   $('tabTeks').onclick = function () { showTab('teks'); };
+  $('tabLink').onclick = function () { showTab('link'); };
+  $('tabSeo').onclick = function () { showTab('seo'); };
+  $('btnSaveLink').onclick = saveLinks;
+  $('linkFilter').addEventListener('input', filterLinks);
+  $('btnSaveSeo').onclick = saveSeo;
+  $('seoPage').onchange = loadSeo;
+  Object.keys(SEO).forEach(function (k) { $(SEO[k]).addEventListener('input', updateSeoBtn); });
   $('files').onchange = function (e) {
     Array.prototype.forEach.call(e.target.files, function (f) {
       if (/^image\//.test(f.type)) queue.push({ file: f, alt: '' });

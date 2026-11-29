@@ -13,6 +13,7 @@ yang berisi foto + data/galeri.json -> Vercel deploy otomatis (+-1 menit).
 from http.server import BaseHTTPRequestHandler
 import base64
 import hmac
+import html
 import json
 import os
 import re
@@ -27,6 +28,12 @@ MANIFEST_PATH = "data/galeri.json"
 TEKS_PATH = "data/teks.json"
 MAX_TEKS = 2000                    # panjang maksimum satu teks
 IMG_DIR = "galeri-media/foto"
+LINK_PATH = "data/link.json"
+META_PATH = "data/meta.json"
+PAGES = ("index", "tentang", "proyek", "detail", "galeri", "game", "kontak", "devlog", "404")
+META_LIMIT = {"title": 70, "description": 200, "og_title": 70, "og_description": 200}
+META_ATTR = {"description": ("name", "description"), "og_title": ("property", "og:title"), "og_description": ("property", "og:description")}
+MAX_URL = 500
 MAX_BYTES = 3 * 1024 * 1024        # batas foto setelah dikompres
 MAX_BODY = 4_400_000               # batas body request Vercel ~4,5 MB
 MAX_ITEMS = 500
@@ -105,6 +112,113 @@ def read_teks():
     if not isinstance(m.get("items"), list):
         m["items"] = []
     return m
+
+
+def read_file(path):
+    _, _, _, branch = cfg()
+    st, js = gh("GET", "/contents/%s?ref=%s" % (path, branch))
+    if st == 404:
+        return None
+    need(st, (200,), "baca " + path)
+    return base64.b64decode(js["content"]).decode("utf-8")
+
+
+def read_json(path, default):
+    raw = read_file(path)
+    return default if raw is None else json.loads(raw)
+
+
+def dump(obj):
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def safe_url(v):
+    if not v or len(v) > MAX_URL or re.search(r"[\x00-\x20\x7f\\]", v):
+        return False
+    m = re.match(r"([A-Za-z][A-Za-z0-9+.-]*):", v)
+    if m:
+        s = m.group(1).lower()
+        if s in ("http", "https"):
+            return bool(re.match(r"https?://[^/]", v, re.I))
+        return s in ("mailto", "tel")
+    return not v.startswith("//") and ":" not in re.split(r"[/?#]", v)[0]
+
+
+def do_link_save(payload):
+    changes = payload.get("changes")
+    if not isinstance(changes, list) or not changes or len(changes) > 300:
+        raise ApiError(400, "Data link tidak valid")
+    data = read_json(LINK_PATH, {"items": []})
+    by_id = {x.get("id"): x for x in data["items"]}
+    changed = 0
+    for c in changes:
+        if not isinstance(c, dict) or str(c.get("id", "")) not in by_id:
+            raise ApiError(404, "Link tidak ditemukan, muat ulang halaman")
+        it = by_id[str(c["id"])]
+        val = str(c.get("url") or "").strip() or it["orig"]
+        if val != it["orig"] and not safe_url(val):
+            raise ApiError(400, "Link tidak diizinkan: " + val[:60])
+        if it.get("url") != val:
+            it["url"] = val
+            changed += 1
+    if not changed:
+        return {"ok": True, "changed": False}
+    commit("Link: ubah %d bagian" % changed, {LINK_PATH: dump(data)}, [], None)
+    return {"ok": True, "changed": True}
+
+
+def meta_pattern(key):
+    """Regex dengan grup (awal)(isi)(akhir) untuk satu tag."""
+    if key == "title":
+        return r"(<title>)(.*?)(</title>)"
+    attr, name = META_ATTR[key]
+    return r'(<meta\b(?=[^>]*\s%s="%s")[^>]*?\scontent=")([^"]*)(")' % (attr, re.escape(name))
+
+
+def load_page(payload):
+    page = str(payload.get("page", ""))
+    if page not in PAGES:
+        raise ApiError(400, "Halaman tidak dikenal")
+    src = read_file(page + ".html")
+    if src is None:
+        raise ApiError(404, "Halaman tidak ditemukan")
+    end = src.find("</head>")
+    if end < 0:
+        raise ApiError(400, "Halaman tidak punya </head>")
+    return page, src[:end], src[end:]
+
+
+def do_meta_get(payload):
+    page, head, _ = load_page(payload)
+    out = {}
+    for k in META_LIMIT:
+        m = re.search(meta_pattern(k), head, re.S)
+        out[k] = html.unescape(m.group(2)).strip() if m else None
+    return {"ok": True, "page": page, "meta": out}
+
+
+def do_meta_save(payload):
+    page, head, rest = load_page(payload)
+    fields = payload.get("fields")
+    if not isinstance(fields, dict) or not fields or any(k not in META_LIMIT for k in fields):
+        raise ApiError(400, "Data SEO tidak valid")
+    saved = {}
+    for k, v in fields.items():
+        v = re.sub(r"[\s\x00-\x1f]+", " ", str(v or "")).strip()
+        if not v or len(v) > META_LIMIT[k]:
+            raise ApiError(400, "%s wajib diisi, maksimal %d karakter" % (k, META_LIMIT[k]))
+        m = re.search(meta_pattern(k), head, re.S)
+        if not m:
+            raise ApiError(400, "Tag %s belum ada di halaman ini" % k)
+        if html.unescape(m.group(2)).strip() != v:
+            head = head[:m.start(2)] + html.escape(v) + head[m.end(2):]
+            saved[k] = v
+    if not saved:
+        return {"ok": True, "changed": False}
+    meta = read_json(META_PATH, {})
+    meta.setdefault(page, {}).update(saved)
+    commit("SEO: ubah %s.html" % page, {page + ".html": (head + rest).encode("utf-8"), META_PATH: dump(meta)}, [], None)
+    return {"ok": True, "changed": True}
 
 
 def commit(message, add_files, delete_paths, manifest):
@@ -265,9 +379,15 @@ def do_teks_save(payload):
 
 
 # Hanya commit buatan admin (boleh sudah di-undo) yang bisa dibatalkan.
-ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian)$")
-UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH)
+ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html)$")
+UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH)
 UNDO_DIRS = (IMG_DIR + "/", "galery/")
+
+
+def seo_page(msg, paths):
+    """File HTML hanya boleh di-undo untuk commit SEO halaman itu sendiri."""
+    m = re.search(r"SEO: ubah ([a-z0-9]+)\.html$", msg)
+    return (m.group(1) + ".html",) if m and m.group(1) in PAGES and META_PATH in paths else ()
 
 
 def last_commit():
@@ -288,7 +408,7 @@ def last_commit():
     reason = ""
     if not ADMIN_MSG.match(msg) or len(parents) != 1:
         reason = "Perubahan terakhir bukan dari halaman admin (misalnya dari Termux), jadi tidak dibatalkan."
-    elif not paths or any(p not in UNDO_PATHS and not p.startswith(UNDO_DIRS) for p in paths):
+    elif not paths or any(p not in UNDO_PATHS + seo_page(msg, paths) and not p.startswith(UNDO_DIRS) for p in paths):
         reason = "Perubahan terakhir menyentuh file lain, jadi tidak dibatalkan lewat admin."
     return {
         "ok": True,
@@ -355,6 +475,8 @@ class handler(BaseHTTPRequestHandler):
             self._guard()
             m = read_manifest()
             m["teks"] = read_teks()
+            m["link"] = read_json(LINK_PATH, {"items": []})
+            m["meta"] = read_json(META_PATH, {})
             self._send(200, m)
         except ApiError as e:
             self._send(e.code, {"ok": False, "error": e.msg})
@@ -380,6 +502,12 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_photos_save(payload))
             elif action == "teks_save":
                 self._send(200, do_teks_save(payload))
+            elif action == "link_save":
+                self._send(200, do_link_save(payload))
+            elif action == "meta_get":
+                self._send(200, do_meta_get(payload))
+            elif action == "meta_save":
+                self._send(200, do_meta_save(payload))
             elif action == "undo_info":
                 self._send(200, last_commit())
             elif action == "undo":

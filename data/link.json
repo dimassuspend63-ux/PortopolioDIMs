@@ -1,0 +1,200 @@
+{
+  "items": [
+    {
+      "id": "index-1",
+      "page": "index",
+      "label": "Terbuka untuk Diskusi & Kolaborasi",
+      "orig": "kontak.html",
+      "url": "kontak.html"
+    },
+    {
+      "id": "index-2",
+      "page": "index",
+      "label": "Download Rimba Angker",
+      "orig": "game.html",
+      "url": "game.html"
+    },
+    {
+      "id": "index-3",
+      "page": "index",
+      "label": "Lihat Proyek",
+      "orig": "proyek.html",
+      "url": "proyek.html"
+    },
+    {
+      "id": "index-4",
+      "page": "index",
+      "label": "PROFIL Tentang Siapa Dimas dan skill yang dipakai.",
+      "orig": "tentang.html",
+      "url": "tentang.html"
+    },
+    {
+      "id": "index-5",
+      "page": "index",
+      "label": "KARYA Proyek Web dan game yang pernah dibuat.",
+      "orig": "proyek.html",
+      "url": "proyek.html"
+    },
+    {
+      "id": "index-6",
+      "page": "index",
+      "label": "MULTIMEDIA Galeri Video musik, audio, dan ilustrasi.",
+      "orig": "galeri.html",
+      "url": "galeri.html"
+    },
+    {
+      "id": "index-7",
+      "page": "index",
+      "label": "GAME DEV Rimba Angker Trailer dan download APK.",
+      "orig": "game.html",
+      "url": "game.html"
+    },
+    {
+      "id": "index-8",
+      "page": "index",
+      "label": "Baca Semua Catatan Rilis →",
+      "orig": "devlog.html",
+      "url": "devlog.html"
+    },
+    {
+      "id": "proyek-1",
+      "page": "proyek",
+      "label": "Lihat detail →",
+      "orig": "detail.html?p=rimba",
+      "url": "detail.html?p=rimba"
+    },
+    {
+      "id": "proyek-2",
+      "page": "proyek",
+      "label": "Lihat detail →",
+      "orig": "detail.html?p=dmsdev",
+      "url": "detail.html?p=dmsdev"
+    },
+    {
+      "id": "proyek-3",
+      "page": "proyek",
+      "label": "Lihat detail →",
+      "orig": "detail.html?p=cyberx",
+      "url": "detail.html?p=cyberx"
+    },
+    {
+      "id": "proyek-4",
+      "page": "proyek",
+      "label": "Lihat detail →",
+      "orig": "detail.html?p=darkknight",
+      "url": "detail.html?p=darkknight"
+    },
+    {
+      "id": "proyek-5",
+      "page": "proyek",
+      "label": "▶ Main di Scratch",
+      "orig": "https://scratch.mit.edu/projects/1385955710",
+      "url": "https://scratch.mit.edu/projects/1385955710"
+    },
+    {
+      "id": "proyek-6",
+      "page": "proyek",
+      "label": "Lihat detail →",
+      "orig": "detail.html?p=squad",
+      "url": "detail.html?p=squad"
+    },
+    {
+      "id": "proyek-7",
+      "page": "proyek",
+      "label": "Lihat detail →",
+      "orig": "detail.html?p=database",
+      "url": "detail.html?p=database"
+    },
+    {
+      "id": "game-1",
+      "page": "game",
+      "label": "Download Rimba Angker (.APK)",
+      "orig": "https://github.com/dimassuspend63-ux/PortopolioDIMs/releases/download/v1.0/rimbaangker.apk",
+      "url": "https://github.com/dimassuspend63-ux/PortopolioDIMs/releases/download/v1.0/rimbaangker.apk"
+    },
+    {
+      "id": "game-2",
+      "page": "game",
+      "label": "Dukung via SociaBuzz",
+      "orig": "https://sociabuzz.com/dxalvador1",
+      "url": "https://sociabuzz.com/dxalvador1"
+    },
+    {
+      "id": "game-3",
+      "page": "game",
+      "label": "Gabung Channel Update",
+      "orig": "https://t.me/DMsDev",
+      "url": "https://t.me/DMsDev"
+    },
+    {
+      "id": "game-4",
+      "page": "game",
+      "label": "t.me/DMsDev",
+      "orig": "https://t.me/DMsDev",
+      "url": "https://t.me/DMsDev"
+    },
+    {
+      "id": "game-5",
+      "page": "game",
+      "label": "Kontak",
+      "orig": "kontak.html",
+      "url": "kontak.html"
+    },
+    {
+      "id": "kontak-1",
+      "page": "kontak",
+      "label": "💬 Forum Diskusi",
+      "orig": "https://t.me/DMSdevOrder_bot?start=forum",
+      "url": "https://t.me/DMSdevOrder_bot?start=forum"
+    },
+    {
+      "id": "kontak-2",
+      "page": "kontak",
+      "label": "GitHub Profile",
+      "orig": "https://github.com/dimassuspend63-ux",
+      "url": "https://github.com/dimassuspend63-ux"
+    },
+    {
+      "id": "kontak-3",
+      "page": "kontak",
+      "label": "💬 Buka Forum di Telegram",
+      "orig": "https://t.me/DMSdevOrder_bot?start=forum",
+      "url": "https://t.me/DMSdevOrder_bot?start=forum"
+    },
+    {
+      "id": "devlog-1",
+      "page": "devlog",
+      "label": "Scratch Project #1385955710",
+      "orig": "https://scratch.mit.edu/projects/1385955710",
+      "url": "https://scratch.mit.edu/projects/1385955710"
+    },
+    {
+      "id": "devlog-2",
+      "page": "devlog",
+      "label": "Lihat Semua Proyek",
+      "orig": "proyek.html",
+      "url": "proyek.html"
+    },
+    {
+      "id": "devlog-3",
+      "page": "devlog",
+      "label": "Ikuti Update di Telegram",
+      "orig": "https://t.me/DMsDev",
+      "url": "https://t.me/DMsDev"
+    },
+    {
+      "id": "404-1",
+      "page": "404",
+      "label": "Kembali ke Beranda",
+      "orig": "index.html",
+      "url": "index.html"
+    },
+    {
+      "id": "404-2",
+      "page": "404",
+      "label": "Lihat Proyek",
+      "orig": "proyek.html",
+      "url": "proyek.html"
+    }
+  ]
+}

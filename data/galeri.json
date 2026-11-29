@@ -1,18 +1,18 @@
 {
   "foto": [
     {
-      "id": "foto3",
-      "src": "galeri-media/foto/foto3.png",
-      "alt": "foto3",
-      "w": 400,
-      "h": 400
-    },
-    {
       "id": "foto1",
       "src": "galeri-media/foto/foto1.png",
       "alt": "foto1",
       "w": 736,
       "h": 1308
+    },
+    {
+      "id": "foto3",
+      "src": "galeri-media/foto/foto3.png",
+      "alt": "foto3",
+      "w": 400,
+      "h": 400
     },
     {
       "id": "foto",

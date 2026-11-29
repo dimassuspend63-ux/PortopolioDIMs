@@ -22,5 +22,11 @@
     "tag": "FITUR BARU",
     "judul": "Situs kini punya versi Inggris",
     "isi": "Tombol 🌐 di pojok layar mengganti bahasa Indonesia dan Inggris, dan pilihannya diingat. Teks yang diubah lewat admin masih berbahasa Indonesia sampai ditambahkan ke kamus terjemahan."
+  },
+  {
+    "tanggal": "2026-11-29",
+    "tag": "PERFORMANCE",
+    "judul": "Skor PageSpeed mobile 95 sampai 100",
+    "isi": "Halaman Beranda, Proyek, dan Galeri mencapai skor performa 95 sampai 100 di PageSpeed mobile. Skornya ditampilkan di bagian footer."
   }
 ]

@@ -4,15 +4,15 @@
   var $ = function (id) { return document.getElementById(id); };
   var queue = []; // {file, alt}
 
-  function tok() { try { return sessionStorage.getItem('adm_t') || ''; } catch (e) { return ''; } }
-  function setTok(v) { try { if (v) sessionStorage.setItem('adm_t', v); else sessionStorage.removeItem('adm_t'); } catch (e) {} }
+  function pw() { try { return sessionStorage.getItem('adm') || ''; } catch (e) { return ''; } }
+  function setPw(v) { try { if (v) sessionStorage.setItem('adm', v); else sessionStorage.removeItem('adm'); } catch (e) {} }
 
   function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
   function api(method, body) {
     return fetch(API, {
       method: method,
-      headers: { 'X-Admin-Token': tok(), 'Content-Type': 'application/json' },
+      headers: { 'X-Admin-Password': pw(), 'Content-Type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -92,20 +92,11 @@
   function refresh() { return api('GET').then(renderList); }
 
   function login() {
-    var v = $('pw').value, c = $('code').value;
+    var v = $('pw').value;
     if (!v) { say($('loginMsg'), 'Isi password dulu.', 'err'); return; }
-    say($('loginMsg'), 'Memeriksa…');
-    fetch(API, {
-      method: 'POST',
-      headers: { 'X-Admin-Password': v, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', code: c })
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || !j.token) throw new Error(j.error || ('Gagal (' + r.status + ')'));
-        setTok(j.token); return refresh();
-      });
-    }).then(function () { $('pw').value = ''; $('code').value = ''; say($('loginMsg'), ''); showPanel(true); })
-      .catch(function (e) { setTok(''); $('code').value = ''; say($('loginMsg'), e.message, 'err'); });
+    setPw(v); say($('loginMsg'), 'Memeriksa…');
+    refresh().then(function () { $('pw').value = ''; say($('loginMsg'), ''); showPanel(true); })
+      .catch(function (e) { setPw(''); say($('loginMsg'), e.message, 'err'); });
   }
 
   function uploadAll() {
@@ -127,13 +118,12 @@
       renderQueue();
       if (done) say($('upMsg'), done + ' foto berhasil diunggah' + (failed ? ', ' + failed + ' gagal' : '') + '. Situs diperbarui ±1 menit.', failed ? 'err' : 'ok');
       return refresh();
-    }).catch(function (e) { if (e.status === 401) { setTok(''); showPanel(false); } renderQueue(); });
+    }).catch(function (e) { if (e.status === 401) { setPw(''); showPanel(false); } renderQueue(); });
   }
 
   $('btnLogin').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setTok(''); queue = []; renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('files').onchange = function (e) {
     Array.prototype.forEach.call(e.target.files, function (f) {
@@ -142,5 +132,5 @@
     e.target.value = ''; renderQueue();
   };
 
-  if (tok()) { refresh().then(function () { showPanel(true); }).catch(function () { setTok(''); }); }
+  if (pw()) { refresh().then(function () { showPanel(true); }).catch(function () { setPw(''); }); }
 })();

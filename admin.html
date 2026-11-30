@@ -71,15 +71,19 @@
   .chk { display:flex; align-items:center; gap:10px; font-size:1rem; color:var(--txt); }
   .chk input { width:20px; height:20px; }
   main { padding-bottom:90px; }
-  body.dock-open main { padding-bottom:calc(40vh + 90px); }
+  body.dock-open main { padding-bottom:calc(40vh + 170px); }
   #prevDock { position:fixed; left:8px; right:8px; bottom:8px; z-index:20; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,.6); overflow:hidden; display:none; }
   body.in-panel #prevDock { display:block; }
   #prevDock .dockbar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; font-size:.9rem; }
   #prevDock .dockacts { display:flex; align-items:center; gap:10px; }
   #prevDock .dockacts button { padding:6px 12px; font-size:.85rem; }
+  #prevDock select { margin:0; border:0; border-top:1px solid var(--line); border-radius:0; padding:10px 12px; }
+  body.dock-open #prevPage { display:block !important; }
+  #prevNote { display:none; margin:0; padding:6px 12px; font-size:.75rem; color:var(--mut); }
+  body.dock-open #prevNote { display:block; }
   #prevDock iframe { display:block; width:100%; height:40vh; border:0; border-top:1px solid var(--line); background:#000; }
   </style>
-  <link rel="stylesheet" href="/css/rimba.css?v=2">
+  <link rel="stylesheet" href="/css/rimba.css?v=3">
 </head>
 <body class="biasa panel">
   <main>
@@ -254,17 +258,19 @@
   </main>
   <div id="prevDock">
     <div class="dockbar">
-      <b>Pratinjau Devlog</b>
+      <b>Pratinjau hasil</b>
       <span class="dockacts">
         <button type="button" id="btnPrevReload" class="ghost" aria-label="Muat ulang pratinjau">↻</button>
-        <a href="devlog" target="_blank" rel="noopener">Tab baru</a>
+        <a id="prevTab" href="/galeri" target="_blank" rel="noopener">Tab baru</a>
         <button type="button" id="btnPrev" class="ghost">▲ Buka</button>
       </span>
     </div>
-    <iframe id="prevFrame" class="hidden" title="Pratinjau Devlog"></iframe>
+    <select id="prevPage" class="hidden" aria-label="Halaman pratinjau"><option value="/">Beranda</option><option value="/tentang">Tentang</option><option value="/proyek">Proyek</option><option value="/galeri" selected>Galeri</option><option value="/game">Rimba Angker</option><option value="/kontak">Kontak</option><option value="/devlog">Devlog</option><option value="/detail?p=rimba">Detail proyek</option><option value="/404">404</option><option value="/?cek-maintenance=1">Maintenance</option></select>
+    <iframe id="prevFrame" class="hidden" title="Pratinjau hasil"></iframe>
+    <p id="prevNote">Menampilkan versi yang sudah live. Perubahan muncul setelah disimpan dan deploy selesai.</p>
   </div>
   <script defer src="/js/rimba.js?v=2"></script>
-  <script defer src="/js/sidebar.js?v=1"></script>
-  <script defer src="/js/admin.js?v=14"></script>
+  <script defer src="/js/sidebar.js?v=2"></script>
+  <script defer src="/js/admin.js?v=15"></script>
 </body>
 </html>

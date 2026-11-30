@@ -73,6 +73,7 @@
       $('tab' + n).classList.toggle('on', n.toLowerCase() === name);
     });
     if (name === 'seo' && !seo) loadSeo();
+    if (name === 'seo') setPreview(seoPath()); else if (PREV[name]) setPreview(PREV[name]);
   }
 
   // ---------- status deploy ----------
@@ -91,7 +92,16 @@
   }
 
   function setDock(on) { $('prevFrame').classList.toggle('hidden', !on); document.body.classList.toggle('dock-open', on); $('btnPrev').textContent = on ? '▼ Tutup' : '▲ Buka'; if (on) reloadPreview(); }
-  function reloadPreview() { var f = $('prevFrame'); if (!f.classList.contains('hidden')) f.src = '/devlog?t=' + Date.now(); }
+  function reloadPreview() {
+    var f = $('prevFrame'), u = $('prevPage').value;
+    if (f.classList.contains('hidden')) return;
+    u += (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+    f.src = u; $('prevTab').href = u;
+  }
+  // halaman yang sesuai dengan menu aktif; tetap bisa diganti manual
+  function setPreview(path) { $('prevPage').value = path; $('prevTab').href = path; reloadPreview(); }
+  var PREV = { foto: '/galeri', teks: '/', link: '/', proyek: '/proyek', devlog: '/devlog', maint: '/?cek-maintenance=1' };
+  function seoPath() { var v = $('seoPage').value; return v === 'index' ? '/' : '/' + v; }
 
   function stopWatch() { watchNo++; clearTimeout(watchTimer); say($('deployMsg'), ''); }
 
@@ -613,7 +623,7 @@
   $('tabPanduan').onclick = function () { showTab('panduan'); };
   $('btnUnduh').onclick = unduhPanduan;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); catatan = ''; renderPanduan(); showTab('foto'); setDock(false); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); catatan = ''; renderPanduan(); setDock(false); showTab('foto'); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;
@@ -630,6 +640,8 @@
   $('btnSaveProj').onclick = saveProj;
   $('btnPrev').onclick = function () { setDock($('prevFrame').classList.contains('hidden')); };
   $('btnPrevReload').onclick = reloadPreview;
+  $('prevPage').onchange = function () { setPreview($('prevPage').value); };
+  $('seoPage').addEventListener('change', function () { setPreview(seoPath()); });
   $('tabDevlog').onclick = function () { showTab('devlog'); };
   $('btnNewDev').onclick = function () { openDevForm(null); };
   $('btnCancelDev').onclick = closeDevForm;

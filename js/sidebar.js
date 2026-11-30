@@ -6,7 +6,6 @@
   function sinkron() {
     var aktif = nav.querySelector('button.on');
     label.textContent = aktif ? aktif.textContent : '';
-    b.classList.toggle('di-devlog', !!aktif && aktif.id === 'tabDevlog');
   }
   buka.onclick = function () { set(true); };
   document.getElementById('tirai').onclick = function () { set(false); };

@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
 
   const tg = $('tgBtn');
-  if (tg) { if (C.telegram) /* skip */ else tg.remove(); }
+  /* tgBtn dibiarkan */
   const form = $('feedbackForm');
   if (form) form.addEventListener('submit', e => {
     e.preventDefault();

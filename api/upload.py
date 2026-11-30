@@ -766,7 +766,7 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 m["maintenance"] = {}
             try:
-                m["catatan"] = (read_file("docs/catatan.md") or b"").decode("utf-8")
+                m["catatan"] = read_file("docs/catatan.md") or ""
             except Exception:
                 m["catatan"] = ""  # panduan gagal dibaca jangan mengunci admin
             m["devlog_ids"] = [devlog_id(x) for x in m["devlog"]]

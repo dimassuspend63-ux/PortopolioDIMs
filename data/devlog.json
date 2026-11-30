@@ -40,5 +40,11 @@
     "tag": "ADMIN",
     "judul": "Panel pengelola dirapikan",
     "isi": "Panel web kini punya menu samping dan panduan bawaan, sehingga lebih mudah dipakai dari HP."
+  },
+  {
+    "tanggal": "2026-11-30",
+    "tag": "UPDATE",
+    "judul": "Proyek bisa dikelola dari panel",
+    "isi": "Menambah, mengubah, dan mengurutkan proyek sekarang bisa dilakukan tanpa mengedit kode."
   }
 ]

@@ -1235,3 +1235,4 @@ html.lenis, html.lenis body { height: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 /* ===== AKHIR ANIMASI LENIS ===== */
+#accentToggle .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }

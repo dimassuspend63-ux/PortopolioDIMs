@@ -51,6 +51,11 @@
     select { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0a0c14; color:var(--txt); font-size:1rem; }
     .tk .meta label { margin:0; }
     .hidden, body.biasa .pemilik, body.biasa .danger { display:none !important; }
+    #panduanIsi { overflow-wrap:anywhere; }
+    #panduanIsi h3 { margin:18px 0 6px; font-size:1.05rem; color:#8b9dff; }
+    #panduanIsi table { width:100%; border-collapse:collapse; }
+    #panduanIsi td { border:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+    #panduanIsi ul { padding-left:20px; }
     #roleNote:empty { display:none; }
     a { color:#8b9dff; }
     #projList { grid-template-columns:minmax(0,1fr); }
@@ -103,6 +108,7 @@
         <button type="button" id="tabProyek">Proyek</button>
         <button type="button" id="tabDevlog">Devlog</button>
         <button type="button" id="tabMaint" class="pemilik">Maintenance</button>
+        <button type="button" id="tabPanduan">Panduan</button>
       </div>
 
       <div id="viewFoto">
@@ -208,6 +214,13 @@
         </section>
       </div>
 
+      <div id="viewPanduan" class="hidden">
+        <section class="card">
+          <button type="button" id="btnUnduh" class="ghost">⬇ Unduh panduan</button>
+          <div id="panduanIsi"></div>
+        </section>
+      </div>
+
       <div id="viewDevlog" class="hidden">
         <section class="card">
           <h2>Devlog</h2>
@@ -246,6 +259,6 @@
     </div>
     <iframe id="prevFrame" class="hidden" title="Pratinjau Devlog"></iframe>
   </div>
-  <script defer src="/js/admin.js?v=13"></script>
+  <script defer src="/js/admin.js?v=14"></script>
 </body>
 </html>

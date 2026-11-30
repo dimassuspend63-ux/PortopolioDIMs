@@ -68,7 +68,7 @@
   }
 
   function showTab(name) {
-    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Devlog', 'Maint'].forEach(function (n) {
+    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Devlog', 'Maint', 'Panduan'].forEach(function (n) {
       $('view' + n).classList.toggle('hidden', n.toLowerCase() !== name);
       $('tab' + n).classList.toggle('on', n.toLowerCase() === name);
     });
@@ -510,6 +510,34 @@
     if (was && !full) showTab('foto');
   }
 
+  // ---------- panduan ----------
+  var catatan = '';
+  function renderPanduan() {
+    var box = $('panduanIsi'), list = null, table = null;
+    box.textContent = '';
+    function add(parent, tag, text) { var el = document.createElement(tag); if (text) el.textContent = text.replace(/\*\*|`/g, ''); parent.appendChild(el); return el; }
+    catatan.split('\n').forEach(function (line) {
+      var h = line.match(/^(#{1,3})\s+(.*)/), li = line.match(/^\s*[-*]\s+(.*)/);
+      if (!li) list = null;
+      if (line.charAt(0) !== '|') table = null;
+      if (h) add(box, h[1].length > 2 ? 'h4' : 'h3', h[2]);
+      else if (li) { list = list || add(box, 'ul'); add(list, 'li', li[1]); }
+      else if (line.charAt(0) === '|') {
+        if (/^[|\s:-]+$/.test(line)) return;
+        table = table || add(box, 'table'); var tr = add(table, 'tr');
+        line.replace(/^\||\|\s*$/g, '').split('|').forEach(function (c) { add(tr, 'td', c.trim()); });
+      } else if (line.trim()) add(box, 'p', line);
+    });
+    if (!catatan) add(box, 'p', 'Panduan belum tersedia.');
+    $('btnUnduh').disabled = !catatan;
+  }
+  function unduhPanduan() {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([catatan], { type: 'text/markdown;charset=utf-8' }));
+    a.download = 'panduan-admin.md'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+  }
+
   // ---------- muat data ----------
   function renderAll(m) {
     applyRole(m);
@@ -526,6 +554,7 @@
     closeDevForm();
     maint = (m && m.maintenance) || {};
     renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderDevlog(); renderMaint();
+    catatan = (m && m.catatan) || ''; renderPanduan();
     if (!$('viewSeo').classList.contains('hidden') && !seoSaving) loadSeo();
   }
 
@@ -581,8 +610,10 @@
   }
 
   $('btnLogin').onclick = login;
+  $('tabPanduan').onclick = function () { showTab('panduan'); };
+  $('btnUnduh').onclick = unduhPanduan;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); setDock(false); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); catatan = ''; renderPanduan(); showTab('foto'); setDock(false); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;

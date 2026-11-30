@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
 
   const tg = $('tgBtn');
-  if (tg) { if (C.telegram) tg.href = 'https://t.me/' + C.telegram; else tg.remove(); }
+  if (tg) { if (C.telegram) // tg.href dibiarkan sesuai HTML/link.json else tg.remove(); }
   const form = $('feedbackForm');
   if (form) form.addEventListener('submit', e => {
     e.preventDefault();

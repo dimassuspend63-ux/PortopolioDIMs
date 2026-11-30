@@ -3,6 +3,7 @@ Admin upload foto galeri (hanya untuk pemilik situs).
 
 Env di Vercel (Production):
   ADMIN_PASSWORD  password admin (panjang, acak)
+  OWNER_PASSWORD  password pemilik (akses penuh), harus berbeda dari ADMIN_PASSWORD
   GITHUB_TOKEN    fine-grained token, hanya repo ini, izin Contents: Read and write
   GITHUB_REPO     contoh: dimassuspend63-ux/PortopolioDIMs
   GITHUB_BRANCH   (opsional) default: main
@@ -67,6 +68,10 @@ def cfg():
         os.environ.get("GITHUB_REPO", "").strip(),
         (os.environ.get("GITHUB_BRANCH", "main").strip() or "main"),
     )
+
+
+# Aksi yang boleh dipakai admin biasa; selain ini khusus pemilik.
+ADMIN_ACTIONS = ("upload", "photos_save", "teks_save", "proyek_save", "proyek_order", "devlog_save")
 
 
 def gh(method, path, body=None):
@@ -295,7 +300,7 @@ def unused_images(old, items):
     return []
 
 
-def do_proyek_save(payload):
+def do_proyek_save(payload, owner=True):
     req = payload.get("item")
     if not isinstance(req, dict):
         raise ApiError(400, "Data proyek tidak valid")
@@ -320,6 +325,12 @@ def do_proyek_save(payload):
     item["cat"] = item["cat"] or ("WEB DEV" if item["kategori"] == "web" else "GAME DEV")
     for k in PROYEK_URL:
         v = str(req.get(k) or "").strip()
+        if not owner:
+            if v and v != item.get(k, ""):
+                raise ApiError(403, "Link hanya bisa diubah pemilik")
+            v = item.get(k, "")
+            item[k] = v
+            continue
         if v and not safe_url(v):
             raise ApiError(400, "Link tidak diizinkan: " + v[:60])
         item[k] = v
@@ -723,14 +734,23 @@ class handler(BaseHTTPRequestHandler):
         if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
             raise ApiError(403, "Origin tidak diizinkan")
         given = self.headers.get("X-Admin-Password", "")
-        if not hmac.compare_digest(given.encode("utf-8"), pw.encode("utf-8")):
+        own = os.environ.get("OWNER_PASSWORD", "")
+        if own and hmac.compare_digest(own.encode("utf-8"), pw.encode("utf-8")):
+            raise ApiError(503, "OWNER_PASSWORD harus berbeda dari ADMIN_PASSWORD")
+        is_admin = hmac.compare_digest(given.encode("utf-8"), pw.encode("utf-8"))
+        is_owner = bool(own) and hmac.compare_digest(given.encode("utf-8"), own.encode("utf-8"))
+        if not is_admin and not is_owner:
             time.sleep(1.0)
             raise ApiError(401, "Password salah")
+        # Selama OWNER_PASSWORD belum dipasang, password admin tetap berakses penuh.
+        return "pemilik" if is_owner or not own else "admin"
 
     def do_GET(self):
         try:
-            self._guard()
+            role = self._guard()
             m = read_manifest()
+            m["peran"] = role
+            m["owner_siap"] = bool(os.environ.get("OWNER_PASSWORD", ""))
             m["teks"] = read_teks()
             m["link"] = read_json(LINK_PATH, {"items": []})
             m["meta"] = read_json(META_PATH, {})
@@ -754,7 +774,7 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            self._guard()
+            role = self._guard()
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > MAX_BODY:
                 raise ApiError(413, "Ukuran request terlalu besar")
@@ -763,6 +783,8 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 raise ApiError(400, "JSON tidak valid")
             action = payload.get("action")
+            if role != "pemilik" and action not in ADMIN_ACTIONS:
+                raise ApiError(403, "Khusus pemilik")
             if action == "upload":
                 self._send(200, do_upload(payload))
             elif action == "delete":
@@ -778,7 +800,7 @@ class handler(BaseHTTPRequestHandler):
             elif action == "meta_save":
                 self._send(200, do_meta_save(payload))
             elif action == "proyek_save":
-                self._send(200, do_proyek_save(payload))
+                self._send(200, do_proyek_save(payload, role == "pemilik"))
             elif action == "proyek_delete":
                 self._send(200, do_proyek_delete(payload))
             elif action == "proyek_order":

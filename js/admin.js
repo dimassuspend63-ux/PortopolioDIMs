@@ -12,8 +12,9 @@
   var devlog = [], devId = '', devDirty = false;
   var maint = { aktif: false, pesan: '', kembali: '' };
 
-  function pw() { try { return sessionStorage.getItem('adm') || ''; } catch (e) { return ''; } }
-  function setPw(v) { try { if (v) sessionStorage.setItem('adm', v); else sessionStorage.removeItem('adm'); } catch (e) {} }
+  var PW_KEY = /^\/pemilik/.test(location.pathname) ? 'own' : 'adm';
+  function pw() { try { return sessionStorage.getItem(PW_KEY) || ''; } catch (e) { return ''; } }
+  function setPw(v) { try { if (v) sessionStorage.setItem(PW_KEY, v); else sessionStorage.removeItem(PW_KEY); } catch (e) {} }
 
   function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
@@ -496,8 +497,22 @@
     }).catch(function (e) { updateMaintBtn(); say($('maintMsg'), e.message, 'err'); });
   }
 
+  // ---------- peran ----------
+  var OWNER_PAGE = /^\/pemilik(\.html)?\/?$/.test(location.pathname);
+  var full = false;
+  function applyRole(m) {
+    if (OWNER_PAGE && m.peran !== 'pemilik') { var e = new Error('Password ini bukan password pemilik.'); e.status = 403; throw e; }
+    var was = full;
+    full = OWNER_PAGE && m.peran === 'pemilik';
+    document.body.classList.toggle('biasa', !full);
+    ['p_link', 'p_link2', 'p_kode'].forEach(function (id) { $(id).readOnly = !full; $(id).placeholder = full ? '' : 'Hanya pemilik'; });
+    $('roleNote').textContent = full && !m.owner_siap ? '⚠️ OWNER_PASSWORD belum dipasang di Vercel: password admin masih berakses penuh.' : '';
+    if (was && !full) showTab('foto');
+  }
+
   // ---------- muat data ----------
   function renderAll(m) {
+    applyRole(m);
     photos = ((m && m.foto) || []).map(function (x) { return { id: x.id, src: x.src, alt: x.alt || '', w: x.w, h: x.h }; });
     photosSig = sig(photos);
     teks = (m && m.teks && m.teks.items) || [];
@@ -604,6 +619,13 @@
     });
     e.target.value = ''; renderQueue();
   };
+
+  if (OWNER_PAGE) {
+    document.title = 'Pemilik — DMSdev';
+    $('pageTitle').textContent = 'Panel Pemilik';
+    $('pageSub').textContent = 'Khusus pemilik: akses penuh ke semua fitur.';
+    $('pwLabel').textContent = 'Password pemilik';
+  }
 
   if (pw()) { refresh().then(function () { showPanel(true); }).catch(function () { setPw(''); }); }
 })();

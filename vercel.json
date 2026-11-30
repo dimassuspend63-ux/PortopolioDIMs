@@ -2,6 +2,7 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [{ "source": "/pemilik", "destination": "/admin" }],
   "headers": [
     {
       "source": "/(.*)",

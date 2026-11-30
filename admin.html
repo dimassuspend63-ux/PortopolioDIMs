@@ -50,7 +50,8 @@
     #deployMsg:empty { display:none; }
     select { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0a0c14; color:var(--txt); font-size:1rem; }
     .tk .meta label { margin:0; }
-    .hidden { display:none !important; }
+    .hidden, body.biasa .pemilik, body.biasa .danger { display:none !important; }
+    #roleNote:empty { display:none; }
     a { color:#8b9dff; }
     #projList { grid-template-columns:minmax(0,1fr); }
   #projList .item { grid-template-columns:64px minmax(0,1fr); min-width:0; }
@@ -74,14 +75,14 @@
   #prevDock iframe { display:block; width:100%; height:40vh; border:0; border-top:1px solid var(--line); background:#000; }
   </style>
 </head>
-<body>
+<body class="biasa">
   <main>
-    <h1>Admin Galeri</h1>
-    <p class="sub">Halaman khusus pemilik. Foto otomatis dikompres ke WebP, lalu situs diperbarui ±1 menit setelah upload.</p>
+    <h1 id="pageTitle">Panel Admin</h1>
+    <p class="sub" id="pageSub">Foto otomatis dikompres ke WebP, lalu situs diperbarui ±1 menit setelah upload.</p>
 
     <section class="card" id="loginBox">
       <h2>Masuk</h2>
-      <label for="pw">Password admin</label>
+      <label for="pw" id="pwLabel">Password admin</label>
       <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
       <div class="row" style="margin-top:12px">
         <button id="btnLogin" type="button">Masuk</button>
@@ -92,15 +93,16 @@
 
     <div id="panel" class="hidden">
       <div class="msg" id="deployMsg" role="status"></div>
+      <div class="msg err" id="roleNote"></div>
       <div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button id="btnLogout" type="button" class="ghost">Keluar</button></div>
       <div class="tabs">
         <button type="button" id="tabFoto" class="on">Foto</button>
         <button type="button" id="tabTeks">Teks</button>
-        <button type="button" id="tabLink">Link</button>
-        <button type="button" id="tabSeo">SEO</button>
+        <button type="button" id="tabLink" class="pemilik">Link</button>
+        <button type="button" id="tabSeo" class="pemilik">SEO</button>
         <button type="button" id="tabProyek">Proyek</button>
         <button type="button" id="tabDevlog">Devlog</button>
-        <button type="button" id="tabMaint">Maintenance</button>
+        <button type="button" id="tabMaint" class="pemilik">Maintenance</button>
       </div>
 
       <div id="viewFoto">
@@ -225,7 +227,7 @@
         </section>
       </div>
 
-      <section class="card">
+      <section class="card pemilik">
         <h2>Salah simpan?</h2>
         <p class="sub" style="margin:0 0 10px">Membatalkan satu perubahan terakhir dari halaman admin (foto, teks, link, SEO, proyek, atau devlog).</p>
         <button id="btnUndo" type="button" class="ghost">Batalkan perubahan terakhir</button>
@@ -244,6 +246,6 @@
     </div>
     <iframe id="prevFrame" class="hidden" title="Pratinjau Devlog"></iframe>
   </div>
-  <script defer src="js/admin.js?v=12"></script>
+  <script defer src="/js/admin.js?v=13"></script>
 </body>
 </html>

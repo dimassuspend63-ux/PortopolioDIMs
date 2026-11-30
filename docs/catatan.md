@@ -1,58 +1,37 @@
-# Catatan DMSdev
+# Panduan Admin DMSdev
 
-Catatan pribadi untuk mengelola web portofolio. **Jangan tulis token, password, atau nomor pribadi di file ini** (file ini ikut terbit di web).
+Untuk orang yang membantu mengurus dan mengembangkan web. **Jangan tulis password, token, atau nomor pribadi di file ini.**
 
 ## Alamat
 - Web: https://portofoliodms.vercel.app
-- Repo: https://github.com/dimassuspend63-ux/PortopolioDIMs
-- Telegram: https://t.me/DMsDev
+- Panel admin: https://portofoliodms.vercel.app/admin
 
-## Struktur folder
-- `index.html`, `tentang.html`, `proyek.html`, `galeri.html`, `game.html`, `kontak.html`: halaman web
-- `detail.html`: halaman detail proyek (isinya dari `data-proyek.js`)
-- `site-config.js`: email, Telegram, riwayat versi game
-- `data-proyek.js`: data detail tiap proyek
-- `assets/`: semua yang dipakai web (foto, video, audio, GDD)
-- `galery/`: khusus isi galeri, jangan diubah-ubah
-- `404.html`, `sitemap.xml`, `robots.txt`, `favicon.svg`: pelengkap
+## Tugas admin
+| Tab | Tugas |
+|---|---|
+| Foto | Upload foto, ubah keterangan dan urutan |
+| Teks | Perbaiki teks situs |
+| Proyek | Tambah/edit proyek dan urutannya (link diisi pemilik) |
+| Devlog | Tulis dan edit catatan perkembangan |
 
-## Cara update (Termux)
-```
-cd /sdcard/portofolio-dimas
-git add -A
-git commit -m "pesan singkat"
-git push
-```
-Vercel otomatis deploy 1–2 menit setelah push. Login GitHub: username `dimassuspend63-ux`, password = token (tersimpan oleh git, tidak perlu diulang).
+## Hanya pemilik
+Hapus foto/proyek/devlog, ubah link, SEO, maintenance, batalkan perubahan, serta pengaturan Vercel, GitHub, dan bot Telegram.
+Kalau butuh salah satu, minta ke pemilik.
 
-## Tambah proyek baru
-1. Taruh gambar di `assets/foto/` (ukuran kecil, lebih baik `.webp`, lebar ±640 px).
-2. Di `proyek.html`, salin satu blok `<article class="glass-card project-card ...">`, ganti gambar, judul, deskripsi, dan `data-category` (`web` atau `game`). Ubah link `detail.html?p=KODE`.
-3. Di `data-proyek.js`, tambah entri baru dengan KODE yang sama (judul, kat, img, desk, tech, fitur, tantangan, links).
+## Aturan kerja
+- Satu kali simpan = satu deploy. Gabungkan perubahan sebelum menyimpan.
+- Tunggu "Sudah live ✅", lalu cek hasilnya di HP.
+- Jangan menambah klaim yang tidak benar.
+- Foto harus milik sendiri atau berizin; jangan memuat data pribadi orang.
+- Password jangan dibagikan. Salah 5 kali: tunggu 1 menit.
+- Ada yang rusak atau salah hapus teks: lapor pemilik, jangan ditimpa berulang.
 
-## Tambah versi game
-Di `site-config.js`, tambah baris baru di paling atas `changelog`, ganti juga angka versi dan ukuran di `game.html`. Ganti file `rimbaangker.apk` dengan yang baru.
-
-## Tambah lagu
-Taruh mp3 di `assets/audio/`, lalu tambah satu baris di array `tracks` pada `script.js`. Tombol ganti lagu muncul otomatis kalau lagu lebih dari satu.
-
-## Video: wajib format faststart
-Video yang dikompres atau hasil rekam layar sering gagal diputar di HP (muter terus). Perbaiki tanpa kompres ulang:
-```
-ffmpeg -i asli.mp4 -c copy -movflags +faststart baru.mp4
-```
-Untuk mengecilkan: `ffmpeg -i asli.mp4 -vf scale=-2:720 -c:v libx264 -crf 28 -c:a aac -b:a 96k -movflags +faststart baru.mp4`
-
-## Aturan keamanan
-- Jangan sertakan folder `.git` kalau mengirim zip ke siapa pun.
-- Jangan tempel token di URL remote. Cek dengan `git remote -v` (tidak boleh ada `ghp_`).
-- Aktifkan 2FA di GitHub.
-- File di atas 100 MB ditolak GitHub. Rekaman layar jangan masuk folder project.
-
-## To-do
-- [ ] Isi `tech`, `fitur`, `tantangan`, link di `data-proyek.js`
-- [ ] Tulis cerita singkat di halaman Tentang
-- [ ] Tambah proyek baru
-- [ ] Daftar Google Search Console, kirim `sitemap.xml`
-- [ ] Tes di PageSpeed Insights
-- [ ] Buat `README.md` di repo
+## Pengembangan (hanya kalau diminta pemilik)
+- `*.html`, `css/`, `js/`: tampilan dan interaksi
+- `api/`: server admin dan bot
+- `data/`: isi yang diatur dari panel (jangan diedit manual)
+- `assets/`: aset situs; `galeri-media/`: isi galeri dan unggahan panel
+- Kartu proyek di `proyek.html` dibuat otomatis dari panel; jangan diedit manual.
+- Setiap mengubah `css/` atau `js/`, naikkan angka `?v=` di semua HTML.
+- Entri `rimba` di `js/data-proyek.js` jangan diubah.
+- Tes di layar HP sebelum diserahkan ke pemilik untuk diterbitkan.

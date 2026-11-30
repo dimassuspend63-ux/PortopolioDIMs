@@ -20,7 +20,7 @@
     layer('l2', pohon(14, 150, 300, 21)) + '<div class="kabut b"></div>' + layer('l3', pohon(18, 60, 180, 99)) + '<div class="lentera"></div>' +
     [[2,55],[89,70],[5,93]].map(function (m, i) { return '<div class="mata" style="left:' + m[0] + '%;top:' + m[1] + '%;animation-delay:' + i + 's"></div>'; }).join('') +
     '<div class="kelelawar" style="top:24%"></div><div class="kelelawar" style="top:31%;animation-delay:.7s;width:30px;height:13px"></div><canvas></canvas>';
-  b.classList.add('rimba'); b.prepend(box);
+  b.classList.add('rimba'); document.documentElement.classList.add('rimba-html'); b.prepend(box);
   var video = document.getElementById('bgVideo');
   if (video) video.setAttribute('src', 'data:,'); // latar video lama tidak diunduh
 
@@ -28,11 +28,11 @@
   var diam = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
   size(); addEventListener('resize', size);
-  for (var i = 0; i < 38; i++) f.push({ x: Math.random() * W, y: H * .25 + Math.random() * H * .75, a: Math.random() * 7, s: .15 + Math.random() * .45, r: 1 + Math.random() * 1.8 });
+  for (var i = 0; i < 12; i++) f.push({ x: Math.random() * W, y: H * .25 + Math.random() * H * .75, a: Math.random() * 7, s: .08 + Math.random() * .2, r: .7 + Math.random() * .8 });
   addEventListener('pointermove', function (e) { touch = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true });
   addEventListener('pointerdown', function (e) { touch = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true });
   var daun = [];
-  for (var n = 0; n < 12; n++) daun.push({ x: Math.random() * W, y: Math.random() * H, v: .35 + Math.random() * .6, a: Math.random() * 7, r: 3 + Math.random() * 4 });
+  for (var n = 0; n < 7; n++) daun.push({ x: Math.random() * W, y: Math.random() * H, v: .35 + Math.random() * .6, a: Math.random() * 7, r: 3 + Math.random() * 4 });
   var mata = box.querySelectorAll('.mata'), lx = W / 2, ly = H * .7;
   function lentera(t) {
     var aktif = touch && Date.now() - touch.t < 4000;
@@ -65,10 +65,10 @@
         p.a += (Math.random() - .5) * .25; p.x += Math.cos(p.a) * p.s; p.y += Math.sin(p.a) * p.s - .08;
         if (touch && Date.now() - touch.t < 2500) { p.x += (touch.x - p.x) * .006; p.y += (touch.y - p.y) * .006; }
         if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = H * .3;
-        var o = .35 + .65 * Math.abs(Math.sin(t / 700 + p.r * 9));
-        var q = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
+        var o = .1 + .5 * Math.pow(Math.sin(t / 1400 + p.r * 9), 2);
+        var q = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
         q.addColorStop(0, 'rgba(240,255,150,' + o + ')'); q.addColorStop(.25, 'rgba(200,255,110,' + o * .5 + ')'); q.addColorStop(1, 'rgba(200,255,110,0)');
-        g.fillStyle = q; g.beginPath(); g.arc(p.x, p.y, p.r * 6, 0, 7); g.fill();
+        g.fillStyle = q; g.beginPath(); g.arc(p.x, p.y, p.r * 4, 0, 7); g.fill();
       });
     }
     if (!diam) requestAnimationFrame(draw);

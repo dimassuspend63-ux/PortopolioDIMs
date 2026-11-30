@@ -41,16 +41,6 @@ const PROYEK = {
     tantangan: "Menyelesaikan semua level sampai menang sambil menghindari duri dan monster.",
     links: [{"label": "Unduh GDD (.docx)", "url": "assets/Gdd file/GDDTemplate (Rancangan Desain Game).docx"}]
   },
-  squad: {
-    judul: "Gaming Squad Hub",
-    kat: "WEB DEV • RENCANA",
-    img: "assets/foto/squad.webp",
-    desk: "Rencana website untuk tim gaming. Web-nya belum dibuat.",
-    tech: [],
-    fitur: [],
-    tantangan: "",
-    links: []
-  },
   database: {
     judul: "Web & Database System",
     kat: "WEB DEV",

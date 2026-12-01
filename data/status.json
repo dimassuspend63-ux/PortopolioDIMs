@@ -1,4 +1,10 @@
 {
-  "admin": {"online": false, "updatedAt": ""},
-  "owner": {"online": false, "updatedAt": ""}
+  "admin": {
+    "online": true,
+    "updatedAt": "2026-12-01T07:35:26Z"
+  },
+  "owner": {
+    "online": false,
+    "updatedAt": ""
+  }
 }

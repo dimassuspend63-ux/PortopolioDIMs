@@ -527,8 +527,7 @@
     ['p_link', 'p_link2', 'p_kode'].forEach(function (id) { $(id).readOnly = !full; $(id).placeholder = full ? '' : 'Hanya pemilik'; });
     $('roleNote').textContent = full && !m.owner_siap ? '⚠️ OWNER_PASSWORD belum dipasang di Vercel: password admin masih berakses penuh.' : '';
     if (was && !full) showTab('foto');
-    if (full && !was) startHeartbeat();
-    if (!full && was) stopHeartbeat();
+    startHeartbeat();
   }
 
   function startHeartbeat() {
@@ -758,16 +757,17 @@
   }
 
   // ---------- status ----------
+  function isRecentStatus(node) {
+    if (!node || !node.online) return false;
+    if (!node.updatedAt) return true;
+    try {
+      var dt = new Date(node.updatedAt.replace('Z', '+00:00'));
+      return (Date.now() - dt.getTime()) <= OWNER_TTL;
+    } catch (e) { return false; }
+  }
   function renderStatus() {
-    var sa = !!(statusData.admin && statusData.admin.online);
-    var ownerOnline = false;
-    if (statusData.owner && statusData.owner.updatedAt) {
-      try {
-        var dt = new Date(statusData.owner.updatedAt.replace('Z', '+00:00'));
-        if (Date.now() - dt.getTime() <= OWNER_TTL) ownerOnline = true;
-      } catch (e) {}
-    }
-    if ($('s_admin')) $('s_admin').checked = sa;
+    var sa = isRecentStatus(statusData.admin);
+    var ownerOnline = isRecentStatus(statusData.owner);
     var ab = $('adminStatusBadge'); if (ab) { ab.textContent = sa ? 'Admin Online' : 'Admin Offline'; ab.className = 'status-badge ' + (sa ? 'on' : 'off'); }
     var ob = $('ownerStatusBadge'); if (ob) { ob.textContent = ownerOnline ? 'Pemilik Online' : 'Pemilik Offline'; ob.className = 'status-badge ' + (ownerOnline ? 'on' : 'off'); }
     var osb = $('ownerSeenBadge'); if (osb) { osb.textContent = ownerOnline ? 'Pemilik Online' : 'Pemilik Offline'; osb.className = 'status-badge ' + (ownerOnline ? 'on' : 'off'); }
@@ -945,7 +945,6 @@
   $('btnSaveVideoOrder').onclick = saveVideoOrder;
   $('btnUploadCloud').onclick = uploadCloudVideo;
   $('btnSaveCloud').onclick = saveCloud;
-  $('s_admin').onchange = function () { setStatus('admin', $('s_admin').checked); };
   $('btnPrev').onclick = function () { setDock($('prevFrame').classList.contains('hidden')); };
   $('btnPrevReload').onclick = reloadPreview;
   $('prevPage').onchange = function () { setPreview($('prevPage').value); };

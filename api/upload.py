@@ -88,7 +88,7 @@ def cfg():
 
 
 # Aksi yang boleh dipakai admin biasa; selain ini khusus pemilik.
-ADMIN_ACTIONS = ("upload", "photos_save", "teks_save", "proyek_save", "proyek_order", "devlog_save", "video_save", "video_delete", "video_order", "resolve_video", "status_set")
+ADMIN_ACTIONS = ("upload", "photos_save", "teks_save", "proyek_save", "proyek_order", "devlog_save", "video_save", "video_delete", "video_order", "resolve_video", "status_set", "status_heartbeat")
 
 
 def gh(method, path, body=None):
@@ -839,7 +839,7 @@ def read_status():
             v = {}
         ts = str(v.get("updatedAt") or "")
         online = bool(v.get("online"))
-        if k == "owner" and ts:
+        if k in ("admin", "owner") and ts:
             try:
                 dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
                 if (datetime.now(timezone.utc) - dt).total_seconds() > OWNER_HEARTBEAT_TTL:
@@ -851,17 +851,27 @@ def read_status():
 
 
 def do_status_heartbeat(payload, role):
-    if role != "pemilik":
-        raise ApiError(403, "Hanya pemilik")
+    if role not in ("admin", "pemilik"):
+        raise ApiError(403, "Tidak diizinkan")
+    who = "owner" if role == "pemilik" else "admin"
     data = read_json(STATUS_PATH, {})
     if not isinstance(data, dict):
         data = {}
-    if not isinstance(data.get("owner"), dict):
-        data["owner"] = {}
-    data["owner"]["online"] = True
-    data["owner"]["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    commit("Status: pemilik heartbeat", {STATUS_PATH: dump(data)}, [], None)
-    return {"ok": True, "status": {"owner": data["owner"]}}
+    if not isinstance(data.get(who), dict):
+        data[who] = {}
+    now = datetime.now(timezone.utc)
+    prev_ts = str(data[who].get("updatedAt") or "")
+    if data[who].get("online") and prev_ts:
+        try:
+            prev_dt = datetime.fromisoformat(prev_ts.replace("Z", "+00:00"))
+            if (now - prev_dt).total_seconds() < 30:
+                return {"ok": True, "throttled": True, "status": {who: data[who]}}
+        except Exception:
+            pass
+    data[who]["online"] = True
+    data[who]["updatedAt"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    commit("Status: %s heartbeat" % who, {STATUS_PATH: dump(data)}, [], None)
+    return {"ok": True, "status": {who: data[who]}}
 
 
 def do_status_set(payload, role):

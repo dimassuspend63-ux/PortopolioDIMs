@@ -169,9 +169,9 @@
 
       <section class="card" id="statusCard">
         <h2>Status Ketersediaan</h2>
-        <p class="sub" style="margin:0 0 10px">Status publik hanya menampilkan Admin. Status Pemilik otomatis (heartbeat ~45 detik), offline jika >2 menit tidak aktif. Hanya terlihat di panel.</p>
+        <p class="sub" style="margin:0 0 10px">Status Admin & Pemilik berjalan otomatis (heartbeat ~45 detik, offline jika >2 menit tidak aktif). Hanya status Admin yang tampil di website publik.</p>
         <div class="status-row">
-          <label class="chk" for="s_admin"><input type="checkbox" id="s_admin"> Admin Online</label>
+          <span class="sub" style="margin:0">Status Admin (publik):</span>
           <span class="status-badge" id="adminStatusBadge">Admin Offline</span>
         </div>
         <div class="status-row pemilik-only" id="ownerStatusRow">
@@ -377,6 +377,6 @@
   </div>
   <script defer src="/js/rimba.js?v=3"></script>
   <script defer src="/js/sidebar.js?v=2"></script>
-  <script defer src="/js/admin.js?v=21"></script>
+  <script defer src="/js/admin.js?v=22"></script>
 </body>
 </html>

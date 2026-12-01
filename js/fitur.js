@@ -17,20 +17,33 @@
   if (log && C.changelog) log.innerHTML = C.changelog.map(c =>
     '<div class="log-item"><strong>' + c.v + '</strong><span>' + c.info + '</span></div>').join('');
 
-  const pal = [['Indigo', '#6366f1', '#ec4899'], ['Cyan', '#06b6d4', '#22c55e'], ['Jingga', '#f97316', '#ef4444'], ['Ungu', '#a855f7', '#6366f1']];
+  // Pilihan aksen cyber RGB - jelas dan kontras di dark mode
+  const pal = [
+    ['RGB Cyber', '#00f5ff', '#ff007f', '#8b5cf6', '#00ff88'],
+    ['Neon Cyan', '#00f5ff', '#00b8ff', '#8b5cf6', '#00ff88'],
+    ['Magenta Pulse', '#ff007f', '#ff4da6', '#8b5cf6', '#00f5ff'],
+    ['Violet Matrix', '#8b5cf6', '#6366f1', '#ff007f', '#00ff88'],
+    ['Toxic Green', '#00ff88', '#00f5ff', '#8b5cf6', '#b4ff00']
+  ];
   const accBtn = $('accentToggle'), accLabel = $('accentLabel');
   let ai = 0;
   try { ai = parseInt(localStorage.getItem('accent') || '0', 10) % pal.length; } catch (e) {}
+  if (!Number.isFinite(ai) || ai < 0) ai = 0;
   const applyAccent = () => {
     const p = pal[ai];
-    document.documentElement.style.setProperty('--accent', p[1]);
-    document.documentElement.style.setProperty('--accent-2', p[2]);
+    const r = document.documentElement;
+    r.style.setProperty('--accent', p[1]);
+    r.style.setProperty('--accent-2', p[2]);
+    r.style.setProperty('--accent-3', p[3]);
+    r.style.setProperty('--accent-4', p[4]);
+    r.style.setProperty('--rgb-gradient', 'linear-gradient(135deg, ' + p[1] + ', ' + p[3] + ', ' + p[2] + ')');
     if (accLabel) accLabel.textContent = 'Warna: ' + p[0];
+    if (accBtn) accBtn.title = 'Ganti warna aksen (' + p[0] + ')';
   };
   applyAccent();
   if (accBtn) accBtn.addEventListener('click', () => {
     ai = (ai + 1) % pal.length; applyAccent();
-    try { localStorage.setItem('accent', ai); } catch (e) {}
+    try { localStorage.setItem('accent', String(ai)); } catch (e) {}
   });
 
   const box = $('detail');
@@ -84,7 +97,6 @@
   }
 })();
 
-
 // === KALKULATOR ESTIMASI JASA & BOOKING 15 MENIT (TERHUBUNG KE BOT TELEGRAM) ===
 (function () {
   const typeEl = document.getElementById("calcType");
@@ -92,19 +104,12 @@
   const addonEls = document.querySelectorAll(".calc-addon");
   const totalEl = document.getElementById("calcTotalText");
   const orderBtn = document.getElementById("calcOrderBtn");
-
-  function getBotUsername() {
-    return (window.DMS_TELEGRAM_BOT || "").replace(/^@/, "").trim();
-  }
-
+  function getBotUsername() { return (window.DMS_TELEGRAM_BOT || "").replace(/^@/, "").trim(); }
   function buildTelegramUrl(startPayload, fallbackText) {
     const botUser = getBotUsername();
-    if (botUser) {
-      return `https://t.me/${botUser}?start=${encodeURIComponent(startPayload)}`;
-    }
+    if (botUser) return `https://t.me/${botUser}?start=${encodeURIComponent(startPayload)}`;
     return `https://t.me/${(window.SITE && window.SITE.telegram) || "DMsDev"}?text=${encodeURIComponent(fallbackText)}`;
   }
-
   function updateEstimate() {
     if (!typeEl || !totalEl || !orderBtn) return;
     const base = parseInt(typeEl.value || "0", 10);
@@ -112,93 +117,31 @@
     const pkgCode = pkgCodeMap[String(base)] || "pf";
     const typeName = typeEl.options[typeEl.selectedIndex]?.dataset?.name || "Website";
     const extraPages = Math.max(0, parseInt(pagesEl?.value || "0", 10));
-
-    let addonsTotal = 0;
-    const pickedAddons = [];
-    const addonCodes = [];
-
-    addonEls.forEach((cb, idx) => {
-      if (cb.checked) {
-        addonsTotal += parseInt(cb.value || "0", 10);
-        pickedAddons.push(cb.dataset.label);
-        addonCodes.push("a" + (idx + 1));
-      }
-    });
-
+    let addonsTotal = 0; const pickedAddons = []; const addonCodes = [];
+    addonEls.forEach((cb, idx) => { if (cb.checked) { addonsTotal += parseInt(cb.value || "0", 10); pickedAddons.push(cb.dataset.label); addonCodes.push("a" + (idx + 1)); } });
     const total = base + extraPages * 20000 + addonsTotal;
     const formatted = "Rp " + total.toLocaleString("id-ID");
     totalEl.textContent = formatted;
-
-    // Payload ringkas (maks 64 karakter) untuk dibaca otomatis oleh Bot Telegram
     const addonPart = addonCodes.length ? addonCodes.join("") : "none";
     const payload = `ord_${pkgCode}_p${extraPages}_${addonPart}`;
-
-    const fallbackMsg =
-      `Halo Dimas (DMSdev), saya tertarik pesan jasa web:
-` +
-      `• Paket: ${typeName}
-` +
-      `• Tambahan Halaman: ${extraPages}
-` +
-      `• Fitur Tambahan: ${pickedAddons.length ? pickedAddons.join(", ") : "Standar"}
-` +
-      `• Estimasi Awal: ${formatted}`;
-
+    const fallbackMsg = `Halo Dimas (DMSdev), saya tertarik pesan jasa web:\n• Paket: ${typeName}\n• Tambahan Halaman: ${extraPages}\n• Fitur Tambahan: ${pickedAddons.length ? pickedAddons.join(", ") : "Standar"}\n• Estimasi Awal: ${formatted}`;
     orderBtn.href = buildTelegramUrl(payload, fallbackMsg);
   }
-
-  if (typeEl) {
-    typeEl.addEventListener("change", updateEstimate);
-    if (pagesEl) pagesEl.addEventListener("input", updateEstimate);
-    addonEls.forEach((cb) => cb.addEventListener("change", updateEstimate));
-    updateEstimate();
-  }
-
-  const bookDate = document.getElementById("bookDate");
-  const bookTime = document.getElementById("bookTime");
-  const bookTopic = document.getElementById("bookTopic");
-  const bookBtn = document.getElementById("bookNowBtn");
-
-  if (bookDate && !bookDate.value) {
-    const tomorrow = new Date(Date.now() + 86400000);
-    bookDate.value = tomorrow.toISOString().split("T")[0];
-  }
-
+  if (typeEl) { typeEl.addEventListener("change", updateEstimate); if (pagesEl) pagesEl.addEventListener("input", updateEstimate); addonEls.forEach((cb) => cb.addEventListener("change", updateEstimate)); updateEstimate(); }
+  const bookDate = document.getElementById("bookDate"); const bookTime = document.getElementById("bookTime"); const bookTopic = document.getElementById("bookTopic"); const bookBtn = document.getElementById("bookNowBtn");
+  if (bookDate && !bookDate.value) { const tomorrow = new Date(Date.now() + 86400000); bookDate.value = tomorrow.toISOString().split("T")[0]; }
   function updateBookingLink() {
     if (!bookBtn) return;
-    const d = bookDate?.value || "fleksibel";
-    const t = bookTime?.value || "19:30 WIB";
-    const tCode = t.replace(/[^0-9]/g, "") || "1930";
-    const topic = bookTopic?.value || "Pembuatan Website";
+    const d = bookDate?.value || "fleksibel"; const t = bookTime?.value || "19:30 WIB";
+    const tCode = t.replace(/[^0-9]/g, "") || "1930"; const topic = bookTopic?.value || "Pembuatan Website";
     const topicCode = topic.toLowerCase().includes("game") ? "game" : (topic.toLowerCase().includes("rekrut") ? "chat" : "web");
-
     const payload = `book_${d}_${tCode}_${topicCode}`;
-    const fallbackText =
-      `Halo Dimas, saya ingin booking sesi diskusi 15 menit:
-` +
-      `• Tanggal: ${d}
-` +
-      `• Jam: ${t}
-` +
-      `• Topik: ${topic}`;
-
+    const fallbackText = `Halo Dimas, saya ingin booking sesi diskusi 15 menit:\n• Tanggal: ${d}\n• Jam: ${t}\n• Topik: ${topic}`;
     bookBtn.href = buildTelegramUrl(payload, fallbackText);
   }
-
-  if (bookBtn) {
-    [bookDate, bookTime, bookTopic].forEach((el) => el && el.addEventListener("change", updateBookingLink));
-    updateBookingLink();
-  }
-
-  // Arahkan tombol "Pesan via Telegram" di kartu layanan ke bot jika bot sudah diatur
+  if (bookBtn) { [bookDate, bookTime, bookTopic].forEach((el) => el && el.addEventListener("change", updateBookingLink)); updateBookingLink(); }
   const botUser = getBotUsername();
-  if (botUser) {
-    document.querySelectorAll('a[href="https://t.me/DMsDev"]').forEach((a) => {
-      if (a.textContent.toLowerCase().includes("pesan")) {
-        a.href = `https://t.me/${botUser}?start=jasa`;
-      }
-    });
-  }
+  if (botUser) { document.querySelectorAll('a[href="https://t.me/DMsDev"]').forEach((a) => { if (a.textContent.toLowerCase().includes("pesan")) a.href = `https://t.me/${botUser}?start=jasa`; }); }
 })();
 
 // === PELACAKAN KLIK & KONVERSI ===
@@ -208,15 +151,11 @@
     if (!link) return;
     const href = link.getAttribute("href") || "";
     const label = (link.innerText || link.id || "cta").trim().slice(0, 40);
-
     let eventName = "";
     if (href.includes("rimbaangker.apk")) eventName = "download_rimba_apk";
     else if (href.includes("scratch.mit.edu")) eventName = "play_scratch_game";
     else if (href.includes("sociabuzz.com")) eventName = "click_sociabuzz";
     else if (href.includes("t.me/DMsDev")) eventName = "click_telegram_cta";
-
-    if (eventName) {
-      if (typeof window.va === "function") window.va("event", { name: eventName, label });
-    }
+    if (eventName && typeof window.va === "function") window.va("event", { name: eventName, label });
   });
 })();

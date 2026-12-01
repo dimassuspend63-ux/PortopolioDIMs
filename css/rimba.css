@@ -1,172 +1,134 @@
-/* Tema "Hutan Rimba": malam di hutan, panel kaca cair, cahaya lentera */
-body.rimba { --bg:#04100c; --accent:#ffb547; --accent-2:#7fe0a8; --text:#eaf6ee; --muted:#a9c7b6;
-  background:radial-gradient(120% 70% at 75% 0%,#1d5a45 0%,#0b2a20 40%,#04100c 75%) fixed; }
-body.rimba .bg-video, body.rimba .bg-overlay, body.rimba .cursor-glow { display:none; }
+/* Compat tema rimba -> cyber RGB. Dipertahankan agar class lama tidak merusak halaman. */
 
-.hutan { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
-.hutan canvas { position:absolute; inset:0; width:100%; height:100%; }
-.hutan .bulan { position:absolute; top:9%; right:11%; width:74px; height:74px; border-radius:50%;
-  background:radial-gradient(circle at 38% 35%,#fffbe8,#e9dfae 60%,#c9c08a);
-  box-shadow:0 0 40px 12px rgba(255,235,170,.28),0 0 120px 50px rgba(160,230,190,.14); animation:napas 7s ease-in-out infinite; }
-.hutan svg { position:absolute; left:-8%; bottom:0; width:116%; transform:translateY(var(--y,0)); }
-.hutan .l1 { height:62vh; fill:#124032; opacity:.75; }
-.hutan .l2 { height:46vh; fill:#092a20; }
-.hutan .l3 { height:28vh; fill:#03120d; }
-.hutan .l1 g, .hutan .l2 g { transform-origin:50% 100%; animation:angin 9s ease-in-out infinite; }
-.hutan .l2 g { animation-duration:7s; animation-delay:-3s; }
-.hutan .kabut { position:absolute; left:-60%; width:220%; height:26vh; filter:blur(26px); border-radius:50%;
-  background:radial-gradient(closest-side,rgba(190,235,215,.20),transparent); animation:kabut 22s ease-in-out infinite alternate; }
-.hutan .kabut.a { bottom:16vh; } .hutan .kabut.b { bottom:2vh; animation-duration:31s; animation-direction:alternate-reverse; }
+/* Cyber background - harus fixed agar tidak makan ruang dokumen */
+.cyber-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.cyber-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cyber-bg .cyber-orb { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .45; animation: orbFloat 14s ease-in-out infinite; }
+.cyber-bg .cyber-orb.a { width: 280px; height: 280px; top: 8%; left: -40px; background: radial-gradient(circle, rgba(0,245,255,.16), transparent 70%); }
+.cyber-bg .cyber-orb.b { width: 240px; height: 240px; top: 55%; right: -30px; background: radial-gradient(circle, rgba(255,0,127,.12), transparent 70%); animation-delay: -5s; }
+.cyber-bg .cyber-orb.c { width: 200px; height: 200px; bottom: 8%; left: 35%; background: radial-gradient(circle, rgba(139,92,246,.12), transparent 70%); animation-delay: -9s; }
+@keyframes orbFloat { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(0,-18px,0) scale(1.04); } }
+body.lite-mode .cyber-bg canvas, body.lite-mode .cyber-bg .cyber-orb { display: none !important; }
 
-/* kaca cair */
-body.rimba .glass-card, body.rimba .liquid-nav, body.rimba .control-pill, body.rimba .btn-glass {
-  background:linear-gradient(135deg,rgba(210,255,230,.13),rgba(210,255,230,.03) 45%,rgba(255,181,71,.07));
-  border:1px solid rgba(220,255,235,.2); backdrop-filter:blur(16px) saturate(160%); -webkit-backdrop-filter:blur(16px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -12px 24px rgba(0,0,0,.18),0 14px 34px rgba(0,0,0,.35); }
-body.rimba .liquid-pill { background:linear-gradient(135deg,rgba(255,181,71,.55),rgba(255,181,71,.18)); box-shadow:0 0 18px rgba(255,181,71,.45); }
-
-body.rimba .hero h1 { font-family:"Noto Serif",Georgia,serif; font-size:clamp(2.6rem,11vw,4.6rem); line-height:1.08; letter-spacing:-.02em; }
-body.rimba .hero .gradient-text { background:linear-gradient(100deg,#ffb547,#fff1c4 40%,#ffb547 60%,#ff8a3d); background-size:250% 100%;
-  -webkit-background-clip:text; background-clip:text; color:transparent; animation:alir 5s linear infinite; }
-body.rimba .glass-badge { display:none; }
-body.rimba .typing-line { color:#7fe0a8; }
-body.rimba .hero-brand-logo { animation:melayang 6s ease-in-out infinite; filter:drop-shadow(0 0 22px rgba(255,181,71,.45)); }
-body.rimba .btn-primary { background:linear-gradient(120deg,#ffcf6e,#ff9d3c); color:#221202; border:0; position:relative; overflow:hidden; animation:lentera 3.2s ease-in-out infinite; }
-body.rimba .btn-primary::after { content:""; position:absolute; inset:0; left:-60%; width:40%; transform:skewX(-20deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent); animation:kilap 3.6s ease-in-out infinite; opacity:1; }
-body.rimba .hero > * { animation-fill-mode:backwards; }
-body.rimba .hero > h1, body.rimba .hero > .typing-line, body.rimba .hero > .hero-desc, body.rimba .hero > .hero-actions, body.rimba .hero > .availability-badge { animation:muncul .9s cubic-bezier(.2,.8,.2,1) backwards; }
-body.rimba .hero > h1 { animation-delay:.1s; } body.rimba .hero > .typing-line { animation-delay:.22s; }
-body.rimba .hero > .hero-desc { animation-delay:.34s; } body.rimba .hero > .hero-actions { animation-delay:.46s; }
-
-/* kartu jalur: cahaya mengelilingi tepi, kartu game paling besar */
-body.rimba .hub-card { position:relative; overflow:hidden; border-radius:28px 10px 28px 10px; }
-body.rimba .hub-card:nth-child(even) { border-radius:10px 28px 10px 28px; }
-body.rimba .hub-card::before { content:""; position:absolute; top:-60%; left:-40%; width:45%; height:220%; transform:rotate(22deg);
-  background:linear-gradient(90deg,transparent,rgba(220,255,235,.17),transparent); animation:sapu 6.5s ease-in-out infinite; pointer-events:none; }
-body.rimba .hub-card:nth-child(2)::before { animation-delay:1.2s; } body.rimba .hub-card:nth-child(3)::before { animation-delay:2.4s; } body.rimba .hub-card:nth-child(4)::before { animation-delay:3.6s; }
-body.rimba .hub-card:last-child { grid-column:1/-1; min-height:190px; display:flex; flex-direction:column; justify-content:flex-end;
-  background:linear-gradient(0deg,rgba(3,18,13,.92),rgba(3,18,13,.15)),url(../assets/foto/icon.rimba.jpg) center 28%/cover; border-color:rgba(255,181,71,.5); }
-body.rimba .card-cat { color:#ffb547; }
-body.rimba .glass-card:active, body.rimba .btn-glass:active, body.rimba .btn-primary:active { transform:scale(.96); }
-
-@keyframes napas { 50% { transform:scale(1.07); } }
-@keyframes angin { 50% { transform:skewX(.9deg); } }
-@keyframes kabut { to { transform:translateX(26%); } }
-@keyframes alir { to { background-position:-250% 0; } }
-@keyframes melayang { 50% { transform:translateY(-9px) rotate(2deg); } }
-@keyframes lentera { 0%,100% { box-shadow:0 0 18px rgba(255,166,60,.45); } 50% { box-shadow:0 0 38px rgba(255,166,60,.85); } }
-@keyframes kilap { 0%,55% { left:-60%; } 100% { left:160%; } }
-@keyframes sapu { 0%,55% { left:-60%; } 100% { left:150%; } }
-@keyframes muncul { from { opacity:0; transform:translateY(26px); filter:blur(8px); } }
-
-body.lite-mode .hutan canvas, body.lite-mode .hutan .kabut { display:none; }
-body.lite-mode.rimba *, body.lite-mode.rimba *::before, body.lite-mode.rimba *::after { animation:none !important; backdrop-filter:none !important; }
-@media (prefers-reduced-motion:reduce) { body.rimba *, body.rimba *::before, body.rimba *::after { animation:none !important; } }
-
-/* logo menyatu */
-body.rimba .hero-brand-logo { width:190px; height:190px; max-width:none; object-fit:cover; border:0; border-radius:50%; mix-blend-mode:screen;
-  -webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent 99%); mask-image:radial-gradient(closest-side,#000 68%,transparent 99%); box-shadow:none; background:none; filter:brightness(1.15) saturate(1.2); }
-body.rimba .hero { position:relative; }
-body.rimba .hero::before { content:""; position:absolute; top:18px; left:50%; width:210px; height:210px; margin-left:-105px; border-radius:50%; pointer-events:none;
-  background:conic-gradient(from 0deg,transparent,rgba(255,181,71,.8),transparent 30%,transparent 55%,rgba(127,224,168,.7),transparent 80%);
-  -webkit-mask:radial-gradient(closest-side,transparent 95%,#000 96%); mask:radial-gradient(closest-side,transparent 95%,#000 96%); animation:putar 7s linear infinite; }
-
-/* lentera sentuhan: hanya menggelapkan hutan, teks tetap terang */
-.hutan .lentera { position:absolute; inset:0; background:radial-gradient(circle 250px at var(--lx,50%) var(--ly,70%),rgba(255,170,60,.26),rgba(255,150,40,.07) 40%,rgba(0,5,3,.66) 100%); }
-
-/* penghuni hutan */
-.hutan .mata { position:absolute; width:30px; height:8px; opacity:0; transition:opacity .4s; }
-.hutan .mata::before, .hutan .mata::after { content:""; position:absolute; top:0; width:9px; height:6px; border-radius:50%; background:#ff5a36; box-shadow:0 0 10px 3px rgba(255,70,30,.75); animation:kedip 5s infinite; }
-.hutan .mata::before { left:0; transform-origin:center; } .hutan .mata::after { right:0; }
-.hutan .mata.lihat { opacity:1; }
-.hutan .kelelawar { position:absolute; left:-60px; width:44px; height:18px; background:#010805; animation:terbang 13s linear infinite;
-  clip-path:polygon(0 15%,22% 30%,38% 12%,44% 35%,50% 25%,56% 35%,62% 12%,78% 30%,100% 15%,86% 75%,70% 60%,58% 85%,50% 68%,42% 85%,30% 60%,14% 75%); }
-.hutan .kelelawar i { display:none; }
-
-/* pembuka sinematik */
-.pembuka { position:fixed; inset:0; z-index:2000; display:grid; place-items:center; background:#020906; overflow:hidden; animation:tirai .9s 2s ease forwards; }
-.pembuka b { font:700 clamp(3rem,16vw,6rem)/1 "Noto Serif",Georgia,serif; color:#ffe2a8; text-shadow:0 0 30px rgba(255,170,60,.9); z-index:1; animation:nama 1.8s ease both; }
-.pembuka span { position:absolute; top:-10%; bottom:-10%; width:90%; filter:blur(30px); background:radial-gradient(closest-side,rgba(170,220,200,.42),transparent); animation:sibak 2.2s .5s ease-in forwards; }
-.pembuka span:first-of-type { left:-5%; --ke:-110%; } .pembuka span:last-of-type { right:-5%; --ke:110%; }
-
-@keyframes putar { to { transform:rotate(360deg); } }
-@keyframes kedip { 0%,46%,52%,100% { transform:scaleY(1); } 49% { transform:scaleY(.08); } }
-@keyframes terbang { 0% { transform:translate(0,0) scaleY(1); } 4% { transform:translate(10vw,-18px) scaleY(.45); } 8% { transform:translate(30vw,6px) scaleY(1); } 12% { transform:translate(50vw,-26px) scaleY(.45); } 16% { transform:translate(70vw,-4px) scaleY(1); } 20% { transform:translate(90vw,-34px) scaleY(.45); } 26%,100% { transform:translate(130vw,-20px); } }
-@keyframes nama { from { opacity:0; letter-spacing:.25em; filter:blur(14px); } to { opacity:1; letter-spacing:0; filter:blur(0); } }
-@keyframes sibak { to { transform:translateX(var(--ke)); opacity:0; } }
-@keyframes tirai { to { opacity:0; visibility:hidden; } }
-body.lite-mode .hutan .lentera, body.lite-mode .hutan .mata, body.lite-mode .hutan .kelelawar, body.lite-mode .pembuka { display:none; }
-@media (prefers-reduced-motion:reduce) { .hutan .kelelawar, .pembuka { display:none; } }
-
-/* tombol warna lama tidak berlaku di tema ini */
-body.rimba #accentToggle { display:none; }
-body.rimba main h1, body.rimba main h2 { font-family:"Noto Serif",Georgia,serif; }
-body.rimba .monetize-box { border-color:rgba(255,181,71,.4) !important; background:linear-gradient(145deg,rgba(255,181,71,.12),rgba(127,224,168,.05)) !important; }
-body.rimba .devlog-tag { color:#ffb547; border-color:rgba(255,181,71,.5); background:rgba(255,181,71,.12); }
-
-/* panel /admin dan /pemilik: suasana sama, tetap nyaman dipakai bekerja */
-body.rimba.panel { --card:rgba(14,40,31,.62); --line:rgba(220,255,235,.2); --txt:#eaf6ee; --mut:#a9c7b6; --acc:#ffb547; color:var(--txt); }
-body.rimba.panel main { position:relative; }
-body.rimba.panel h1, body.rimba.panel h2 { font-family:"Noto Serif",Georgia,serif; }
-body.rimba.panel h1 { color:#ffe2a8; text-shadow:0 0 24px rgba(255,170,60,.55); font-size:1.9rem; }
-body.rimba.panel .card { backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%); border-radius:24px 10px 24px 10px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px rgba(0,0,0,.35); animation:muncul .6s cubic-bezier(.2,.8,.2,1) backwards; }
-body.rimba.panel button:not(.ghost):not(.danger) { background:linear-gradient(120deg,#ffcf6e,#ff9d3c); color:#221202; }
-body.rimba.panel .tabs button:not(.on):not(.ghost) { background:rgba(210,255,230,.08); color:var(--mut); }
-body.rimba.panel button { transition:transform .15s, box-shadow .2s; }
-body.rimba.panel button:active:not(:disabled) { transform:scale(.95); }
-body.rimba.panel .tabs button.on { box-shadow:0 0 18px rgba(255,170,60,.55); }
-body.rimba.panel input:not([type=checkbox]), body.rimba.panel textarea, body.rimba.panel select, body.rimba.panel .item { background-color:rgba(2,16,11,.7); }
-body.rimba.panel input:focus-visible, body.rimba.panel textarea:focus-visible, body.rimba.panel select:focus-visible, body.rimba.panel button:focus-visible { outline:2px solid #ffb547; outline-offset:2px; }
-body.rimba.panel a, body.rimba.panel h3.pg, body.rimba.panel #panduanIsi h3 { color:#7fe0a8; }
-body.rimba.panel #prevDock { background:#0b241b; }
-
-body.rimba.panel .hutan { opacity:.6; }
-
-/* ---- v2: malam lebih gelap ---- */
-html.rimba-html { background:#010503; color-scheme:dark; }
-body.rimba { background:transparent; --text:#d9e8df; --muted:#8fae9d; }
-.hutan { bottom:auto; height:100vh; height:100lvh; background:radial-gradient(110% 60% at 78% 0%,#0c2a21 0%,#051610 42%,#010503 78%); }
-.hutan .bulan { width:48px; height:48px; opacity:.55; box-shadow:0 0 26px 8px rgba(255,235,170,.14),0 0 80px 30px rgba(120,200,160,.07); }
-.hutan .l1 { fill:#0a251c; opacity:.7; } .hutan .l2 { fill:#05160f; } .hutan .l3 { fill:#010805; }
-.hutan .kabut { opacity:.45; }
-.hutan .lentera { background:radial-gradient(circle 210px at var(--lx,50%) var(--ly,70%),rgba(255,160,50,.15),rgba(255,140,30,.04) 45%,rgba(0,2,1,.6) 100%); }
-body.rimba .glass-card, body.rimba .liquid-nav, body.rimba .control-pill, body.rimba .btn-glass {
-  background:linear-gradient(135deg,rgba(190,255,220,.07),rgba(4,18,12,.42) 45%,rgba(255,181,71,.04));
-  border-color:rgba(200,255,225,.13); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -12px 24px rgba(0,0,0,.22),0 14px 34px rgba(0,0,0,.45); }
-body.rimba .btn-primary { background:linear-gradient(120deg,#e0a64a,#c9742a); animation-name:lentera2; }
-body.rimba .btn-primary::after { opacity:.55; }
-@keyframes lentera2 { 0%,100% { box-shadow:0 0 12px rgba(230,140,50,.3); } 50% { box-shadow:0 0 24px rgba(230,140,50,.5); } }
-
-/* ---- panel: sidebar kaca ala menu pengaturan ---- */
-body.rimba.panel { --card:rgba(6,24,17,.66); --line:rgba(200,255,225,.13); --txt:#d9e8df; --mut:#8fae9d; --acc:#d9943c; }
-body.rimba.panel h1 { color:#ecd2a0; text-shadow:0 0 18px rgba(230,150,60,.3); }
-body.rimba.panel button:not(.ghost):not(.danger) { background:linear-gradient(120deg,#e0a64a,#c9742a); }
-body.rimba.panel .hutan { opacity:1; }
-.menubar { position:sticky; top:8px; z-index:6; display:flex; align-items:center; gap:12px; margin:0 0 12px; }
-body.rimba.panel .menubar button { display:flex; align-items:center; gap:10px; background:rgba(8,30,21,.8); color:var(--txt); border:1px solid var(--line); border-radius:999px; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
-.tirai { position:fixed; inset:0; z-index:29; background:rgba(0,3,2,.55); opacity:0; visibility:hidden; transition:.25s; }
-body.rimba.panel .tabs { position:fixed; z-index:30; top:10px; bottom:10px; left:10px; width:min(300px,82vw); margin:0; padding:14px; display:flex; flex-direction:column; flex-wrap:nowrap; gap:4px; overflow-y:auto;
-  background:linear-gradient(160deg,rgba(30,70,52,.55),rgba(3,14,9,.82)); border:1px solid rgba(200,255,225,.16); border-radius:28px;
-  backdrop-filter:blur(26px) saturate(170%); -webkit-backdrop-filter:blur(26px) saturate(170%); box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 60px rgba(0,0,0,.6);
-  transform:translateX(-115%); visibility:hidden; transition:transform .38s cubic-bezier(.2,.9,.25,1), visibility .38s; }
-body.menu-buka .tirai { opacity:1; visibility:visible; }
-body.rimba.panel.menu-buka .tabs { transform:none; visibility:visible; }
-.tabs .judul { font:700 1.35rem "Noto Serif",Georgia,serif; color:#ecd2a0; padding:6px 10px 12px; }
-body.rimba.panel .tabs button { flex:0 0 auto; display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:9px 10px; text-align:left; border:1px solid transparent; border-radius:16px; background:transparent; color:var(--txt); box-shadow:none; }
-body.rimba.panel .tabs button::before { content:"•"; display:grid; place-items:center; width:36px; height:36px; border-radius:12px; background:rgba(200,255,225,.09); font-size:1.05rem; }
-body.rimba.panel .tabs button::after { content:"›"; margin-left:auto; color:var(--mut); font-size:1.4rem; line-height:1; }
-body.rimba.panel .tabs button.on { background:rgba(230,150,60,.16); border-color:rgba(230,165,80,.45); color:#ffe0ac; }
-body.rimba.panel .tabs #tabFoto::before { content:"🖼️"; } body.rimba.panel .tabs #tabTeks::before { content:"✏️"; }
-body.rimba.panel .tabs #tabLink::before { content:"🔗"; } body.rimba.panel .tabs #tabSeo::before { content:"🔍"; }
-body.rimba.panel .tabs #tabProyek::before { content:"📁"; } body.rimba.panel .tabs #tabDevlog::before { content:"📝"; }
-body.rimba.panel .tabs #tabMaint::before { content:"🔧"; } body.rimba.panel .tabs #tabPanduan::before { content:"📖"; }
-body.rimba.panel .tabs #btnLogout { margin-top:auto; color:#ff9c8f; } body.rimba.panel .tabs #btnLogout::before { content:"🚪"; } body.rimba.panel .tabs #btnLogout::after { content:none; }
-body.rimba.panel .tabs button.pemilik { display:flex; } body.rimba.panel.biasa .tabs button.pemilik { display:none !important; }
-@media (min-width:1100px) {
-  .menubar, .tirai { display:none; }
-  body.rimba.panel.in-panel .tabs { transform:none; visibility:visible; }
-  body.rimba.panel.in-panel main { margin-left:max(330px,calc(50% - 380px)); }
+body.rimba {
+  --bg: #050508;
+  --bg-2: #0a0a0f;
+  --glass: rgba(10, 12, 20, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --text: #f2f6ff;
+  --muted: #9aa3b8;
+  --accent: #00f5ff;
+  --accent-2: #ff007f;
+  --accent-3: #8b5cf6;
+  --accent-4: #00ff88;
+  background: var(--bg);
+  color: var(--text);
 }
-body.rimba.panel:not(.in-panel) .tabs { visibility:hidden; transform:translateX(-115%); }
+
+/* Sembunyikan artefak hutan lama jika masih ada di cache DOM */
+body.rimba .hutan, body.rimba .pembuka, body.rimba .daun, body.rimba .kabut-rimba { display: none !important; }
+body.rimba .bg-video { opacity: 0.12; }
+body.rimba .bg-overlay { background: radial-gradient(circle at top, rgba(5,5,8,.4), rgba(5,5,8,.92) 80%); }
+
+/* Kartu dan nav tetap dalam bahasa visual cyber */
+body.rimba .glass-card,
+body.rimba .liquid-nav,
+body.rimba .control-pill,
+body.rimba .btn-glass {
+  background: linear-gradient(160deg, rgba(14,16,26,.72), rgba(8,10,18,.62));
+  border-color: rgba(255,255,255,0.1);
+  color: var(--text);
+}
+body.rimba .liquid-pill {
+  background: linear-gradient(135deg, rgba(0,245,255,.22), rgba(139,92,246,.18), rgba(255,0,127,.18));
+  border-color: rgba(0,245,255,.35);
+  box-shadow: 0 0 18px rgba(0,245,255,.18);
+}
+body.rimba .glass-badge, body.rimba .tag {
+  background: rgba(0,245,255,.07);
+  border-color: rgba(0,245,255,.22);
+  color: #8ffcff;
+}
+body.rimba .gradient-text {
+  background: linear-gradient(135deg, var(--accent), #b4fffb 20%, var(--accent-3) 45%, var(--accent-2) 75%, var(--accent));
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+body.rimba .btn-primary {
+  background: linear-gradient(135deg, rgba(0,245,255,.18), rgba(139,92,246,.22), rgba(255,0,127,.18));
+  border-color: rgba(0,245,255,.35);
+  color: #fff;
+}
+body.rimba .btn-primary::after { opacity: .55; }
+body.rimba .hero-brand-logo {
+  width: 190px; height: auto; border-radius: 24px;
+  border: 1px solid rgba(0,245,255,.28);
+  box-shadow: 0 0 30px rgba(0,245,255,.12), 0 10px 30px rgba(0,0,0,.3);
+  filter: none; mix-blend-mode: normal;
+  -webkit-mask-image: none; mask-image: none;
+}
+body.rimba .hero::before { display: none !important; }
+body.rimba .availability-badge {
+  color: #a8ffd4; background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.3);
+}
+body.rimba .card-cat, body.rimba .card-link { color: var(--accent); }
+body.rimba .devlog-tag { color: var(--accent); border-color: rgba(0,245,255,.28); background: rgba(0,245,255,.1); }
+body.rimba .monetize-box {
+  border-color: rgba(0,245,255,.2) !important;
+  background: linear-gradient(145deg, rgba(0,245,255,.05), rgba(139,92,246,.04)) !important;
+}
+body.rimba #accentToggle { display: inline-flex; }
+
+/* Panel admin */
+body.rimba.panel {
+  --bg: #050508; --card: rgba(10, 14, 22, 0.72); --line: rgba(255,255,255,.12);
+  --txt: #f2f6ff; --mut: #9aa3b8; --acc: #00f5ff;
+  background: var(--bg); color: var(--txt);
+}
+body.rimba.panel h1 { color: #f4f8ff; text-shadow: 0 0 18px rgba(0,245,255,.18); }
+body.rimba.panel .card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+}
+body.rimba.panel button:not(.ghost):not(.danger) {
+  background: linear-gradient(135deg, rgba(0,245,255,.2), rgba(139,92,246,.22));
+  border: 1px solid rgba(0,245,255,.35); color: #fff;
+}
+body.rimba.panel .tabs button:not(.on):not(.ghost):not(.danger) {
+  background: rgba(255,255,255,.03); color: var(--mut); border: 1px solid rgba(255,255,255,.08);
+}
+body.rimba.panel .tabs button.on {
+  background: linear-gradient(135deg, rgba(0,245,255,.2), rgba(139,92,246,.18));
+  border-color: rgba(0,245,255,.4); color: #fff; box-shadow: 0 0 16px rgba(0,245,255,.1);
+}
+body.rimba.panel input:not([type=checkbox]), body.rimba.panel textarea, body.rimba.panel select, body.rimba.panel .item {
+  background: rgba(5,7,12,.75); border-color: rgba(255,255,255,.12); color: var(--txt);
+}
+body.rimba.panel input:focus-visible, body.rimba.panel textarea:focus-visible, body.rimba.panel select:focus-visible, body.rimba.panel button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+body.rimba.panel a, body.rimba.panel h3.pg, body.rimba.panel #panduanIsi h3 { color: var(--accent); }
+body.rimba.panel #prevDock { background: rgba(10,14,22,.92); border-color: rgba(255,255,255,.12); }
+body.rimba.panel .menubar button { background: rgba(10,14,22,.78); color: var(--txt); border-color: rgba(255,255,255,.12); }
+body.rimba.panel .tabs { background: linear-gradient(160deg, rgba(14,20,34,.9), rgba(8,10,18,.95)); border-color: rgba(0,245,255,.12); }
+body.rimba.panel .tabs .judul { color: #e8faff; text-shadow: 0 0 12px rgba(0,245,255,.15); }
+body.rimba.panel .tabs button::before { background: rgba(0,245,255,.08); }
+body.rimba.panel .tabs button.on { background: rgba(0,245,255,.12); border-color: rgba(0,245,255,.3); color: #fff; }
+
+body.lite-mode.rimba .glass-card, body.lite-mode.rimba .liquid-nav, body.lite-mode.rimba .control-pill {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) { body.rimba *, body.rimba *::before, body.rimba *::after { animation: none !important; } }
+
+/* Admin/pemilik layout fix: pastikan background fixed, panel tidak terdorong */
+body.rimba.panel { min-height: 100vh; position: relative; overflow-x: hidden; }
+body.rimba.panel .cyber-bg, body.rimba.panel .admin-ambient { position: fixed !important; inset: 0 !important; width: 100%; height: 100%; pointer-events: none !important; z-index: -1 !important; }
+body.rimba.panel main { position: relative; z-index: 1; width: min(760px, calc(100% - 32px)); margin: 0 auto; min-height: 100vh; }
+body.rimba.panel:not(.in-panel) main { display: flex; flex-direction: column; justify-content: center; padding: 40px 0; }
+body.rimba.panel.in-panel main { display: block; padding: 28px 0 90px; }
+body.rimba.panel .menubar { position: sticky; top: 12px; z-index: 30; margin-bottom: 12px; }
+body.rimba.panel .tirai { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+body.rimba.panel.menu-buka .tirai { opacity: 1; pointer-events: auto; }
+body.rimba.panel .tabs { z-index: 50; }
+@media (max-width: 900px) { body.rimba.panel .tabs { position: fixed; top: 12px; left: 12px; bottom: 12px; width: min(320px, calc(100vw - 24px)); overflow: auto; transform: translateX(-120%); transition: transform .25s; } body.rimba.panel.menu-buka .tabs { transform: none; } }

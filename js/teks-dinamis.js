@@ -1,6 +1,6 @@
 (function () {
   var e = document.createElement('script');
-  e.src = '/js/efek-ui.js?v=1'; e.defer = true;
+  e.src = '/js/efek-ui.js?v=2'; e.defer = true;
   document.head.appendChild(e);
 })();
 (function () {

@@ -1,11 +1,11 @@
-/* Animasi tambahan: Lenis (smooth scroll desktop) + GSAP (teks muncul bertahap saat scroll).
-   Dimuat malas setelah halaman selesai; tidak dimuat di Mode Ringan, kurangi gerakan, hemat data, atau jaringan 2G. */
+/* Animasi cyber: reveal stagger + smooth scroll ringan (Lenis/GSAP) dengan guard lite/reduced-motion/saveData. */
 (function () {
   'use strict';
   var BASE = '/js/vendor/';
-  var SEL = 'main h1, main h2, main h3, main h4, main p, main li, main summary';
-  var SKIP = '#devlogRotasi, #formMsg, #noProjectMsg, .lightbox, .toast, .hp-field, [data-no-anim]';
-  var s = { on: false, lenis: null, tick: null, io: null, els: [], loaded: null };
+  var REVEAL_SEL = '.reveal, .project-card, .hub-card, .glass-card, .devlog-entry, .faq-item, .galeri-photo-card, .media-video-card, .audio-item-card, .skill-chips span, .filter-btn';
+  var TEXT_SEL = 'main h1, main h2, main h3, main h4, main p, main li, main summary';
+  var SKIP = '#devlogRotasi, #formMsg, #noProjectMsg, .lightbox, .toast, .hp-field, [data-no-anim], .scroll-progress, .cursor-glow, .cyber-bg';
+  var s = { on: false, lenis: null, tick: null, io: null, to: null, els: [], loaded: null };
 
   function blocked() {
     var c = navigator.connection || {};
@@ -17,16 +17,12 @@
   function loadScript(src) {
     return new Promise(function (ok, fail) {
       var el = document.createElement('script');
-      el.src = src; el.async = true;
-      el.onload = ok; el.onerror = fail;
+      el.src = src; el.async = true; el.onload = ok; el.onerror = fail;
       document.head.appendChild(el);
     });
   }
-
   function loadLibs(needLenis) {
-    if (!s.loaded) {
-      s.loaded = loadScript(BASE + 'gsap.min.js?v=1');
-    }
+    if (!s.loaded) s.loaded = loadScript(BASE + 'gsap.min.js?v=1');
     return s.loaded.then(function () {
       if (needLenis && !window.Lenis) return loadScript(BASE + 'lenis.min.js?v=1');
     });
@@ -40,48 +36,57 @@
     window.gsap.ticker.lagSmoothing(0);
   }
 
-  var HIDE = { opacity: 0, y: 20 };
-
-  function hide(el) {
-    window.gsap.killTweensOf(el);
-    window.gsap.set(el, HIDE);
-    el._ah = true;
+  function uniq(list) {
+    var seen = [];
+    return Array.prototype.filter.call(list, function (el) {
+      if (!el || seen.indexOf(el) !== -1) return false;
+      if (el.closest && el.closest(SKIP)) return false;
+      if (el.closest && el.closest('.liquid-nav, .floating-controls, footer')) return false;
+      if (!el.textContent && !el.querySelector) return false;
+      seen.push(el); return true;
+    });
   }
 
-  // Teks muncul saat masuk layar dan disembunyikan lagi saat keluar layar,
-  // jadi animasinya main ulang tiap kali dilihat (scroll turun maupun naik).
+  function prep(el, i) {
+    if (el._cyberReady) return;
+    el._cyberReady = true;
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(22px)';
+    el.style.transition = 'opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1)';
+    el.style.transitionDelay = ((i % 6) * 70) + 'ms';
+    el.style.willChange = 'opacity, transform';
+  }
+
+  function show(el) {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+    el.classList.add('visible');
+    var clear = function () { el.style.willChange = ''; };
+    el.addEventListener('transitionend', clear, { once: true });
+  }
+
   function startReveal() {
-    if (s.io || !window.gsap || !('IntersectionObserver' in window)) return;
+    if (s.io || !('IntersectionObserver' in window)) return;
+    var nodes = uniq(document.querySelectorAll(REVEAL_SEL));
+    var textNodes = uniq(document.querySelectorAll(TEXT_SEL)).filter(function (el) { return !el.closest('.reveal, .project-card, .hub-card, .glass-card'); });
+    s.els = nodes.concat(textNodes);
     var vh = window.innerHeight || 800;
-    var list = Array.prototype.filter.call(document.querySelectorAll(SEL), function (el) {
-      return !el.closest(SKIP) && el.textContent.trim();
-    });
-    if (!list.length) return;
-    s.els = list;
-    list.forEach(function (el) {
-      el._ah = false;
-      // Yang sudah terlihat saat halaman dibuka dibiarkan, supaya tidak berkedip.
-      if (el.getBoundingClientRect().top > vh * 0.92) hide(el);
+    s.els.forEach(function (el, i) {
+      if (el.getBoundingClientRect().top > vh * 0.92) prep(el, i);
+      else el.classList.add('visible');
     });
     s.io = new IntersectionObserver(function (entries) {
-      var show = [];
       entries.forEach(function (e) {
-        var el = e.target;
-        if (e.isIntersecting) {
-          if (el._ah) { el._ah = false; show.push(el); }
-        } else if (!el._ah) {
-          hide(el);
-        }
+        if (e.isIntersecting) { show(e.target); s.io.unobserve(e.target); }
       });
-      if (show.length) {
-        window.gsap.killTweensOf(show);
-        window.gsap.to(show, {
-          opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07,
-          clearProps: 'opacity,transform', overwrite: 'auto'
-        });
-      }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
-    list.forEach(function (el) { s.io.observe(el); });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    s.els.forEach(function (el) { if (el.style.opacity === '0') s.io.observe(el); });
+  }
+
+  function clearStyles() {
+    s.els.forEach(function (el) {
+      el.style.opacity = ''; el.style.transform = ''; el.style.transition = ''; el.style.transitionDelay = ''; el.style.willChange = '';
+    });
   }
 
   function stop() {
@@ -89,13 +94,9 @@
     s.on = false;
     try {
       if (s.io) { s.io.disconnect(); s.io = null; }
-      if (window.gsap) {
-        window.gsap.killTweensOf(s.els);
-        window.gsap.set(s.els, { clearProps: 'opacity,transform' });
-        s.els.forEach(function (el) { el._ah = false; });
-        if (s.tick) window.gsap.ticker.remove(s.tick);
-      }
+      if (window.gsap && s.tick) window.gsap.ticker.remove(s.tick);
       if (s.lenis) { s.lenis.destroy(); s.lenis = null; }
+      clearStyles();
     } catch (e) {}
     s.els = []; s.tick = null;
   }
@@ -110,12 +111,10 @@
     }).catch(function () { s.on = true; stop(); });
   }
 
-  window.addEventListener('beforeprint', function () {
-    if (window.gsap && s.els.length) window.gsap.set(s.els, { clearProps: 'opacity,transform' });
-  });
-
   new MutationObserver(function () { if (blocked()) stop(); else start(); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('dms:lite', function () { if (blocked()) stop(); else start(); });
+  window.addEventListener('beforeprint', function () { clearStyles(); });
 
   function boot() { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(start); }
   if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot, { once: true });

@@ -1,4 +1,4 @@
-/* Efek UI: ripple tombol, sorotan kartu mengikuti kursor, shimmer saat gambar dimuat. Mati di Mode Ringan. */
+/* Efek UI: ripple tombol, sorotan RGB mengikuti kursor, shimmer saat gambar dimuat. Mati di Mode Ringan. */
 (function () {
   var BTN = '.btn-primary,.btn-glass,.btn-download,.btn-support,.filter-btn,.control-pill';
   var CARD = '.project-card,.hub-card,.tilt-card';
@@ -38,13 +38,13 @@
     img.addEventListener('load', done, { once: true });
     img.addEventListener('error', done, { once: true });
   }
-  function scan(root) { root.querySelectorAll(IMG).forEach(track); }
+  function scan(root) { if (root && root.querySelectorAll) root.querySelectorAll(IMG).forEach(track); }
   scan(document);
   new MutationObserver(function (ms) {
     ms.forEach(function (m) {
       m.addedNodes.forEach(function (n) {
         if (n.nodeType !== 1) return;
-        if (n.matches(IMG)) track(n);
+        if (n.matches && n.matches(IMG)) track(n);
         scan(n);
       });
     });

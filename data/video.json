@@ -1,3 +1,18 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "va5abe56f",
+      "createdAt": "2026-12-01",
+      "judul": "Tools",
+      "deskripsi": "Tools untuk ai",
+      "kategori": "tiktok",
+      "embedUrl": "https://www.tiktok.com/embed/v3/7704323082101607681",
+      "tipe": "embed",
+      "url": "https://www.tiktok.com/@_akun_asli/video/7704323082101607681",
+      "thumb": "https://p16-sharing-sign.tiktokcdn-us.com/tos-alisg-p-0037/oYojgXMejIDeSgAPztQQaIEABAMABfAZ1V8gAO~tplv-photomode-share-video-common:1200:630:20:tos-alisg-i-photomode-sg/smartui/button/play-icon-large.png:::::.jpeg?dr=9616&refresh_token=5a289403&x-expires=1827662400&x-signature=PCujkq%2F6yQrO%2FLUzlsrwgCkSRj8%3D&t=4d5b0474&ps=13740610&shp=55bbe6a9&shcp=9dfa7f7f&idc=useast5&ftpl=1",
+      "fallback": false,
+      "w": 0,
+      "h": 0
+    }
+  ]
 }

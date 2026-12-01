@@ -901,6 +901,7 @@ def do_status_public():
 
 
 def do_stats_hit(payload):
+    return {"ok": True, "disabled": True}
     kind = str(payload.get("type") or "")
     key = str(payload.get("key") or "")
     if kind not in ("page", "project_click"):

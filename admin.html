@@ -310,7 +310,9 @@
           <div class="tk"><label for="v_deskripsi">Deskripsi</label><textarea id="v_deskripsi" rows="3" maxlength="300"></textarea></div>
           <div class="tk"><label for="v_kategori">Kategori/Label</label><input type="text" id="v_kategori" maxlength="40" placeholder="mis. YouTube, TikTok, Demo"></div>
           <div class="tk"><label for="v_tipe">Mode</label><select id="v_tipe"><option value="embed">Link Eksternal (YouTube/TikTok/Google Drive)</option><option value="file">Upload File (.mp4/.webm) ke Cloudinary</option></select></div>
-          <div class="tk" id="v_urlWrap"><label for="v_url">URL Video</label><input type="text" id="v_url" maxlength="500" placeholder="https://..."></div>
+          <div class="tk" id="v_urlWrap"><label for="v_url">URL Video</label><input type="text" id="v_url" maxlength="500" placeholder="https://..."><div class="row" style="margin-top:8px"><button type="button" id="btnResolveVideo" class="ghost">Ambil data TikTok</button></div><div class="msg" id="v_resolveMsg" role="status"></div></div>
+          <div class="tk"><label for="v_thumb">Thumbnail (opsional, diisi otomatis dari TikTok)</label><input type="text" id="v_thumb" maxlength="500" placeholder="https://..."></div>
+          <div class="tk"><label class="chk" for="v_fallback"><input type="checkbox" id="v_fallback"> Kartu fallback TikTok (embed diblokir pembuat video)</label></div>
           <div class="tk hidden" id="v_fileWrap">
             <label for="v_file">File Video (.mp4/.webm)</label>
             <input type="file" id="v_file" accept="video/mp4,video/webm">

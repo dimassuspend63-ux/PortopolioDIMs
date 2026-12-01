@@ -131,8 +131,8 @@ body.rimba.panel .cyber-bg, body.rimba.panel .admin-ambient { position: fixed !i
 body.rimba.panel main { position: relative; z-index: 1; width: min(760px, calc(100% - 32px)); margin: 0 auto; min-height: 100vh; max-width: min(760px, calc(100% - 32px)); padding: 28px 0 90px; }
 body.rimba.panel:not(.in-panel) main { display: flex; flex-direction: column; justify-content: center; padding: 40px 0; }
 body.rimba.panel.in-panel main { display: block; padding: 28px 0 90px; }
-body.rimba.panel .menubar { position: sticky; top: 12px; z-index: 30; margin-bottom: 12px; display: flex; }
-body.rimba.panel .menubar button { width: auto; min-width: 0; flex: 0 0 auto; }
+body.rimba.panel .menubar { position: sticky; top: 12px; z-index: 40; margin-bottom: 12px; display: flex; background: rgba(5,5,8,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 4px; border-radius: 12px; }
+body.rimba.panel .menubar button { width: auto; min-width: 0; flex: 0 0 auto; background: linear-gradient(135deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-3-rgb),.22)); color: var(--txt); border: 1px solid rgba(var(--accent-rgb),.35); border-radius: 10px; padding: 8px 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
 body.rimba.panel .tirai { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
 body.rimba.panel.menu-buka .tirai { opacity: 1; pointer-events: auto; }
 /* Tabs: reset total agar tidak kena .project-grid/.hub-grid/filter-bar style publik */

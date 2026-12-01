@@ -24,7 +24,7 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 MANIFEST_PATH = "data/galeri.json"
 TEKS_PATH = "data/teks.json"
@@ -60,6 +60,11 @@ MAX_VIDEO = 100
 VIDEO_TEXT = {"judul": 100, "deskripsi": 300, "kategori": 40}
 VIDEO_TYPES = ("embed", "file")
 VIDEO_CATS = ("youtube", "tiktok", "gdrive", "mp4", "webm", "lainnya")
+TIKTOK_HOST = re.compile(r"(^|\.)(?:[a-z0-9-]+\.)*tiktok\.com$", re.I)
+TIKTOK_ID = re.compile(r"/video/(\d{6,})")
+TIKTOK_FETCH_LIMIT = 160000
+TIKTOK_TIMEOUT = 5
+TIKTOK_AGENT = "facebookexternalhit/1.1 (+https://www.facebook.com/)"
 CLOUD_LIMIT = {"cloud_name": 80, "upload_preset": 80, "folder": 120}
 STATS_PAGE_KEYS = ("index", "tentang", "proyek", "detail", "galeri", "game", "kontak", "devlog")
 STATIC_PROJECT_KEYS = ("rimba", "dmsdev", "cyberx", "darkknight", "database", "p2862c88d")
@@ -83,7 +88,7 @@ def cfg():
 
 
 # Aksi yang boleh dipakai admin biasa; selain ini khusus pemilik.
-ADMIN_ACTIONS = ("upload", "photos_save", "teks_save", "proyek_save", "proyek_order", "devlog_save", "video_save", "video_delete", "video_order", "status_set")
+ADMIN_ACTIONS = ("upload", "photos_save", "teks_save", "proyek_save", "proyek_order", "devlog_save", "video_save", "video_delete", "video_order", "resolve_video", "status_set")
 
 
 def gh(method, path, body=None):
@@ -191,6 +196,114 @@ def clean_text(v, limit, allow_nl=False):
     return v
 
 
+class _TikTokRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not TIKTOK_HOST.search(urlparse(newurl).hostname or ""):
+            raise ApiError(400, "Arah link TikTok tidak dikenal")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_tiktok(url, agent=TIKTOK_AGENT):
+    req = urllib.request.Request(url, headers={"User-Agent": agent, "Accept-Language": "id-ID,id;q=0.9,en;q=0.8"})
+    opener = urllib.request.build_opener(_TikTokRedirect())
+    try:
+        with opener.open(req, timeout=TIKTOK_TIMEOUT) as r:
+            return r.read(TIKTOK_FETCH_LIMIT).decode("utf-8", "replace"), r.geturl()
+    except urllib.error.HTTPError as e:
+        raw = e.read(min(TIKTOK_FETCH_LIMIT, 65536)).decode("utf-8", "replace")
+        return raw, getattr(e, "geturl", lambda: url)()
+
+
+def tiktok_meta(text):
+    out = {}
+    for tag in re.findall(r"<meta\b[^>]*>", text, re.I):
+        k = re.search(r'(?:property|name)=["\']([^"\']+)["\']', tag, re.I)
+        v = re.search(r'content=["\']([^"\']*)["\']', tag, re.I)
+        if k and v:
+            out[k.group(1).lower()] = html.unescape(v.group(1))
+    return out
+
+
+def tiktok_canonical(raw, fallback):
+    parts = urlparse(raw or fallback)
+    if parts.scheme not in ("http", "https") or not TIKTOK_HOST.search(parts.hostname or ""):
+        parts = urlparse(fallback)
+    return urlunparse((parts.scheme or "https", parts.netloc or "www.tiktok.com", parts.path, "", "", ""))
+
+
+def tiktok_title(raw, url):
+    s = re.sub(r"[\s\x00-\x1f\x7f]+", " ", html.unescape(str(raw or ""))).strip()
+    s = re.sub(r"^(?:TikTok\s*[·|\-–]\s*)+", "", s, flags=re.I).strip()[:VIDEO_TEXT["judul"]]
+    if not s:
+        m = re.search(r"/@([^/?#]+)/", url)
+        s = "Video TikTok" + (" @" + m.group(1) if m else "")
+    return s
+
+
+def resolve_tiktok(url):
+    u = str(url or "").strip()
+    if not safe_http_url(u):
+        raise ApiError(400, "URL video harus http/https yang valid")
+    if not TIKTOK_HOST.search(urlparse(u).hostname or ""):
+        raise ApiError(400, "Link harus tiktok.com, vt.tiktok.com, atau vm.tiktok.com")
+    page, final = fetch_tiktok(u)
+    meta = tiktok_meta(page)
+    vid = ""
+    m = TIKTOK_ID.search(final)
+    if m:
+        vid = m.group(1)
+    if not vid:
+        m = re.search(r"/(?:embed|player)/v\d+/(\d+)", meta.get("lark:url:video_iframe_url", ""))
+        if m:
+            vid = m.group(1)
+    oembed = {}
+    if not vid:
+        raw, _ = fetch_tiktok("https://www.tiktok.com/oembed?" + urlencode({"url": final or u}), "Mozilla/5.0 (compatible; DMSdevAdmin)")
+        try:
+            oembed = json.loads(raw)
+        except Exception:
+            oembed = {}
+        m = re.search(r"/(?:embed|player)/v\d+/(\d+)", str(oembed.get("html", "")))
+        if m:
+            vid = m.group(1)
+        elif str(oembed.get("embed_product_id", "")).isdigit():
+            vid = str(oembed["embed_product_id"])
+    if not vid:
+        full = tiktok_canonical(meta.get("og:url") or final, u)
+        return {
+            "ok": True,
+            "kategori": "tiktok",
+            "videoId": "",
+            "url": full,
+            "embedUrl": "https://www.tiktok.com/embed/v2?url=" + urllib.request.quote(full, safe=""),
+            "judul": tiktok_title(oembed.get("title") or meta.get("og:title") or "Video TikTok", full),
+            "deskripsi": clean_text(oembed.get("description") or meta.get("og:description") or "", VIDEO_TEXT["deskripsi"]),
+            "thumb": str(oembed.get("thumbnail_url") or meta.get("og:image") or "")[:500],
+            "fallback": True,
+        }
+    full = tiktok_canonical(meta.get("og:url") or final, u)
+    if not TIKTOK_ID.search(full):
+        full = tiktok_canonical(final, u)
+    thumb = str(oembed.get("thumbnail_url") or meta.get("og:image") or meta.get("twitter:image") or "")[:500]
+    if not safe_http_url(thumb):
+        thumb = ""
+    return {
+        "ok": True,
+        "kategori": "tiktok",
+        "videoId": vid,
+        "url": full,
+        "embedUrl": "https://www.tiktok.com/embed/v3/" + vid,
+        "judul": tiktok_title(oembed.get("title") or meta.get("og:title") or meta.get("lark:url:video_title"), full),
+        "deskripsi": clean_text(oembed.get("description") or meta.get("og:description") or "", VIDEO_TEXT["deskripsi"]),
+        "thumb": thumb,
+        "fallback": False,
+    }
+
+
+def do_resolve_video(payload):
+    return resolve_tiktok(payload.get("url"))
+
+
 def parse_video_url(url):
     u = str(url or "").strip()
     if not safe_http_url(u):
@@ -203,7 +316,15 @@ def parse_video_url(url):
         return {"kategori": "youtube", "embedUrl": "https://www.youtube.com/embed/%s" % vid, "thumb": "https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid}
     # TikTok
     if "tiktok.com/" in low:
-        return {"kategori": "tiktok", "embedUrl": "https://www.tiktok.com/embed/v2?url=" + urllib.request.quote(u, safe=""), "thumb": ""}
+        m = TIKTOK_ID.search(u)
+        if m:
+            vid = m.group(1)
+            return {"kategori": "tiktok", "embedUrl": "https://www.tiktok.com/embed/v3/" + vid, "thumb": "", "videoId": vid, "fallback": False}
+        try:
+            info = resolve_tiktok(u)
+            return {"kategori": "tiktok", "embedUrl": info["embedUrl"], "thumb": info["thumb"], "videoId": info["videoId"], "judul": info["judul"], "deskripsi": info["deskripsi"], "url": info["url"], "fallback": False}
+        except ApiError:
+            return {"kategori": "tiktok", "embedUrl": "https://www.tiktok.com/embed/v2?url=" + urllib.request.quote(u, safe=""), "thumb": "", "fallback": True}
     # Google Drive
     m = re.search(r"drive\.google\.com/(?:file/d/|open\?id=|uc\?id=)([A-Za-z0-9_-]+)", u)
     if not m:
@@ -618,6 +739,8 @@ def do_video_save(payload):
     if not safe_http_url(url):
         raise ApiError(400, "URL video harus http/https yang valid")
     parsed = parse_video_url(url)
+    if parsed.get("url"):
+        url = parsed["url"]
     if tipe == "file":
         if not re.search(r"\.(mp4|webm)(?:$|[?#])", url.lower()) and "res.cloudinary.com/" not in url.lower():
             raise ApiError(400, "Upload file harus berupa URL .mp4/.webm/Cloudinary")
@@ -625,6 +748,7 @@ def do_video_save(payload):
         if item["kategori"] not in ("mp4", "webm"):
             item["kategori"] = "mp4"
         item["embedUrl"] = ""
+        item["fallback"] = False
     else:
         if parsed["embedUrl"] or parsed["kategori"] in ("youtube", "tiktok", "gdrive", "lainnya"):
             item["kategori"] = parsed["kategori"]
@@ -636,6 +760,12 @@ def do_video_save(payload):
     item["thumb"] = str(req.get("thumb") or parsed.get("thumb") or "")[:500]
     if item["thumb"] and not safe_http_url(item["thumb"]):
         item["thumb"] = ""
+    if not item["judul"] and parsed.get("judul"):
+        item["judul"] = clean_text(parsed["judul"], VIDEO_TEXT["judul"])
+    if not item["deskripsi"] and parsed.get("deskripsi"):
+        item["deskripsi"] = clean_text(parsed["deskripsi"], VIDEO_TEXT["deskripsi"], allow_nl=True)
+    fb = req.get("fallback")
+    item["fallback"] = bool(fb) if isinstance(fb, bool) else bool(old and old.get("fallback")) or bool(parsed.get("fallback"))
     item["w"] = clamp_dim(req.get("w"))
     item["h"] = clamp_dim(req.get("h"))
     if not item["judul"]:
@@ -1091,6 +1221,8 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_devlog_delete(payload))
             elif action == "maint_save":
                 self._send(200, do_maint_save(payload))
+            elif action == "resolve_video":
+                self._send(200, do_resolve_video(payload))
             elif action == "video_save":
                 self._send(200, do_video_save(payload))
             elif action == "video_delete":

@@ -21,20 +21,37 @@
     setFilter(btn.getAttribute('data-gfilter'));
   });
 
+  function isTiktok(v) { return (v.kategori || '') === 'tiktok' || /tiktok\.com/i.test(v.url || ''); }
+  function tiktokId(v) {
+    var m = String(v.url || v.embedUrl || '').match(/\/video\/(\d{6,})/);
+    return m ? m[1] : '';
+  }
+  function fallbackCard(v, title) {
+    var visual = v.thumb ? '<img src="' + esc(v.thumb) + '" alt="' + title + '" loading="lazy" decoding="async">' : '<div class="video-facade-bg"></div>';
+    return '<div class="video-fallback">' + visual + '<div class="video-fallback-shade"></div><div class="video-fallback-body">' +
+      '<span class="card-cat">VIDEO TIKTOK</span><h5>Embed tidak tersedia</h5>' +
+      '<p>Video ini tidak bisa diputar di halaman. Tonton langsung di TikTok.</p>' +
+      '<a class="btn-glass" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Buka di TikTok ↗</a>' +
+      '</div></div>';
+  }
   function card(v) {
     var title = esc(v.judul || 'Video');
     var desk = esc(v.deskripsi || '');
     var cat = esc((v.kategori || 'video').toUpperCase());
     var media = '';
+    var pakaiFallback = !!v.fallback || (isTiktok(v) && !tiktokId(v));
     if (v.tipe === 'file' && v.url) {
       media = '<video controls playsinline preload="none"' + (v.thumb ? ' poster="' + esc(v.thumb) + '"' : '') + '><source src="' + esc(v.url) + '"></video>';
+    } else if (pakaiFallback) {
+      media = fallbackCard(v, title);
     } else if (v.embedUrl) {
       var thumb = v.thumb ? '<img src="' + esc(v.thumb) + '" alt="' + title + '" loading="lazy" decoding="async">' : '<div class="video-facade-bg"></div>';
       media = '<button type="button" class="video-facade" data-embed="' + esc(v.embedUrl) + '" data-title="' + title + '">' + thumb + '<span class="video-facade-play">▶</span></button>';
     } else if (v.url) {
       media = '<a class="btn-glass" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Buka Video</a>';
     }
-    return '<article class="glass-card media-video-card"><div class="video-shell">' + media + '</div><div class="video-meta"><span class="card-cat">' + cat + '</span><h4>' + title + '</h4>' + (desk ? '<p>' + desk + '</p>' : '') + '</div></article>';
+    var tiktokLink = (isTiktok(v) && v.url && !pakaiFallback) ? '<a class="video-tiktok-link" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Buka di TikTok ↗</a>' : '';
+    return '<article class="glass-card media-video-card"><div class="video-shell">' + media + '</div><div class="video-meta"><span class="card-cat">' + cat + '</span><h4>' + title + '</h4>' + (desk ? '<p>' + desk + '</p>' : '') + tiktokLink + '</div></article>';
   }
 
   function bindFacades(root) {

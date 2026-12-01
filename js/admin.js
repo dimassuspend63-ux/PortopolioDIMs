@@ -12,6 +12,7 @@
   var devlog = [], devId = '', devDirty = false;
   var maint = { aktif: false, pesan: '', kembali: '' };
   var videos = [], videoId = '', videoDirty = false, videoOrderDirty = false;
+  var videoResolveNo = 0, videoResolveTimer = null;
   var cloud = { cloud_name: 'klrug6s4', upload_preset: 'Dmsdev_video', folder: 'dmsdev-video' };
   var statusData = { admin: { online: false }, owner: { online: false } };
   var statsData = { pages: {}, projects: {}, updatedAt: '' };
@@ -554,11 +555,43 @@
     $('v_urlWrap').classList.toggle('hidden', t !== 'embed');
     $('v_fileWrap').classList.toggle('hidden', t !== 'file');
   }
+  function isTiktokUrl(url) { return /^https?:\/\/(?:[a-z0-9-]+\.)*tiktok\.com\//i.test(String(url || '')); }
+  function hasTiktokId(url) { return /\/video\/\d{6,}/.test(String(url || '')); }
+  function applyResolvedVideo(j, quiet) {
+    if (!j || !j.url) return;
+    $('v_url').value = j.url;
+    if (!$('v_judul').value.trim() && j.judul) $('v_judul').value = j.judul;
+    if (!$('v_deskripsi').value.trim() && j.deskripsi) $('v_deskripsi').value = j.deskripsi;
+    if (!$('v_thumb').value.trim() && j.thumb) $('v_thumb').value = j.thumb;
+    if (!$('v_kategori').value.trim()) $('v_kategori').value = 'TikTok';
+    if (j.fallback) $('v_fallback').checked = true;
+    videoDirty = true;
+    syncVideoMode(); renderVideoPreview();
+    say($('v_resolveMsg'), quiet ? 'Data TikTok sudah diambil otomatis.' : 'Link pendek diubah ke video penuh (ID ' + (j.videoId || '?') + ').', 'ok');
+  }
+  function resolveTiktok(showMsg) {
+    var no = ++videoResolveNo;
+    var url = $('v_url').value.trim();
+    if (!isTiktokUrl(url)) return Promise.resolve(null);
+    if (hasTiktokId(url)) { say($('v_resolveMsg'), 'Link TikTok sudah memakai ID video.', 'ok'); return Promise.resolve(null); }
+    if (showMsg) say($('v_resolveMsg'), 'Mengambil data dari TikTok...');
+    return api('POST', { action: 'resolve_video', url: url }).then(function (j) {
+      if (no !== videoResolveNo || $('v_url').value.trim() !== url) return null;
+      applyResolvedVideo(j, !showMsg);
+      return j;
+    }).catch(function (e) {
+      if (no === videoResolveNo) say($('v_resolveMsg'), e.message || 'Gagal mengambil data TikTok.', 'err');
+      return null;
+    });
+  }
   function detectEmbed(url) {
     url = String(url || '').trim();
     var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
     if (m) return { embedUrl: 'https://www.youtube.com/embed/' + m[1], thumb: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg', kategori: 'youtube' };
-    if (/tiktok\.com\//i.test(url)) return { embedUrl: 'https://www.tiktok.com/embed/v2?url=' + encodeURIComponent(url), thumb: '', kategori: 'tiktok' };
+    if (/tiktok\.com\//i.test(url)) {
+      var tm = url.match(/\/video\/(\d{6,})/);
+      return { embedUrl: tm ? 'https://www.tiktok.com/embed/v3/' + tm[1] : '', thumb: '', kategori: 'tiktok' };
+    }
     m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]+)/);
     if (!m && /drive\.google\.com/i.test(url)) m = url.match(/[?&]id=([A-Za-z0-9_-]+)/);
     if (m) return { embedUrl: 'https://drive.google.com/file/d/' + m[1] + '/preview', thumb: '', kategori: 'gdrive' };
@@ -572,10 +605,14 @@
     var tipe = $('v_tipe').value;
     var url = $('v_url').value.trim();
     var det = detectEmbed(url);
+    var thumb = $('v_thumb') ? $('v_thumb').value.trim() : '';
+    var fb = $('v_fallback') && $('v_fallback').checked;
     var media = '';
     if (tipe === 'file' && url) media = '<video controls playsinline preload="metadata" src="' + escAttr(url) + '"></video>';
+    else if (det.kategori === 'tiktok' && fb && url) media = '<div class="body"><p style="color:var(--mut)">Kartu fallback aktif: embed TikTok tidak dipakai.</p><a href="' + escAttr(url) + '" target="_blank" rel="noopener noreferrer">Buka di TikTok ↗</a></div>';
+    else if (det.kategori === 'tiktok' && thumb) media = '<div class="body"><img src="' + escAttr(thumb) + '" alt="Thumbnail video" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block"><p style="color:var(--mut);margin-top:8px">' + (det.embedUrl ? 'Pratinjau thumbnail TikTok.' : 'Tekan “Ambil data TikTok” untuk mengubah link pendek.') + '</p></div>';
     else if (det.embedUrl) media = '<iframe src="' + escAttr(det.embedUrl) + '" loading="lazy" allowfullscreen title="Preview video"></iframe>';
-    else if (url) media = '<div class="body"><p style="color:var(--mut)">URL terdeteksi: ' + esc(url) + '</p></div>';
+    else if (url) media = '<div class="body"><p style="color:var(--mut)">' + (det.kategori === 'tiktok' ? 'Link TikTok pendek terdeteksi. Tekan “Ambil data TikTok”.' : 'URL terdeteksi: ' + esc(url)) + '</p></div>';
     else media = '<div class="body"><p style="color:var(--mut)">Masukkan URL atau upload file untuk melihat preview.</p></div>';
     box.innerHTML = '<div class="preview-card">' + media + '<div class="body"><span class="tag">' + esc(($('v_kategori').value || det.kategori || 'VIDEO').toUpperCase()) + '</span><h4>' + esc(judul) + '</h4><p>' + esc(desk) + '</p></div></div>';
   }
@@ -590,9 +627,12 @@
     $('v_kategori').value = (v && v.kategori) || '';
     $('v_tipe').value = (v && v.tipe) || 'embed';
     $('v_url').value = (v && v.url) || '';
+    $('v_thumb').value = (v && v.thumb) || '';
+    $('v_fallback').checked = !!(v && v.fallback);
     $('v_file').value = '';
     $('v_progress').style.width = '0%';
-    say($('v_cloudMsg'), ''); say($('videoMsg'), '');
+    videoResolveNo++; clearTimeout(videoResolveTimer);
+    say($('v_cloudMsg'), ''); say($('videoMsg'), ''); say($('v_resolveMsg'), '');
     syncVideoMode(); renderVideoPreview();
     $('videoForm').classList.remove('hidden'); videoDirty = false;
     $('videoForm').scrollIntoView();
@@ -626,13 +666,24 @@
       deskripsi: $('v_deskripsi').value,
       kategori: $('v_kategori').value,
       tipe: $('v_tipe').value,
-      url: $('v_url').value
+      url: $('v_url').value,
+      thumb: $('v_thumb').value.trim(),
+      fallback: $('v_fallback').checked
     };
-    if (!item.judul.trim()) { say($('videoMsg'),'Judul wajib diisi.','err'); return; }
     if (!item.url.trim()) { say($('videoMsg'),'URL video wajib diisi. Upload file dulu jika mode file.','err'); return; }
-    $('btnSaveVideo').disabled = true; say($('videoMsg'),'Menyimpan...');
-    api('POST', { action: 'video_save', item: item }).then(function (j) {
-      return (j.changed === false ? refresh() : refreshAndWatch()).then(function(){ say($('videoMsg'), j.changed===false?'Tidak ada perubahan.':'Tersimpan.','ok'); if (j.changed !== false) closeVideoForm(); });
+    var perluResolve = item.tipe !== 'file' && isTiktokUrl(item.url) && !hasTiktokId(item.url);
+    var siap = perluResolve ? resolveTiktok(false) : Promise.resolve(null);
+    siap.then(function () {
+      item.url = $('v_url').value.trim();
+      item.judul = $('v_judul').value;
+      item.deskripsi = $('v_deskripsi').value;
+      item.thumb = $('v_thumb').value.trim();
+      item.fallback = $('v_fallback').checked;
+      if (!item.judul.trim()) { say($('videoMsg'),'Judul wajib diisi.','err'); return null; }
+      $('btnSaveVideo').disabled = true; say($('videoMsg'),'Menyimpan...');
+      return api('POST', { action: 'video_save', item: item }).then(function (j) {
+        return (j.changed === false ? refresh() : refreshAndWatch()).then(function(){ say($('videoMsg'), j.changed===false?'Tidak ada perubahan.':'Tersimpan.','ok'); if (j.changed !== false) closeVideoForm(); });
+      });
     }).catch(function(e){ say($('videoMsg'), e.message, 'err'); }).then(function(){ $('btnSaveVideo').disabled = false; });
   }
   function saveVideoOrder() {
@@ -887,8 +938,16 @@
   $('btnSaveOrder').onclick = function () { projPost({ action: 'proyek_order', ids: projects.map(function (p) { return p.id; }) }, 'Urutan tersimpan.'); };
   $('projForm').addEventListener('input', function () { projDirty = true; renderProjectPreview(); });
   $('teksList').addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') renderTeksPreview(e.target); });
-  $('videoForm').addEventListener('input', function () { videoDirty = true; renderVideoPreview(); });
+  $('videoForm').addEventListener('input', function (e) {
+    videoDirty = true; renderVideoPreview();
+    if (e.target && e.target.id === 'v_url') {
+      videoResolveNo++; clearTimeout(videoResolveTimer);
+      var u = $('v_url').value.trim();
+      if (isTiktokUrl(u) && !hasTiktokId(u)) videoResolveTimer = setTimeout(function () { resolveTiktok(false); }, 800);
+    }
+  });
   $('v_tipe').addEventListener('change', function () { syncVideoMode(); renderVideoPreview(); });
+  $('btnResolveVideo').onclick = function () { clearTimeout(videoResolveTimer); resolveTiktok(true); };
   $('linkFilter').addEventListener('input', filterLinks);
   $('btnSaveSeo').onclick = saveSeo;
   $('seoPage').onchange = loadSeo;

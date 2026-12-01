@@ -863,7 +863,7 @@
     devlog = ((m && m.devlog) || []).map(function (x, i) { var o = {}; for (var k in x) o[k] = x[k]; o._id = ids[i] || ''; return o; });
     closeDevForm();
     maint = (m && m.maintenance) || {};
-    renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderVideos(); renderCloud(); renderStatus(); renderStats(); renderDevlog(); renderMaint();
+    renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderVideos(); renderCloud(); renderStatus(); renderDevlog(); renderMaint();
     catatan = (m && m.catatan) || ''; renderPanduan();
     if (!$('viewSeo').classList.contains('hidden') && !seoSaving) loadSeo();
   }

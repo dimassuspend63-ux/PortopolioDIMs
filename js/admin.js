@@ -11,6 +11,10 @@
   var projects = [], projId = '', projDirty = false, projOrderDirty = false;
   var devlog = [], devId = '', devDirty = false;
   var maint = { aktif: false, pesan: '', kembali: '' };
+  var videos = [], videoId = '', videoDirty = false, videoOrderDirty = false;
+  var cloud = { cloud_name: 'klrug6s4', upload_preset: 'Dmsdev_video', folder: 'dmsdev-video' };
+  var statusData = { admin: { online: false }, owner: { online: false } };
+  var statsData = { pages: {}, projects: {}, updatedAt: '' };
 
   var PW_KEY = /^\/pemilik/.test(location.pathname) ? 'own' : 'adm';
   function pw() { try { return sessionStorage.getItem(PW_KEY) || ''; } catch (e) { return ''; } }
@@ -68,7 +72,7 @@
   }
 
   function showTab(name) {
-    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Devlog', 'Maint', 'Panduan'].forEach(function (n) {
+    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Video', 'Devlog', 'Maint', 'Panduan'].forEach(function (n) {
       $('view' + n).classList.toggle('hidden', n.toLowerCase() !== name);
       $('tab' + n).classList.toggle('on', n.toLowerCase() === name);
     });
@@ -100,7 +104,7 @@
   }
   // halaman yang sesuai dengan menu aktif; tetap bisa diganti manual
   function setPreview(path) { $('prevPage').value = path; $('prevTab').href = path; reloadPreview(); }
-  var PREV = { foto: '/galeri', teks: '/', link: '/', proyek: '/proyek', devlog: '/devlog', maint: '/?cek-maintenance=1' };
+  var PREV = { foto: '/galeri', teks: '/', link: '/', proyek: '/proyek', video: '/galeri', devlog: '/devlog', maint: '/?cek-maintenance=1' };
   function seoPath() { var v = $('seoPage').value; return v === 'index' ? '/' : '/' + v; }
 
   function stopWatch() { watchNo++; clearTimeout(watchTimer); say($('deployMsg'), ''); }
@@ -109,14 +113,15 @@
   function watchDeploy(m) {
     stopWatch();
     var no = watchNo, start = Date.now(), el = $('deployMsg');
-    var want = canon([m.foto || [], (m.teks && m.teks.items) || [], (m.link && m.link.items) || [], m.meta || {}, (m.proyek && m.proyek.items) || [], m.devlog || [], m.maintenance || {}]);
+    var want = canon([m.foto || [], (m.teks && m.teks.items) || [], (m.link && m.link.items) || [], m.meta || {}, (m.proyek && m.proyek.items) || [], m.devlog || [], m.maintenance || {}, (m.video && m.video.items) || [], m.cloud || {}, m.status || {}, m.stats || {}]);
     say(el, '⏳ Sedang deploy…');
     function check() {
-      var reads = ['galeri', 'teks', 'link', 'meta', 'proyek'].map(function (n) { return publicJson('/data/' + n + '.json'); });
+      var reads = ['galeri', 'teks', 'link', 'meta', 'proyek', 'video', 'cloudinary', 'status', 'stats'].map(function (n) { return publicJson('/data/' + n + '.json').catch(function(){ return {}; }); });
       reads.push(publicJson('/data/devlog.json').catch(function () { return []; }));
       reads.push(publicJson('/data/maintenance.json').catch(function () { return {}; }));
       Promise.all(reads).then(function (r) {
-        return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3], r[4].items || [], Array.isArray(r[5]) ? r[5] : [], r[6] && typeof r[6] === 'object' ? r[6] : {}]) === want;
+        var stPub = r[7] && r[7].admin ? { admin: r[7].admin, owner: { online: !!(m.status && m.status.owner && m.status.owner.online), updatedAt: (m.status && m.status.owner && m.status.owner.updatedAt) || '' } } : (r[7] || {});
+        return canon([r[0].foto || [], r[1].items || [], r[2].items || [], r[3] || {}, r[4].items || [], Array.isArray(r[9]) ? r[9] : [], r[10] && typeof r[10] === 'object' ? r[10] : {}, r[5].items || [], r[6] || {}, stPub || {}, r[8] || {}]) === want;
       }).catch(function () { return false; }).then(function (live) {
         if (no !== watchNo) return;
         if (live) { say(el, 'Sudah live ✅', 'ok'); reloadPreview(); return; }
@@ -520,6 +525,221 @@
     if (was && !full) showTab('foto');
   }
 
+
+
+  // ---------- live preview form ----------
+  function renderProjectPreview() {
+    var box = $('p_preview'); if (!box) return;
+    var judul = $('p_judul').value || 'Judul proyek';
+    var desk = $('p_desk').value || 'Deskripsi proyek akan tampil di sini.';
+    var cat = $('p_cat').value || 'WEB DEV';
+    var img = '';
+    var file = $('p_img') && $('p_img').files[0];
+    if (file) img = '<img src="' + escAttr(URL.createObjectURL(file)) + '" alt="' + escAttr($('p_alt').value || judul) + '" loading="lazy">';
+    var tags = $('p_tags').value.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+    box.innerHTML = '<div class="preview-card">' + img + '<div class="body"><span class="tag">' + esc(cat) + '</span><h4>' + esc(judul) + '</h4><p>' + esc(desk) + '</p>' + (tags.length ? '<p>' + esc(tags.join(' • ')) + '</p>' : '') + '</div></div>';
+  }
+  function renderTeksPreview(ta) {
+    var box = $('teks_preview'); if (!box) return;
+    var meta = ta.parentNode.querySelector('.meta');
+    var id = meta ? meta.textContent.trim() : 'teks';
+    box.innerHTML = '<div class="preview-card"><div class="body"><span class="tag">' + esc(id.slice(0,60)) + '</span><h4 style="margin-top:10px;font-weight:500">' + esc(ta.value || '(teks kosong)') + '</h4></div></div>';
+  }
+
+  // ---------- video ----------
+  function closeVideoForm() { var f=$('videoForm'); if(f) f.classList.add('hidden'); videoDirty = false; }
+  function videoOrderBtn() { var b=$('btnSaveVideoOrder'); if(b) b.disabled = !videoOrderDirty; }
+  function syncVideoMode() {
+    var t = $('v_tipe').value;
+    $('v_urlWrap').classList.toggle('hidden', t !== 'embed');
+    $('v_fileWrap').classList.toggle('hidden', t !== 'file');
+  }
+  function detectEmbed(url) {
+    url = String(url || '').trim();
+    var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (m) return { embedUrl: 'https://www.youtube.com/embed/' + m[1], thumb: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg', kategori: 'youtube' };
+    if (/tiktok\.com\//i.test(url)) return { embedUrl: 'https://www.tiktok.com/embed/v2?url=' + encodeURIComponent(url), thumb: '', kategori: 'tiktok' };
+    m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]+)/);
+    if (!m && /drive\.google\.com/i.test(url)) m = url.match(/[?&]id=([A-Za-z0-9_-]+)/);
+    if (m) return { embedUrl: 'https://drive.google.com/file/d/' + m[1] + '/preview', thumb: '', kategori: 'gdrive' };
+    if (/\.(mp4|webm)(?:$|[?#])/i.test(url) || /res\.cloudinary\.com\//i.test(url)) return { embedUrl: '', thumb: '', kategori: /\.webm/i.test(url) ? 'webm' : 'mp4' };
+    return { embedUrl: '', thumb: '', kategori: 'lainnya' };
+  }
+  function renderVideoPreview() {
+    var box = $('v_preview'); if (!box) return;
+    var judul = $('v_judul').value || 'Judul video';
+    var desk = $('v_deskripsi').value || 'Deskripsi video akan tampil di sini.';
+    var tipe = $('v_tipe').value;
+    var url = $('v_url').value.trim();
+    var det = detectEmbed(url);
+    var media = '';
+    if (tipe === 'file' && url) media = '<video controls playsinline preload="metadata" src="' + escAttr(url) + '"></video>';
+    else if (det.embedUrl) media = '<iframe src="' + escAttr(det.embedUrl) + '" loading="lazy" allowfullscreen title="Preview video"></iframe>';
+    else if (url) media = '<div class="body"><p style="color:var(--mut)">URL terdeteksi: ' + esc(url) + '</p></div>';
+    else media = '<div class="body"><p style="color:var(--mut)">Masukkan URL atau upload file untuk melihat preview.</p></div>';
+    box.innerHTML = '<div class="preview-card">' + media + '<div class="body"><span class="tag">' + esc(($('v_kategori').value || det.kategori || 'VIDEO').toUpperCase()) + '</span><h4>' + esc(judul) + '</h4><p>' + esc(desk) + '</p></div></div>';
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function escAttr(s) { return esc(s).replace(/'/g,'&#39;'); }
+  function openVideoForm(v) {
+    if (videoDirty && !confirm('Buang isian video yang belum disimpan?')) return;
+    videoId = v ? v.id : '';
+    $('videoFormTitle').textContent = v ? 'Edit: ' + (v.judul || 'Video') : 'Video baru';
+    $('v_judul').value = (v && v.judul) || '';
+    $('v_deskripsi').value = (v && v.deskripsi) || '';
+    $('v_kategori').value = (v && v.kategori) || '';
+    $('v_tipe').value = (v && v.tipe) || 'embed';
+    $('v_url').value = (v && v.url) || '';
+    $('v_file').value = '';
+    $('v_progress').style.width = '0%';
+    say($('v_cloudMsg'), ''); say($('videoMsg'), '');
+    syncVideoMode(); renderVideoPreview();
+    $('videoForm').classList.remove('hidden'); videoDirty = false;
+    $('videoForm').scrollIntoView();
+  }
+  function renderVideos() {
+    var box = $('videoList'); if (!box) return; box.textContent = '';
+    videos.forEach(function (v, i) {
+      var row = document.createElement('div'); row.className = 'item edit';
+      var thumb = document.createElement('img'); thumb.alt = ''; thumb.src = v.thumb || '/favicon.svg'; thumb.loading = 'lazy';
+      var mid = document.createElement('div'); mid.innerHTML = '<div style="font-weight:600">' + esc(v.judul || '(tanpa judul)') + '</div><div class="id">' + esc(v.kategori || v.tipe || '') + ' · ' + esc(v.tipe || '') + '</div>';
+      var acts = document.createElement('div'); acts.className = 'acts';
+      function btn(text, cls, label, fn, dis) { var b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=text; b.setAttribute('aria-label',label); b.disabled=!!dis; b.onclick=fn; acts.appendChild(b); return b; }
+      function mv(d) { var t=videos[i]; videos[i]=videos[i+d]; videos[i+d]=t; videoOrderDirty=true; renderVideos(); }
+      btn('↑','ghost','Naikkan', function(){ mv(-1); }, i===0);
+      btn('↓','ghost','Turunkan', function(){ mv(1); }, i===videos.length-1);
+      btn('Edit','ghost','Edit', function(){ openVideoForm(v); });
+      var del = btn('Hapus','danger','Hapus', function(){
+        if (!confirm('Hapus video "' + (v.judul||'') + '"?')) return;
+        say($('videoListMsg'),'Menghapus...');
+        api('POST',{action:'video_delete', id:v.id}).then(function(){ say($('videoListMsg'),'Terhapus.','ok'); return refreshAndWatch(); })
+          .catch(function(e){ say($('videoListMsg'), e.message, 'err'); });
+      });
+      row.appendChild(thumb); row.appendChild(mid); row.appendChild(acts); box.appendChild(row);
+    });
+    videoOrderBtn();
+  }
+  function saveVideo() {
+    var item = {
+      id: videoId,
+      judul: $('v_judul').value,
+      deskripsi: $('v_deskripsi').value,
+      kategori: $('v_kategori').value,
+      tipe: $('v_tipe').value,
+      url: $('v_url').value
+    };
+    if (!item.judul.trim()) { say($('videoMsg'),'Judul wajib diisi.','err'); return; }
+    if (!item.url.trim()) { say($('videoMsg'),'URL video wajib diisi. Upload file dulu jika mode file.','err'); return; }
+    $('btnSaveVideo').disabled = true; say($('videoMsg'),'Menyimpan...');
+    api('POST', { action: 'video_save', item: item }).then(function (j) {
+      return (j.changed === false ? refresh() : refreshAndWatch()).then(function(){ say($('videoMsg'), j.changed===false?'Tidak ada perubahan.':'Tersimpan.','ok'); if (j.changed !== false) closeVideoForm(); });
+    }).catch(function(e){ say($('videoMsg'), e.message, 'err'); }).then(function(){ $('btnSaveVideo').disabled = false; });
+  }
+  function saveVideoOrder() {
+    $('btnSaveVideoOrder').disabled = true; say($('videoListMsg'),'Menyimpan urutan...');
+    api('POST', { action:'video_order', ids: videos.map(function(v){ return v.id; }) }).then(function(j){
+      return (j.changed===false?refresh():refreshAndWatch()).then(function(){ say($('videoListMsg'), j.changed===false?'Tidak ada perubahan.':'Urutan tersimpan.','ok'); videoOrderDirty=false; videoOrderBtn(); });
+    }).catch(function(e){ say($('videoListMsg'), e.message,'err'); videoOrderBtn(); });
+  }
+  function uploadCloudVideo() {
+    var file = $('v_file').files[0];
+    if (!file) { say($('v_cloudMsg'),'Pilih file .mp4/.webm dulu.','err'); return; }
+    if (!/video\/mp4|video\/webm/.test(file.type) && !/\.(mp4|webm)$/i.test(file.name)) { say($('v_cloudMsg'),'Format harus .mp4 atau .webm.','err'); return; }
+    var c = cloud || {};
+    if (!c.cloud_name || !c.upload_preset) { say($('v_cloudMsg'),'Cloudinary belum dikonfigurasi pemilik.','err'); return; }
+    var url = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(c.cloud_name) + '/video/upload';
+    var fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', c.upload_preset);
+    if (c.folder) fd.append('folder', c.folder);
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.upload.onprogress = function (e) { if (e.lengthComputable) $('v_progress').style.width = Math.round((e.loaded/e.total)*100) + '%'; };
+    $('btnUploadCloud').disabled = true; say($('v_cloudMsg'),'Mengunggah ke Cloudinary...');
+    xhr.onload = function () {
+      $('btnUploadCloud').disabled = false;
+      var j = {};
+      try { j = JSON.parse(xhr.responseText || '{}'); } catch(e) {}
+      if (xhr.status >= 200 && xhr.status < 300 && j.secure_url) {
+        $('v_url').value = j.secure_url;
+        $('v_tipe').value = 'file';
+        if (!$('v_kategori').value) $('v_kategori').value = /\.webm/i.test(j.secure_url) ? 'webm' : 'mp4';
+        syncVideoMode(); renderVideoPreview(); videoDirty = true;
+        say($('v_cloudMsg'),'Upload selesai. URL file sudah diisi.','ok');
+      } else {
+        say($('v_cloudMsg'), (j.error && j.error.message) || 'Upload Cloudinary gagal.', 'err');
+      }
+    };
+    xhr.onerror = function () { $('btnUploadCloud').disabled = false; say($('v_cloudMsg'),'Gagal terhubung ke Cloudinary.','err'); };
+    xhr.send(fd);
+  }
+
+  // ---------- cloudinary ----------
+  function renderCloud() {
+    if ($('c_cloud')) $('c_cloud').value = cloud.cloud_name || 'klrug6s4';
+    if ($('c_preset')) $('c_preset').value = cloud.upload_preset || 'Dmsdev_video';
+    if ($('c_folder')) $('c_folder').value = cloud.folder || 'dmsdev-video';
+  }
+  function saveCloud() {
+    var body = { action:'cloud_save', cloud_name:$('c_cloud').value, upload_preset:$('c_preset').value, folder:$('c_folder').value };
+    $('btnSaveCloud').disabled = true; say($('cloudMsg'),'Menyimpan...');
+    api('POST', body).then(function(j){ return (j.changed===false?refresh():refreshAndWatch()).then(function(){ say($('cloudMsg'), j.changed===false?'Tidak ada perubahan.':'Tersimpan.','ok'); }); })
+      .catch(function(e){ say($('cloudMsg'), e.message, 'err'); }).then(function(){ $('btnSaveCloud').disabled = false; });
+  }
+
+  // ---------- status ----------
+  function renderStatus() {
+    var sa = !!(statusData.admin && statusData.admin.online);
+    var so = !!(statusData.owner && statusData.owner.online);
+    if ($('s_admin')) $('s_admin').checked = sa;
+    if ($('s_owner')) $('s_owner').checked = so;
+    var ab = $('adminStatusBadge'); if (ab) { ab.textContent = sa ? 'Admin Online' : 'Admin Offline'; ab.className = 'status-badge ' + (sa ? 'on' : 'off'); }
+    var ob = $('ownerStatusBadge'); if (ob) { ob.textContent = so ? 'Pemilik Online' : 'Pemilik Offline'; ob.className = 'status-badge ' + (so ? 'on' : 'off'); }
+    var osb = $('ownerSeenBadge'); if (osb) { osb.textContent = so ? 'Pemilik Online' : 'Pemilik Offline'; osb.className = 'status-badge ' + (so ? 'on' : 'off'); }
+  }
+  function setStatus(who, online) {
+    say($('statusMsg'),'Menyimpan status...');
+    api('POST', { action:'status_set', who: who, online: !!online }).then(function(j){
+      return (j.changed===false?refresh():refreshAndWatch()).then(function(){ say($('statusMsg'), j.changed===false?'Tidak ada perubahan.':'Status diperbarui.','ok'); });
+    }).catch(function(e){ say($('statusMsg'), e.message, 'err'); renderStatus(); });
+  }
+
+  // ---------- stats ----------
+  function renderStats() {
+    var box = $('statsGrid'); if (!box) return;
+    var pages = {}, projects = {};
+    try {
+      var basePages = statsData.pages || {}, baseProjects = statsData.projects || {};
+      Object.keys(basePages).forEach(function(k){ pages[k] = Number(basePages[k]||0); });
+      Object.keys(baseProjects).forEach(function(k){ projects[k] = { views: Number((baseProjects[k]||{}).views||0), clicks: Number((baseProjects[k]||{}).clicks||0) }; });
+      var live = JSON.parse(sessionStorage.getItem('dms_stats_live') || '{}');
+      Object.keys(live).forEach(function (k) {
+        if (typeof live[k] === 'number') pages[k] = (pages[k] || 0) + live[k];
+        else if (live[k] && typeof live[k].clicks === 'number') {
+          var p = projects[k] || (projects[k] = { views: 0, clicks: 0 });
+          p.clicks = (p.clicks || 0) + live[k].clicks;
+        }
+      });
+    } catch (e) {}
+
+    var totalViews = 0; Object.keys(pages).forEach(function(k){ totalViews += Number(pages[k]||0); });
+    var totalClicks = 0, top = { id:'-', clicks:0 };
+    Object.keys(projects).forEach(function(k){ var c = Number((projects[k]||{}).clicks||0); totalClicks += c; if (c > top.clicks) top = { id:k, clicks:c }; });
+    var cards = [
+      { n: totalViews, l: 'Total kunjungan halaman' },
+      { n: Number(pages.index||0), l: 'Kunjungan beranda' },
+      { n: totalClicks, l: 'Total klik proyek' },
+      { n: top.clicks, l: 'Klik teratas: ' + projectsListName(top.id) }
+    ];
+    box.innerHTML = cards.map(function(c){ return '<div class="stat-card"><div class="n">' + esc(c.n) + '</div><div class="l">' + esc(c.l) + '</div></div>'; }).join('');
+    say($('statsMsg'), statsData.updatedAt ? 'Pembaruan: ' + statsData.updatedAt : '');
+  }
+  function projectsListName(id) {
+    if (!id || id === '-') return '-';
+    for (var i=0;i<projects.length;i++) if (projects[i].id === id) return projects[i].judul || id;
+    return id;
+  }
+
   // ---------- panduan ----------
   var catatan = '';
   function renderPanduan() {
@@ -559,11 +779,16 @@
     linkEdit = {}; seo = null;
     projects = (((m && m.proyek) || {}).items || []).slice();
     projOrderDirty = false; closeForm();
+    videos = (((m && m.video) || {}).items || []).slice();
+    videoOrderDirty = false; closeVideoForm();
+    cloud = (m && m.cloud) || cloud;
+    statusData = (m && m.status) || statusData;
+    statsData = (m && m.stats) || statsData;
     var ids = (m && m.devlog_ids) || [];
     devlog = ((m && m.devlog) || []).map(function (x, i) { var o = {}; for (var k in x) o[k] = x[k]; o._id = ids[i] || ''; return o; });
     closeDevForm();
     maint = (m && m.maintenance) || {};
-    renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderDevlog(); renderMaint();
+    renderPhotos(); renderTeks(); renderLinks(); renderProjects(); renderVideos(); renderCloud(); renderStatus(); renderStats(); renderDevlog(); renderMaint();
     catatan = (m && m.catatan) || ''; renderPanduan();
     if (!$('viewSeo').classList.contains('hidden') && !seoSaving) loadSeo();
   }
@@ -623,7 +848,7 @@
   $('tabPanduan').onclick = function () { showTab('panduan'); };
   $('btnUnduh').onclick = unduhPanduan;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeDevForm(); catatan = ''; renderPanduan(); setDock(false); showTab('foto'); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeVideoForm(); closeDevForm(); catatan = ''; renderPanduan(); setDock(false); showTab('foto'); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;
@@ -638,6 +863,15 @@
   $('btnNewProj').onclick = function () { openForm(null); };
   $('btnCancelProj').onclick = closeForm;
   $('btnSaveProj').onclick = saveProj;
+  $('tabVideo').onclick = function () { showTab('video'); };
+  $('btnNewVideo').onclick = function () { openVideoForm(null); };
+  $('btnCancelVideo').onclick = closeVideoForm;
+  $('btnSaveVideo').onclick = saveVideo;
+  $('btnSaveVideoOrder').onclick = saveVideoOrder;
+  $('btnUploadCloud').onclick = uploadCloudVideo;
+  $('btnSaveCloud').onclick = saveCloud;
+  $('s_admin').onchange = function () { setStatus('admin', $('s_admin').checked); };
+  if ($('s_owner')) $('s_owner').onchange = function () { setStatus('owner', $('s_owner').checked); };
   $('btnPrev').onclick = function () { setDock($('prevFrame').classList.contains('hidden')); };
   $('btnPrevReload').onclick = reloadPreview;
   $('prevPage').onchange = function () { setPreview($('prevPage').value); };
@@ -651,7 +885,10 @@
   ['m_aktif', 'm_pesan', 'm_kembali'].forEach(function (id) { $(id).addEventListener('input', updateMaintBtn); $(id).addEventListener('change', updateMaintBtn); });
   $('devForm').addEventListener('input', function () { devDirty = true; });
   $('btnSaveOrder').onclick = function () { projPost({ action: 'proyek_order', ids: projects.map(function (p) { return p.id; }) }, 'Urutan tersimpan.'); };
-  $('projForm').addEventListener('input', function () { projDirty = true; });
+  $('projForm').addEventListener('input', function () { projDirty = true; renderProjectPreview(); });
+  $('teksList').addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') renderTeksPreview(e.target); });
+  $('videoForm').addEventListener('input', function () { videoDirty = true; renderVideoPreview(); });
+  $('v_tipe').addEventListener('change', function () { syncVideoMode(); renderVideoPreview(); });
   $('linkFilter').addEventListener('input', filterLinks);
   $('btnSaveSeo').onclick = saveSeo;
   $('seoPage').onchange = loadSeo;

@@ -52,6 +52,18 @@ STUDI_TEXT = {"masalah": 600, "proses": 900, "alat": 200, "hasil": 600}
 MAX_BYTES = 3 * 1024 * 1024        # batas foto setelah dikompres
 MAX_BODY = 4_400_000               # batas body request Vercel ~4,5 MB
 MAX_ITEMS = 500
+VIDEO_PATH = "data/video.json"
+CLOUD_PATH = "data/cloudinary.json"
+STATUS_PATH = "data/status.json"
+STATS_PATH = "data/stats.json"
+MAX_VIDEO = 100
+VIDEO_TEXT = {"judul": 100, "deskripsi": 300, "kategori": 40}
+VIDEO_TYPES = ("embed", "file")
+VIDEO_CATS = ("youtube", "tiktok", "gdrive", "mp4", "webm", "lainnya")
+CLOUD_LIMIT = {"cloud_name": 80, "upload_preset": 80, "folder": 120}
+STATS_PAGE_KEYS = ("index", "tentang", "proyek", "detail", "galeri", "game", "kontak", "devlog")
+STATIC_PROJECT_KEYS = ("rimba", "dmsdev", "cyberx", "darkknight", "database", "p2862c88d")
+PUBLIC_ACTIONS = ("status_public", "stats_hit")
 
 
 class ApiError(Exception):
@@ -71,7 +83,7 @@ def cfg():
 
 
 # Aksi yang boleh dipakai admin biasa; selain ini khusus pemilik.
-ADMIN_ACTIONS = ("upload", "photos_save", "teks_save", "proyek_save", "proyek_order", "devlog_save")
+ADMIN_ACTIONS = ("upload", "photos_save", "teks_save", "proyek_save", "proyek_order", "devlog_save", "video_save", "video_delete", "video_order", "status_set")
 
 
 def gh(method, path, body=None):
@@ -163,6 +175,105 @@ def safe_url(v):
     return not v.startswith("//") and ":" not in re.split(r"[/?#]", v)[0]
 
 
+def safe_http_url(v):
+    return bool(v) and safe_url(v) and re.match(r"https?://[^/]", str(v), re.I)
+
+
+def clean_text(v, limit, allow_nl=False):
+    v = str(v if v is not None else "")
+    if allow_nl:
+        v = re.sub(r"[ \t]+", " ", re.sub(r"[\x00-\x09\x0b-\x1f\x7f]", "", v)).strip()
+        v = re.sub(r"\n{3,}", "\n\n", v)
+    else:
+        v = re.sub(r"[\s\x00-\x1f\x7f]+", " ", v).strip()
+    if len(v) > limit:
+        raise ApiError(400, "Teks terlalu panjang (maks %d karakter)" % limit)
+    return v
+
+
+def parse_video_url(url):
+    u = str(url or "").strip()
+    if not safe_http_url(u):
+        raise ApiError(400, "URL video harus http/https yang valid")
+    low = u.lower()
+    # YouTube
+    m = re.search(r"(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{6,})", u)
+    if m:
+        vid = m.group(1)
+        return {"kategori": "youtube", "embedUrl": "https://www.youtube.com/embed/%s" % vid, "thumb": "https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid}
+    # TikTok
+    if "tiktok.com/" in low:
+        return {"kategori": "tiktok", "embedUrl": "https://www.tiktok.com/embed/v2?url=" + urllib.request.quote(u, safe=""), "thumb": ""}
+    # Google Drive
+    m = re.search(r"drive\.google\.com/(?:file/d/|open\?id=|uc\?id=)([A-Za-z0-9_-]+)", u)
+    if not m:
+        m = re.search(r"[?&]id=([A-Za-z0-9_-]+)", u) if "drive.google.com" in low else None
+    if m:
+        fid = m.group(1)
+        return {"kategori": "gdrive", "embedUrl": "https://drive.google.com/file/d/%s/preview" % fid, "thumb": ""}
+    # Direct video/cloudinary
+    if re.search(r"\.(mp4|webm)(?:$|[?#])", low) or "res.cloudinary.com/" in low:
+        cat = "webm" if ".webm" in low else "mp4"
+        return {"kategori": cat, "embedUrl": "", "thumb": ""}
+    return {"kategori": "lainnya", "embedUrl": "", "thumb": ""}
+
+
+def read_video():
+    data = read_json(VIDEO_PATH, {"items": []})
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        return {"items": []}
+    return data
+
+
+def read_cloud():
+    data = read_json(CLOUD_PATH, {})
+    if not isinstance(data, dict):
+        data = {}
+    return {
+        "cloud_name": clean_text(data.get("cloud_name") or "klrug6s4", CLOUD_LIMIT["cloud_name"]),
+        "upload_preset": clean_text(data.get("upload_preset") or "Dmsdev_video", CLOUD_LIMIT["upload_preset"]),
+        "folder": clean_text(data.get("folder") or "dmsdev-video", CLOUD_LIMIT["folder"]),
+    }
+
+
+def read_status():
+    data = read_json(STATUS_PATH, {})
+    if not isinstance(data, dict):
+        data = {}
+    def node(k):
+        v = data.get(k)
+        if not isinstance(v, dict):
+            v = {}
+        ts = str(v.get("updatedAt") or "")
+        return {"online": bool(v.get("online")), "updatedAt": ts[:40]}
+    return {"admin": node("admin"), "owner": node("owner")}
+
+
+def read_stats():
+    data = read_json(STATS_PATH, {})
+    if not isinstance(data, dict):
+        data = {}
+    pages = data.get("pages")
+    projects = data.get("projects")
+    if not isinstance(pages, dict):
+        pages = {}
+    if not isinstance(projects, dict):
+        projects = {}
+    clean_pages = {}
+    for k, v in pages.items():
+        k = str(k)
+        if k in STATS_PAGE_KEYS and isinstance(v, (int, float)):
+            clean_pages[k] = max(0, int(v))
+    clean_projects = {}
+    for k, v in projects.items():
+        if not isinstance(v, dict):
+            continue
+        views = max(0, int(v.get("views", 0))) if isinstance(v.get("views", 0), (int, float)) else 0
+        clicks = max(0, int(v.get("clicks", 0))) if isinstance(v.get("clicks", 0), (int, float)) else 0
+        clean_projects[str(k)] = {"views": views, "clicks": clicks}
+    return {"pages": clean_pages, "projects": clean_projects, "updatedAt": str(data.get("updatedAt") or "")[:40]}
+
+
 def do_link_save(payload):
     changes = payload.get("changes")
     if not isinstance(changes, list) or not changes or len(changes) > 300:
@@ -248,7 +359,7 @@ def render_card(p):
         return '<a href="%s"%s %s>%s</a>' % (html.escape(url), ext, attrs, html.escape(label))
 
     extra = 'class="btn-glass" style="margin-left: 8px; padding: 6px 12px; font-size: 0.82rem;"'
-    out = ['        <article class="glass-card project-card tilt-card" data-category="%s">' % e("kategori")]
+    out = ['        <article class="glass-card project-card tilt-card" data-category="%s" data-project-id="%s">' % (e("kategori"), e("id"))]
     if p.get("gambar"):
         size = ' width="%d" height="%d"' % (p["w"], p["h"]) if p.get("w") and p.get("h") else ""
         out.append('          <img src="%s" alt="%s"%s loading="lazy" decoding="async" class="lightbox-trigger">'
@@ -485,6 +596,154 @@ def do_maint_save(payload):
     return {"ok": True, "changed": True}
 
 
+def do_video_save(payload):
+    req = payload.get("item")
+    if not isinstance(req, dict):
+        raise ApiError(400, "Data video tidak valid")
+    data = read_video()
+    vid = str(req.get("id") or "")
+    old = next((x for x in data["items"] if x.get("id") == vid), None)
+    if vid and not old:
+        raise ApiError(404, "Video tidak ditemukan, muat ulang halaman")
+    if not old and len(data["items"]) >= MAX_VIDEO:
+        raise ApiError(400, "Maksimal %d video" % MAX_VIDEO)
+    item = dict(old or {"id": "v" + secrets.token_hex(4), "createdAt": datetime.now(timezone.utc).strftime("%Y-%m-%d")})
+    item["judul"] = clean_text(req.get("judul"), VIDEO_TEXT["judul"])
+    item["deskripsi"] = clean_text(req.get("deskripsi"), VIDEO_TEXT["deskripsi"], allow_nl=True)
+    item["kategori"] = clean_text(req.get("kategori"), VIDEO_TEXT["kategori"]).lower() or "lainnya"
+    tipe = str(req.get("tipe") or "embed").lower()
+    if tipe not in VIDEO_TYPES:
+        raise ApiError(400, "Tipe video tidak valid")
+    url = str(req.get("url") or "").strip()
+    if not safe_http_url(url):
+        raise ApiError(400, "URL video harus http/https yang valid")
+    parsed = parse_video_url(url)
+    if tipe == "file":
+        if not re.search(r"\.(mp4|webm)(?:$|[?#])", url.lower()) and "res.cloudinary.com/" not in url.lower():
+            raise ApiError(400, "Upload file harus berupa URL .mp4/.webm/Cloudinary")
+        item["kategori"] = parsed["kategori"] if parsed["kategori"] in ("mp4", "webm") else item["kategori"]
+        if item["kategori"] not in ("mp4", "webm"):
+            item["kategori"] = "mp4"
+        item["embedUrl"] = ""
+    else:
+        if parsed["embedUrl"] or parsed["kategori"] in ("youtube", "tiktok", "gdrive", "lainnya"):
+            item["kategori"] = parsed["kategori"]
+        item["embedUrl"] = parsed.get("embedUrl") or ""
+    if item["kategori"] not in VIDEO_CATS:
+        item["kategori"] = "lainnya"
+    item["tipe"] = tipe
+    item["url"] = url
+    item["thumb"] = str(req.get("thumb") or parsed.get("thumb") or "")[:500]
+    if item["thumb"] and not safe_http_url(item["thumb"]):
+        item["thumb"] = ""
+    item["w"] = clamp_dim(req.get("w"))
+    item["h"] = clamp_dim(req.get("h"))
+    if not item["judul"]:
+        raise ApiError(400, "Judul video wajib diisi")
+    if item == old:
+        return {"ok": True, "changed": False}
+    if old:
+        data["items"][data["items"].index(old)] = item
+    else:
+        data["items"].insert(0, item)
+    commit("Video: %s %s" % ("ubah" if old else "tambah", item["id"]), {VIDEO_PATH: dump(data)}, [], None)
+    return {"ok": True, "changed": True}
+
+
+def do_video_delete(payload):
+    data = read_video()
+    vid = str(payload.get("id") or "")
+    target = next((x for x in data["items"] if x.get("id") == vid), None)
+    if not target:
+        raise ApiError(404, "Video tidak ditemukan")
+    data["items"] = [x for x in data["items"] if x.get("id") != vid]
+    commit("Video: hapus %s" % vid, {VIDEO_PATH: dump(data)}, [], None)
+    return {"ok": True}
+
+
+def do_video_order(payload):
+    data = read_video()
+    by_id = {x.get("id"): x for x in data["items"]}
+    ids = payload.get("ids")
+    if not isinstance(ids, list) or sorted(map(str, ids)) != sorted(by_id):
+        raise ApiError(409, "Daftar video berubah, muat ulang halaman")
+    new = [by_id[str(i)] for i in ids]
+    if new == data["items"]:
+        return {"ok": True, "changed": False}
+    data["items"] = new
+    commit("Video: ubah urutan", {VIDEO_PATH: dump(data)}, [], None)
+    return {"ok": True, "changed": True}
+
+
+def do_cloud_save(payload):
+    cloud = {
+        "cloud_name": clean_text(payload.get("cloud_name"), CLOUD_LIMIT["cloud_name"]),
+        "upload_preset": clean_text(payload.get("upload_preset"), CLOUD_LIMIT["upload_preset"]),
+        "folder": clean_text(payload.get("folder"), CLOUD_LIMIT["folder"]),
+    }
+    if not cloud["cloud_name"] or not cloud["upload_preset"]:
+        raise ApiError(400, "Cloud Name dan Upload Preset wajib diisi")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", cloud["cloud_name"]):
+        raise ApiError(400, "Cloud Name tidak valid")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", cloud["upload_preset"]):
+        raise ApiError(400, "Upload Preset tidak valid")
+    if cloud["folder"] and not re.fullmatch(r"[A-Za-z0-9/_-]+", cloud["folder"]):
+        raise ApiError(400, "Folder Cloudinary tidak valid")
+    old = read_cloud()
+    if old == cloud:
+        return {"ok": True, "changed": False}
+    commit("Cloudinary: simpan konfigurasi", {CLOUD_PATH: dump(cloud)}, [], None)
+    return {"ok": True, "changed": True}
+
+
+def do_status_set(payload, role):
+    data = read_status()
+    who = str(payload.get("who") or "admin").lower()
+    if who not in ("admin", "owner"):
+        raise ApiError(400, "Status tidak valid")
+    if who == "owner" and role != "pemilik":
+        raise ApiError(403, "Hanya pemilik yang boleh mengubah status pemilik")
+    if who == "admin" and role not in ("admin", "pemilik"):
+        raise ApiError(403, "Tidak diizinkan")
+    online = payload.get("online")
+    if not isinstance(online, bool):
+        raise ApiError(400, "Status harus boolean")
+    if data[who]["online"] == online:
+        return {"ok": True, "changed": False}
+    data[who]["online"] = online
+    data[who]["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    label = "admin" if who == "admin" else "pemilik"
+    commit("Status: %s %s" % (label, "online" if online else "offline"), {STATUS_PATH: dump(data)}, [], None)
+    return {"ok": True, "changed": True, "status": data}
+
+
+def do_status_public():
+    st = read_status()
+    return {"ok": True, "admin": {"online": bool(st["admin"].get("online")), "updatedAt": st["admin"].get("updatedAt", "")}}
+
+
+def do_stats_hit(payload):
+    kind = str(payload.get("type") or "")
+    key = str(payload.get("key") or "")
+    if kind not in ("page", "project_click"):
+        raise ApiError(400, "Tipe statistik tidak valid")
+    stats = read_stats()
+    if kind == "page":
+        if key not in STATS_PAGE_KEYS:
+            raise ApiError(400, "Halaman statistik tidak dikenal")
+        stats["pages"][key] = int(stats["pages"].get(key, 0)) + 1
+    else:
+        proyek = read_json(PROYEK_PATH, {"items": []})
+        ids = [str(x.get("id")) for x in proyek.get("items", []) if isinstance(x, dict)]
+        if key not in ids and key not in STATIC_PROJECT_KEYS:
+            raise ApiError(404, "Proyek tidak ditemukan")
+        p = stats["projects"].setdefault(key, {"views": 0, "clicks": 0})
+        p["clicks"] = int(p.get("clicks", 0)) + 1
+    stats["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    commit("Stats: hit %s %s" % (kind, key[:40]), {STATS_PATH: dump(stats)}, [], None)
+    return {"ok": True}
+
+
 def commit(message, add_files, delete_paths, manifest):
     """Satu commit: tambah/hapus file + perbarui manifest."""
     _, _, _, branch = cfg()
@@ -643,8 +902,8 @@ def do_teks_save(payload):
 
 
 # Hanya commit buatan admin (boleh sudah di-undo) yang bisa dibatalkan.
-ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html|Proyek: (tambah \S+|ubah \S+|hapus \S+)|Devlog: (tambah|ubah|hapus) [0-9a-f]{8}|Maintenance: (aktif|nonaktif|ubah pesan))$")
-UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH, DEVLOG_PATH, MAINT_PATH)
+ADMIN_MSG = re.compile(r"^(Undo: )*(Galeri: (tambah foto \S+|hapus foto \S+|ubah urutan/keterangan)|Teks: ubah \d+ bagian|Link: ubah \d+ bagian|SEO: ubah [a-z0-9]+\.html|Proyek: (tambah \S+|ubah \S+|hapus \S+)|Devlog: (tambah|ubah|hapus) [0-9a-f]{8}|Maintenance: (aktif|nonaktif|ubah pesan)|Video: (tambah \S+|ubah \S+|hapus \S+|ubah urutan)|Cloudinary: simpan konfigurasi|Status: (admin|pemilik) (online|offline))$")
+UNDO_PATHS = (MANIFEST_PATH, TEKS_PATH, LINK_PATH, META_PATH, DEVLOG_PATH, MAINT_PATH, VIDEO_PATH, CLOUD_PATH, STATUS_PATH)
 UNDO_DIRS = (IMG_DIR + "/", "galery/")
 
 
@@ -770,6 +1029,12 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 m["catatan"] = ""  # panduan gagal dibaca jangan mengunci admin
             m["devlog_ids"] = [devlog_id(x) for x in m["devlog"]]
+            m["video"] = read_video()
+            m["cloud"] = read_cloud()
+            st = read_status()
+            # Admin boleh lihat status owner; owner lihat semua. Tidak ada endpoint publik owner di sini.
+            m["status"] = {"admin": st["admin"], "owner": st["owner"]}
+            m["stats"] = read_stats()
             self._send(200, m)
         except ApiError as e:
             self._send(e.code, {"ok": False, "error": e.msg})
@@ -778,7 +1043,6 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            role = self._guard()
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > MAX_BODY:
                 raise ApiError(413, "Ukuran request terlalu besar")
@@ -787,6 +1051,18 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 raise ApiError(400, "JSON tidak valid")
             action = payload.get("action")
+
+            # Aksi publik terbatas (tanpa password): hanya status admin publik dan hit statistik dedupe-klien.
+            if action in PUBLIC_ACTIONS:
+                if action == "status_public":
+                    self._send(200, do_status_public())
+                elif action == "stats_hit":
+                    self._send(200, do_stats_hit(payload))
+                else:
+                    raise ApiError(400, "Aksi tidak dikenal")
+                return
+
+            role = self._guard()
             if role != "pemilik" and action not in ADMIN_ACTIONS:
                 raise ApiError(403, "Khusus pemilik")
             if action == "upload":
@@ -815,6 +1091,16 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_devlog_delete(payload))
             elif action == "maint_save":
                 self._send(200, do_maint_save(payload))
+            elif action == "video_save":
+                self._send(200, do_video_save(payload))
+            elif action == "video_delete":
+                self._send(200, do_video_delete(payload))
+            elif action == "video_order":
+                self._send(200, do_video_order(payload))
+            elif action == "cloud_save":
+                self._send(200, do_cloud_save(payload))
+            elif action == "status_set":
+                self._send(200, do_status_set(payload, role))
             elif action == "undo_info":
                 self._send(200, last_commit())
             elif action == "undo":

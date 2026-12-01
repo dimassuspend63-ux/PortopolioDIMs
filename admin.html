@@ -94,6 +94,25 @@
     #prevNote { display:none; margin:0; padding:6px 12px; font-size:.75rem; color:var(--mut); }
     body.dock-open #prevNote { display:block; }
     #prevDock iframe { display:block; width:100%; height:40vh; border:0; border-top:1px solid var(--line); background:#000; }
+    .progress { height:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:999px; overflow:hidden; margin-top:8px; }
+    .progress .bar { height:100%; width:0%; background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc3)); transition:width .2s; }
+    .preview-box { border:1px solid rgba(0,245,255,.18); background:rgba(5,7,12,.55); border-radius:14px; padding:12px; min-height:90px; }
+    .preview-card { border:1px solid rgba(255,255,255,.1); border-radius:14px; overflow:hidden; background:rgba(10,14,22,.6); }
+    .preview-card .body { padding:12px; }
+    .preview-card h4 { margin:0 0 6px; font-size:1rem; }
+    .preview-card p { margin:0; color:var(--mut); font-size:.9rem; }
+    .preview-card iframe, .preview-card video { width:100%; aspect-ratio:16/9; border:0; display:block; background:#000; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+    .stat-card { padding:14px; border-radius:14px; border:1px solid rgba(0,245,255,.16); background:rgba(0,245,255,.04); }
+    .stat-card .n { font-size:1.5rem; font-weight:800; color:#fff; }
+    .stat-card .l { font-size:.8rem; color:var(--mut); }
+    .status-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+    .status-row:last-child { border-bottom:0; }
+    .status-badge { padding:4px 10px; border-radius:999px; font-size:.78rem; font-weight:700; border:1px solid rgba(255,255,255,.14); }
+    .status-badge.on { color:#06130d; background:var(--ok); border-color:var(--ok); box-shadow:0 0 14px rgba(0,255,136,.35); }
+    .status-badge.off { color:var(--mut); background:rgba(255,255,255,.03); }
+    body.biasa #ownerStatusRow { display:none !important; }
+    body:not(.biasa) #ownerSeenRow { display:none !important; }
 
     body.rimba.panel .tabs, body.rimba.panel .tabs * { box-sizing: border-box; }
     body.rimba.panel .tabs button { background-clip: padding-box; }
@@ -133,6 +152,7 @@
         <button type="button" id="tabLink" class="pemilik">Link</button>
         <button type="button" id="tabSeo" class="pemilik">SEO</button>
         <button type="button" id="tabProyek">Proyek</button>
+        <button type="button" id="tabVideo">Video</button>
         <button type="button" id="tabDevlog">Devlog</button>
         <button type="button" id="tabMaint" class="pemilik">Maintenance</button>
         <button type="button" id="tabPanduan">Panduan</button>
@@ -140,6 +160,31 @@
       </div>
 
       <div id="viewFoto">
+      <section class="card" id="statsCard">
+        <h2>Ringkasan Statistik</h2>
+        <p class="sub" style="margin:0 0 10px">Ringkasan kunjungan halaman dan klik proyek (non-invasif, dedupe klien).</p>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="msg" id="statsMsg" role="status"></div>
+      </section>
+
+      <section class="card" id="statusCard">
+        <h2>Status Ketersediaan</h2>
+        <p class="sub" style="margin:0 0 10px">Status publik hanya menampilkan Admin. Status Pemilik hanya terlihat di panel.</p>
+        <div class="status-row">
+          <label class="chk" for="s_admin"><input type="checkbox" id="s_admin"> Admin Online</label>
+          <span class="status-badge" id="adminStatusBadge">Admin Offline</span>
+        </div>
+        <div class="status-row pemilik-only" id="ownerStatusRow">
+          <label class="chk" for="s_owner"><input type="checkbox" id="s_owner"> Pemilik Online</label>
+          <span class="status-badge" id="ownerStatusBadge">Pemilik Offline</span>
+        </div>
+        <div class="status-row" id="ownerSeenRow">
+          <span class="sub" style="margin:0">Indikator Pemilik (privat):</span>
+          <span class="status-badge" id="ownerSeenBadge">Pemilik Offline</span>
+        </div>
+        <div class="msg" id="statusMsg" role="status"></div>
+      </section>
+
       <section class="card">
         <h2>Upload foto</h2>
         <label for="files">Pilih foto (bisa banyak)</label>
@@ -168,6 +213,7 @@
           <h2>Teks situs</h2>
           <p class="sub" style="margin:0 0 10px">Edit teks langsung, lalu <b>Simpan teks</b>. Perubahan tampil setelah deploy ±1 menit. Kosongkan kolom untuk mengembalikan teks asli.</p>
           <input type="text" id="teksFilter" placeholder="Cari teks atau halaman…" aria-label="Cari teks">
+          <div class="tk" style="margin-top:12px"><label>Live Preview</label><div id="teks_preview" class="preview-box">Ubah salah satu teks untuk melihat pratinjau.</div></div>
           <div id="teksList" style="margin-top:14px"></div>
           <div class="row" style="margin-top:6px">
             <button id="btnSaveTeks" type="button" disabled>Simpan teks</button>
@@ -225,6 +271,7 @@
           <div class="tk"><label for="p_hasil">Studi kasus: Hasil (opsional)</label><textarea id="p_hasil" rows="3" maxlength="600"></textarea></div>
           <div class="tk"><label for="p_img">Gambar (kosong = tidak diubah)</label><input type="file" id="p_img" accept="image/*"></div>
           <div class="tk"><label for="p_alt">Keterangan gambar</label><input type="text" id="p_alt" maxlength="80"></div>
+          <div class="tk"><label>Live Preview</label><div id="p_preview" class="preview-box">Preview kartu proyek akan muncul di sini.</div></div>
           <div class="row"><button type="button" id="btnSaveProj">Simpan proyek</button><button type="button" id="btnCancelProj" class="ghost">Batal</button></div>
           <div class="msg" id="projMsg" role="status"></div>
         </section>
@@ -246,6 +293,43 @@
         <section class="card">
           <button type="button" id="btnUnduh" class="ghost">⬇ Unduh panduan</button>
           <div id="panduanIsi"></div>
+        </section>
+      </div>
+
+      <div id="viewVideo" class="hidden">
+        <section class="card">
+          <h2>Video Galeri</h2>
+          <p class="sub" style="margin:0 0 10px">Tambah video via link (YouTube/TikTok/Google Drive) atau upload file .mp4/.webm langsung ke Cloudinary. Simpan metadata ke situs.</p>
+          <div class="row"><button type="button" id="btnNewVideo">+ Video baru</button><button type="button" id="btnSaveVideoOrder" class="ghost" disabled>Simpan urutan</button></div>
+          <div class="list" id="videoList"></div>
+          <div class="msg" id="videoListMsg" role="status"></div>
+        </section>
+        <section class="card hidden" id="videoForm">
+          <h2 id="videoFormTitle">Video baru</h2>
+          <div class="tk"><label for="v_judul">Judul</label><input type="text" id="v_judul" maxlength="100"></div>
+          <div class="tk"><label for="v_deskripsi">Deskripsi</label><textarea id="v_deskripsi" rows="3" maxlength="300"></textarea></div>
+          <div class="tk"><label for="v_kategori">Kategori/Label</label><input type="text" id="v_kategori" maxlength="40" placeholder="mis. YouTube, TikTok, Demo"></div>
+          <div class="tk"><label for="v_tipe">Mode</label><select id="v_tipe"><option value="embed">Link Eksternal (YouTube/TikTok/Google Drive)</option><option value="file">Upload File (.mp4/.webm) ke Cloudinary</option></select></div>
+          <div class="tk" id="v_urlWrap"><label for="v_url">URL Video</label><input type="text" id="v_url" maxlength="500" placeholder="https://..."></div>
+          <div class="tk hidden" id="v_fileWrap">
+            <label for="v_file">File Video (.mp4/.webm)</label>
+            <input type="file" id="v_file" accept="video/mp4,video/webm">
+            <div class="row" style="margin-top:8px"><button type="button" id="btnUploadCloud" class="ghost">Upload ke Cloudinary</button></div>
+            <div class="progress"><div class="bar" id="v_progress"></div></div>
+            <div class="msg" id="v_cloudMsg" role="status"></div>
+          </div>
+          <div class="tk"><label>Live Preview</label><div id="v_preview" class="preview-box">Preview video akan muncul di sini.</div></div>
+          <div class="row"><button type="button" id="btnSaveVideo">Simpan video</button><button type="button" id="btnCancelVideo" class="ghost">Batal</button></div>
+          <div class="msg" id="videoMsg" role="status"></div>
+        </section>
+        <section class="card pemilik">
+          <h2>Pengaturan Cloudinary (Pemilik)</h2>
+          <p class="sub" style="margin:0 0 10px">Upload file video memakai Cloudinary unsigned upload preset agar tidak membebani Vercel/GitHub. Preset unsigned bersifat publik; batasi penggunaan di panel pemilik.</p>
+          <div class="tk"><label for="c_cloud">Cloud Name</label><input type="text" id="c_cloud" maxlength="80"></div>
+          <div class="tk"><label for="c_preset">Unsigned Upload Preset</label><input type="text" id="c_preset" maxlength="80"></div>
+          <div class="tk"><label for="c_folder">Folder (opsional)</label><input type="text" id="c_folder" maxlength="120"></div>
+          <div class="row"><button type="button" id="btnSaveCloud">Simpan Cloudinary</button></div>
+          <div class="msg" id="cloudMsg" role="status"></div>
         </section>
       </div>
 
@@ -291,6 +375,6 @@
   </div>
   <script defer src="/js/rimba.js?v=3"></script>
   <script defer src="/js/sidebar.js?v=2"></script>
-  <script defer src="/js/admin.js?v=15"></script>
+  <script defer src="/js/admin.js?v=20"></script>
 </body>
 </html>

@@ -456,9 +456,15 @@ footer { text-align: center; padding: 32px 20px 76px; color: var(--muted); font-
 .scratch-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .galeri-subtitle { font-size: 1.15rem; font-weight: 700; margin: 28px 0 14px; color: #e8efff; display: flex; align-items: center; gap: 8px; }
 .media-video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-.media-video-card { padding: 14px; overflow: hidden; }
-.media-video-card video { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; display: block; margin-bottom: 10px; }
-.media-video-card h4 { font-size: 14px; color: #eef4ff; }
+.media-video-card { padding: 14px; overflow: hidden; display:flex; flex-direction:column; gap:10px; }
+.media-video-card video, .media-video-card iframe, .video-facade { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; display: block; border:0; }
+.video-shell { position:relative; }
+.video-facade { position:relative; overflow:hidden; cursor:pointer; padding:0; border:1px solid rgba(255,255,255,.08); }
+.video-facade img, .video-facade-bg { width:100%; height:100%; object-fit:cover; display:block; background:linear-gradient(135deg, rgba(var(--accent-rgb),.18), rgba(var(--accent-3-rgb),.12), rgba(var(--accent-2-rgb),.12)); }
+.video-facade-play { position:absolute; inset:auto auto 12px 12px; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:rgba(5,5,8,.72); border:1px solid rgba(var(--accent-rgb),.45); color:#fff; box-shadow:0 0 18px rgba(var(--accent-rgb),.2); }
+.video-meta .card-cat { display:inline-block; margin-bottom:6px; }
+.media-video-card h4 { font-size: 14px; color: #eef4ff; margin:0; }
+.media-video-card p { font-size: 13px; color: var(--muted); margin:6px 0 0; line-height:1.5; }
 .audio-list-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .audio-item-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .audio-item-card span { font-size: 13.5px; font-weight: 600; color: var(--accent); }
@@ -537,3 +543,13 @@ html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+
+/* Status Admin publik (tidak menampilkan Pemilik) */
+.status-public-wrap { margin-top:8px; }
+.public-status-badge { display:inline-flex; align-items:center; gap:7px; padding:4px 11px; border-radius:999px; font-size:.72rem; font-weight:700; letter-spacing:.04em; border:1px solid rgba(255,255,255,.12); color:var(--muted); background:rgba(255,255,255,.03); }
+.public-status-badge::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--accent-4); box-shadow:0 0 8px rgba(var(--accent-4-rgb),.5); }
+.public-status-badge.on { color:var(--text); border-color:rgba(var(--accent-4-rgb),.35); background:rgba(var(--accent-4-rgb),.08); }
+.public-status-badge.off::before { background:#525866; box-shadow:none; }
+body.lite-mode .public-status-badge::before { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .public-status-badge::before { animation:none !important; } }

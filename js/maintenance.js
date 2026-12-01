@@ -1,7 +1,7 @@
 (function () {
   var force = /[?&]cek-maintenance=1(&|$)/.test(location.search);
-  // Pemilik yang sedang login di admin (sesi sama, mis. pratinjau) tidak ditutup layar maintenance
-  try { if (!force && sessionStorage.getItem('adm')) return; } catch (e) {}
+  // Admin/pemilik yang sedang login di panel (sesi sama, mis. pratinjau) tidak ditutup layar maintenance
+  try { if (!force && (sessionStorage.getItem('adm') || sessionStorage.getItem('own'))) return; } catch (e) {}
   var KEY = 'dms_maint';
   var DEF = 'Maaf, situs sedang dalam pemeliharaan atau pembaruan besar. Silakan kembali lagi besok.';
 

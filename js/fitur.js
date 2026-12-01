@@ -80,7 +80,7 @@
       (p.tech.length ? '<div class="skill-chips">' + p.tech.map(t => '<span>' + t + '</span>').join('') + '</div>' : '') +
       list(p.fiturJudul || 'Fitur', p.fitur) + (p.tantangan ? '<h4>Tantangan</h4><p>' + p.tantangan + '</p>' : '') +
       '<div class="hero-actions detail-links">' +
-      p.links.map(l => '<a class="btn-primary" href="' + l.url + '"' + (/^https?:/.test(l.url) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + l.label + '</a>').join('') +
+      p.links.map(l => '<a class="btn-primary" data-project-id="' + key + '" href="' + l.url + '"' + (/^https?:/.test(l.url) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + l.label + '</a>').join('') +
       '<button class="btn-glass" id="shareBtn" type="button">Bagikan</button>' +
       '<a class="btn-glass" href="kontak.html">Tanya soal proyek ini</a></div>' +
       '</div></div>';
@@ -153,8 +153,41 @@
   if (botUser) { document.querySelectorAll('a[href="https://t.me/DMsDev"]').forEach((a) => { if (a.textContent.toLowerCase().includes("pesan")) a.href = `https://t.me/${botUser}?start=jasa`; }); }
 })();
 
-// === PELACAKAN KLIK & KONVERSI ===
+// === PELACAKAN KLIK & STATISTIK SEDERHANA (NON-INVASIF) ===
 (function () {
+  const PAGE_KEYS = ["index", "tentang", "proyek", "detail", "galeri", "game", "kontak", "devlog"];
+  const HIT_KEY = "dms_stats_hit";
+  function pageKey() {
+    let p = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
+    if (p === "admin" || p === "pemilik") return "";
+    return PAGE_KEYS.indexOf(p) >= 0 ? p : "";
+  }
+  function hit(type, key) {
+    if (!type || !key) return;
+    let seen = {};
+    try { seen = JSON.parse(sessionStorage.getItem(HIT_KEY) || "{}"); } catch (e) {}
+    const id = type + ":" + key;
+    if (seen[id]) return;
+    seen[id] = Date.now();
+    try { sessionStorage.setItem(HIT_KEY, JSON.stringify(seen)); } catch (e) {}
+    try {
+      const live = JSON.parse(sessionStorage.getItem("dms_stats_live") || "{}");
+      if (type === "page") live[key] = (live[key] || 0) + 1;
+      if (type === "project_click") live[key] = ((live[key] && live[key].clicks) || 0) + 1;
+      sessionStorage.setItem("dms_stats_live", JSON.stringify(live));
+      window.dispatchEvent(new CustomEvent("dms:stats-hit", { detail: { type: type, key: key } }));
+    } catch (e) {}
+    const body = JSON.stringify({ action: "stats_hit", type: type, key: key });
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([body], { type: "application/json" });
+        if (navigator.sendBeacon("/api/upload", blob)) return;
+      }
+      fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true, credentials: "omit" }).catch(() => {});
+    } catch (e) {}
+  }
+  const pk = pageKey();
+  if (pk) setTimeout(function () { hit("page", pk); }, 1200);
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a, button");
     if (!link) return;
@@ -166,5 +199,8 @@
     else if (href.includes("sociabuzz.com")) eventName = "click_sociabuzz";
     else if (href.includes("t.me/DMsDev")) eventName = "click_telegram_cta";
     if (eventName && typeof window.va === "function") window.va("event", { name: eventName, label });
+    const card = link.closest("[data-project-id]");
+    const pid = link.getAttribute("data-project-id") || (card && card.getAttribute("data-project-id"));
+    if (pid && (/detail\.html/.test(href) || link.classList.contains("card-link"))) hit("project_click", pid);
   });
 })();

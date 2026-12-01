@@ -14,8 +14,11 @@
   var videos = [], videoId = '', videoDirty = false, videoOrderDirty = false;
   var videoResolveNo = 0, videoResolveTimer = null;
   var cloud = { cloud_name: 'klrug6s4', upload_preset: 'Dmsdev_video', folder: 'dmsdev-video' };
-  var statusData = { admin: { online: false }, owner: { online: false } };
+  var statusData = { admin: { online: false }, owner: { online: false, updatedAt: '' } };
   var statsData = { pages: {}, projects: {}, updatedAt: '' };
+  var heartbeatTimer = null;
+  var HEARTBEAT_INTERVAL = 45000;
+  var OWNER_TTL = 120000;
 
   var PW_KEY = /^\/pemilik/.test(location.pathname) ? 'own' : 'adm';
   function pw() { try { return sessionStorage.getItem(PW_KEY) || ''; } catch (e) { return ''; } }
@@ -524,6 +527,22 @@
     ['p_link', 'p_link2', 'p_kode'].forEach(function (id) { $(id).readOnly = !full; $(id).placeholder = full ? '' : 'Hanya pemilik'; });
     $('roleNote').textContent = full && !m.owner_siap ? '⚠️ OWNER_PASSWORD belum dipasang di Vercel: password admin masih berakses penuh.' : '';
     if (was && !full) showTab('foto');
+    if (full && !was) startHeartbeat();
+    if (!full && was) stopHeartbeat();
+  }
+
+  function startHeartbeat() {
+    if (heartbeatTimer) return;
+    sendHeartbeat();
+    heartbeatTimer = setInterval(sendHeartbeat, HEARTBEAT_INTERVAL);
+  }
+
+  function stopHeartbeat() {
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  }
+
+  function sendHeartbeat() {
+    api('POST', { action: 'status_heartbeat' }).catch(function () {});
   }
 
 
@@ -741,12 +760,17 @@
   // ---------- status ----------
   function renderStatus() {
     var sa = !!(statusData.admin && statusData.admin.online);
-    var so = !!(statusData.owner && statusData.owner.online);
+    var ownerOnline = false;
+    if (statusData.owner && statusData.owner.updatedAt) {
+      try {
+        var dt = new Date(statusData.owner.updatedAt.replace('Z', '+00:00'));
+        if (Date.now() - dt.getTime() <= OWNER_TTL) ownerOnline = true;
+      } catch (e) {}
+    }
     if ($('s_admin')) $('s_admin').checked = sa;
-    if ($('s_owner')) $('s_owner').checked = so;
     var ab = $('adminStatusBadge'); if (ab) { ab.textContent = sa ? 'Admin Online' : 'Admin Offline'; ab.className = 'status-badge ' + (sa ? 'on' : 'off'); }
-    var ob = $('ownerStatusBadge'); if (ob) { ob.textContent = so ? 'Pemilik Online' : 'Pemilik Offline'; ob.className = 'status-badge ' + (so ? 'on' : 'off'); }
-    var osb = $('ownerSeenBadge'); if (osb) { osb.textContent = so ? 'Pemilik Online' : 'Pemilik Offline'; osb.className = 'status-badge ' + (so ? 'on' : 'off'); }
+    var ob = $('ownerStatusBadge'); if (ob) { ob.textContent = ownerOnline ? 'Pemilik Online' : 'Pemilik Offline'; ob.className = 'status-badge ' + (ownerOnline ? 'on' : 'off'); }
+    var osb = $('ownerSeenBadge'); if (osb) { osb.textContent = ownerOnline ? 'Pemilik Online' : 'Pemilik Offline'; osb.className = 'status-badge ' + (ownerOnline ? 'on' : 'off'); }
   }
   function setStatus(who, online) {
     say($('statusMsg'),'Menyimpan status...');
@@ -899,7 +923,7 @@
   $('tabPanduan').onclick = function () { showTab('panduan'); };
   $('btnUnduh').onclick = unduhPanduan;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeVideoForm(); closeDevForm(); catatan = ''; renderPanduan(); setDock(false); showTab('foto'); stopWatch(); say($('undoMsg'), ''); renderQueue(); showPanel(false); };
+  $('btnLogout').onclick = function () { setPw(''); queue = []; teksEdit = {}; linkEdit = {}; seo = null; closeForm(); closeVideoForm(); closeDevForm(); catatan = ''; renderPanduan(); setDock(false); showTab('foto'); stopWatch(); say($('undoMsg'), ''); renderQueue(); stopHeartbeat(); showPanel(false); };
   $('btnUpload').onclick = uploadAll;
   $('btnSaveFoto').onclick = saveFoto;
   $('btnSaveTeks').onclick = saveTeks;
@@ -922,7 +946,6 @@
   $('btnUploadCloud').onclick = uploadCloudVideo;
   $('btnSaveCloud').onclick = saveCloud;
   $('s_admin').onchange = function () { setStatus('admin', $('s_admin').checked); };
-  if ($('s_owner')) $('s_owner').onchange = function () { setStatus('owner', $('s_owner').checked); };
   $('btnPrev').onclick = function () { setDock($('prevFrame').classList.contains('hidden')); };
   $('btnPrevReload').onclick = reloadPreview;
   $('prevPage').onchange = function () { setPreview($('prevPage').value); };

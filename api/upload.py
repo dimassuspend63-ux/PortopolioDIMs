@@ -826,6 +826,44 @@ def do_cloud_save(payload):
     return {"ok": True, "changed": True}
 
 
+OWNER_HEARTBEAT_TTL = 120
+
+
+def read_status():
+    data = read_json(STATUS_PATH, {})
+    if not isinstance(data, dict):
+        data = {}
+    def node(k):
+        v = data.get(k)
+        if not isinstance(v, dict):
+            v = {}
+        ts = str(v.get("updatedAt") or "")
+        online = bool(v.get("online"))
+        if k == "owner" and ts:
+            try:
+                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                if (datetime.now(timezone.utc) - dt).total_seconds() > OWNER_HEARTBEAT_TTL:
+                    online = False
+            except Exception:
+                pass
+        return {"online": online, "updatedAt": ts[:40]}
+    return {"admin": node("admin"), "owner": node("owner")}
+
+
+def do_status_heartbeat(payload, role):
+    if role != "pemilik":
+        raise ApiError(403, "Hanya pemilik")
+    data = read_json(STATUS_PATH, {})
+    if not isinstance(data, dict):
+        data = {}
+    if not isinstance(data.get("owner"), dict):
+        data["owner"] = {}
+    data["owner"]["online"] = True
+    data["owner"]["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    commit("Status: pemilik heartbeat", {STATUS_PATH: dump(data)}, [], None)
+    return {"ok": True, "status": {"owner": data["owner"]}}
+
+
 def do_status_set(payload, role):
     data = read_status()
     who = str(payload.get("who") or "admin").lower()
@@ -1233,6 +1271,8 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, do_cloud_save(payload))
             elif action == "status_set":
                 self._send(200, do_status_set(payload, role))
+            elif action == "status_heartbeat":
+                self._send(200, do_status_heartbeat(payload, role))
             elif action == "undo_info":
                 self._send(200, last_commit())
             elif action == "undo":

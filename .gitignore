@@ -1,3 +1,6 @@
 
 bot_dmsdev.py
 *.apk
+
+__pycache__/
+*.pyc

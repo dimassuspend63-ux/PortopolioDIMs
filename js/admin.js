@@ -870,11 +870,12 @@
 
   function refresh() { return api('GET').then(renderAll); }
 
-  var loginFail = 0, lockTimer = null;
-  function startLock(sec) {
+  var loginFail = 0, lockTimer = null, loggingIn = false;
+  function startLock(sec, reason) {
+    sec = Math.max(5, Number(sec) || 60);
     var t = $('loginTimer'), b = $('btnLogin'), end = Date.now() + sec * 1000;
     clearInterval(lockTimer); b.disabled = true; loginFail = 0;
-    say($('loginMsg'), 'Kamu salah 5 kali, coba lagi setelah 1 menit.', 'err');
+    say($('loginMsg'), reason || 'Kamu salah 5 kali, coba lagi setelah 1 menit.', 'err');
     function tick() {
       var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       t.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
@@ -884,15 +885,23 @@
   }
 
   function login() {
+    if (loggingIn || lockTimer) return;
     var v = $('pw').value;
     if (!v) { say($('loginMsg'), 'Isi password dulu.', 'err'); return; }
+    loggingIn = true; $('btnLogin').disabled = true;
     setPw(v); say($('loginMsg'), 'Memeriksa…');
     api('GET', null, { 'X-Aksi': 'login' }).then(renderAll)
-      .then(function () { loginFail = 0; $('pw').value = ''; say($('loginMsg'), ''); showPanel(true); })
+      .then(function () { loggingIn = false; $('btnLogin').disabled = false; loginFail = 0; $('pw').value = ''; say($('loginMsg'), ''); showPanel(true); })
       .catch(function (e) {
+        loggingIn = false; $('btnLogin').disabled = false;
         setPw('');
-        if (e.status === 429) { startLock(e.retry); return; }
-        if (e.status === 401 && ++loginFail >= 5) { startLock(60); return; }
+        if (e.status === 429) { startLock(e.retry || 60, 'Terlalu banyak percobaan ke server, coba lagi setelah hitungan selesai.'); return; }
+        if (e.status === 401) {
+          loginFail++;
+          if (loginFail >= 5) { startLock(60, 'Kamu salah 5 kali, coba lagi setelah 1 menit.'); return; }
+          say($('loginMsg'), 'Password salah (sisa ' + (5 - loginFail) + ' percobaan).', 'err');
+          return;
+        }
         say($('loginMsg'), e.message, 'err');
       });
   }

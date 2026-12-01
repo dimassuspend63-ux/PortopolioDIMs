@@ -4,9 +4,9 @@
 .cyber-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .cyber-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cyber-bg .cyber-orb { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .45; animation: orbFloat 14s ease-in-out infinite; }
-.cyber-bg .cyber-orb.a { width: 280px; height: 280px; top: 8%; left: -40px; background: radial-gradient(circle, rgba(0,245,255,.16), transparent 70%); }
-.cyber-bg .cyber-orb.b { width: 240px; height: 240px; top: 55%; right: -30px; background: radial-gradient(circle, rgba(255,0,127,.12), transparent 70%); animation-delay: -5s; }
-.cyber-bg .cyber-orb.c { width: 200px; height: 200px; bottom: 8%; left: 35%; background: radial-gradient(circle, rgba(139,92,246,.12), transparent 70%); animation-delay: -9s; }
+.cyber-bg .cyber-orb.a { width: 280px; height: 280px; top: 8%; left: -40px; background: radial-gradient(circle, rgba(var(--accent-rgb),.16), transparent 70%); }
+.cyber-bg .cyber-orb.b { width: 240px; height: 240px; top: 55%; right: -30px; background: radial-gradient(circle, rgba(var(--accent-2-rgb),.12), transparent 70%); animation-delay: -5s; }
+.cyber-bg .cyber-orb.c { width: 200px; height: 200px; bottom: 8%; left: 35%; background: radial-gradient(circle, rgba(var(--accent-3-rgb),.12), transparent 70%); animation-delay: -9s; }
 @keyframes orbFloat { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(0,-18px,0) scale(1.04); } }
 body.lite-mode .cyber-bg canvas, body.lite-mode .cyber-bg .cyber-orb { display: none !important; }
 
@@ -21,6 +21,10 @@ body.rimba {
   --accent-2: #ff007f;
   --accent-3: #8b5cf6;
   --accent-4: #00ff88;
+  --accent-rgb: 0,245,255;
+  --accent-2-rgb: 255,0,127;
+  --accent-3-rgb: 139,92,246;
+  --accent-4-rgb: 0,255,136;
   background: var(--bg);
   color: var(--text);
 }
@@ -40,67 +44,67 @@ body.rimba .btn-glass {
   color: var(--text);
 }
 body.rimba .liquid-pill {
-  background: linear-gradient(135deg, rgba(0,245,255,.22), rgba(139,92,246,.18), rgba(255,0,127,.18));
-  border-color: rgba(0,245,255,.35);
-  box-shadow: 0 0 18px rgba(0,245,255,.18);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),.22), rgba(var(--accent-3-rgb),.18), rgba(var(--accent-2-rgb),.18));
+  border-color: rgba(var(--accent-rgb),.35);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb),.18);
 }
 body.rimba .glass-badge, body.rimba .tag {
-  background: rgba(0,245,255,.07);
-  border-color: rgba(0,245,255,.22);
-  color: #8ffcff;
+  background: rgba(var(--accent-rgb),.07);
+  border-color: rgba(var(--accent-rgb),.22);
+  color: var(--accent);
 }
 body.rimba .gradient-text {
-  background: linear-gradient(135deg, var(--accent), #b4fffb 20%, var(--accent-3) 45%, var(--accent-2) 75%, var(--accent));
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 30%, white) 20%, var(--accent-3) 45%, var(--accent-2) 75%, var(--accent));
   background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 body.rimba .btn-primary {
-  background: linear-gradient(135deg, rgba(0,245,255,.18), rgba(139,92,246,.22), rgba(255,0,127,.18));
-  border-color: rgba(0,245,255,.35);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),.18), rgba(var(--accent-3-rgb),.22), rgba(var(--accent-2-rgb),.18));
+  border-color: rgba(var(--accent-rgb),.35);
   color: #fff;
 }
 body.rimba .btn-primary::after { opacity: .55; }
 body.rimba .hero-brand-logo {
   width: 190px; height: auto; border-radius: 24px;
-  border: 1px solid rgba(0,245,255,.28);
-  box-shadow: 0 0 30px rgba(0,245,255,.12), 0 10px 30px rgba(0,0,0,.3);
+  border: 1px solid rgba(var(--accent-rgb),.28);
+  box-shadow: 0 0 30px rgba(var(--accent-rgb),.12), 0 10px 30px rgba(0,0,0,.3);
   filter: none; mix-blend-mode: normal;
   -webkit-mask-image: none; mask-image: none;
 }
 body.rimba .hero::before { display: none !important; }
 body.rimba .availability-badge {
-  color: #a8ffd4; background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.3);
+  color: var(--accent-4); background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.3);
 }
 body.rimba .card-cat, body.rimba .card-link { color: var(--accent); }
-body.rimba .devlog-tag { color: var(--accent); border-color: rgba(0,245,255,.28); background: rgba(0,245,255,.1); }
+body.rimba .devlog-tag { color: var(--accent); border-color: rgba(var(--accent-rgb),.28); background: rgba(var(--accent-rgb),.1); }
 body.rimba .monetize-box {
-  border-color: rgba(0,245,255,.2) !important;
-  background: linear-gradient(145deg, rgba(0,245,255,.05), rgba(139,92,246,.04)) !important;
+  border-color: rgba(var(--accent-rgb),.2) !important;
+  background: linear-gradient(145deg, rgba(var(--accent-rgb),.05), rgba(var(--accent-3-rgb),.04)) !important;
 }
 body.rimba #accentToggle { display: inline-flex; }
 
 /* Panel admin */
 body.rimba.panel {
   --bg: #050508; --card: rgba(10, 14, 22, 0.72); --line: rgba(255,255,255,.12);
-  --txt: #f2f6ff; --mut: #9aa3b8; --acc: #00f5ff;
+  --txt: #f2f6ff; --mut: #9aa3b8; --acc: var(--accent);
   background: var(--bg); color: var(--txt);
 }
-body.rimba.panel h1 { color: #f4f8ff; text-shadow: 0 0 18px rgba(0,245,255,.18); }
+body.rimba.panel h1 { color: #f4f8ff; text-shadow: 0 0 18px rgba(var(--accent-rgb),.18); }
 body.rimba.panel .card {
   background: var(--card); border: 1px solid var(--line); border-radius: 18px;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 16px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
 }
 body.rimba.panel button:not(.ghost):not(.danger) {
-  background: linear-gradient(135deg, rgba(0,245,255,.2), rgba(139,92,246,.22));
-  border: 1px solid rgba(0,245,255,.35); color: #fff;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-3-rgb),.22));
+  border: 1px solid rgba(var(--accent-rgb),.35); color: #fff;
 }
 body.rimba.panel .tabs button:not(.on):not(.ghost):not(.danger) {
   background: rgba(255,255,255,.03); color: var(--mut); border: 1px solid rgba(255,255,255,.08);
 }
 body.rimba.panel .tabs button.on {
-  background: linear-gradient(135deg, rgba(0,245,255,.2), rgba(139,92,246,.18));
-  border-color: rgba(0,245,255,.4); color: #fff; box-shadow: 0 0 16px rgba(0,245,255,.1);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-3-rgb),.18));
+  border-color: rgba(var(--accent-rgb),.4); color: #fff; box-shadow: 0 0 16px rgba(var(--accent-rgb),.1);
 }
 body.rimba.panel input:not([type=checkbox]), body.rimba.panel textarea, body.rimba.panel select, body.rimba.panel .item {
   background: rgba(5,7,12,.75); border-color: rgba(255,255,255,.12); color: var(--txt);
@@ -111,24 +115,40 @@ body.rimba.panel input:focus-visible, body.rimba.panel textarea:focus-visible, b
 body.rimba.panel a, body.rimba.panel h3.pg, body.rimba.panel #panduanIsi h3 { color: var(--accent); }
 body.rimba.panel #prevDock { background: rgba(10,14,22,.92); border-color: rgba(255,255,255,.12); }
 body.rimba.panel .menubar button { background: rgba(10,14,22,.78); color: var(--txt); border-color: rgba(255,255,255,.12); }
-body.rimba.panel .tabs { background: linear-gradient(160deg, rgba(14,20,34,.9), rgba(8,10,18,.95)); border-color: rgba(0,245,255,.12); }
-body.rimba.panel .tabs .judul { color: #e8faff; text-shadow: 0 0 12px rgba(0,245,255,.15); }
-body.rimba.panel .tabs button::before { background: rgba(0,245,255,.08); }
-body.rimba.panel .tabs button.on { background: rgba(0,245,255,.12); border-color: rgba(0,245,255,.3); color: #fff; }
+body.rimba.panel .tabs { background: linear-gradient(160deg, rgba(14,20,34,.9), rgba(8,10,18,.95)); border-color: rgba(var(--accent-rgb),.12); }
+body.rimba.panel .tabs .judul { color: var(--text); text-shadow: 0 0 12px rgba(0,245,255,.15); }
+body.rimba.panel .tabs button::before { background: rgba(var(--accent-rgb),.08); }
+body.rimba.panel .tabs button.on { background: rgba(var(--accent-rgb),.12); border-color: rgba(var(--accent-rgb),.3); color: #fff; }
 
 body.lite-mode.rimba .glass-card, body.lite-mode.rimba .liquid-nav, body.lite-mode.rimba .control-pill {
   backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
 @media (prefers-reduced-motion: reduce) { body.rimba *, body.rimba *::before, body.rimba *::after { animation: none !important; } }
 
-/* Admin/pemilik layout fix: pastikan background fixed, panel tidak terdorong */
+/* Admin/pemilik layout fix: isolasi dari style.css publik */
 body.rimba.panel { min-height: 100vh; position: relative; overflow-x: hidden; }
 body.rimba.panel .cyber-bg, body.rimba.panel .admin-ambient { position: fixed !important; inset: 0 !important; width: 100%; height: 100%; pointer-events: none !important; z-index: -1 !important; }
-body.rimba.panel main { position: relative; z-index: 1; width: min(760px, calc(100% - 32px)); margin: 0 auto; min-height: 100vh; }
+body.rimba.panel main { position: relative; z-index: 1; width: min(760px, calc(100% - 32px)); margin: 0 auto; min-height: 100vh; max-width: min(760px, calc(100% - 32px)); padding: 28px 0 90px; }
 body.rimba.panel:not(.in-panel) main { display: flex; flex-direction: column; justify-content: center; padding: 40px 0; }
 body.rimba.panel.in-panel main { display: block; padding: 28px 0 90px; }
-body.rimba.panel .menubar { position: sticky; top: 12px; z-index: 30; margin-bottom: 12px; }
+body.rimba.panel .menubar { position: sticky; top: 12px; z-index: 30; margin-bottom: 12px; display: flex; }
+body.rimba.panel .menubar button { width: auto; min-width: 0; flex: 0 0 auto; }
 body.rimba.panel .tirai { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
 body.rimba.panel.menu-buka .tirai { opacity: 1; pointer-events: auto; }
-body.rimba.panel .tabs { z-index: 50; }
-@media (max-width: 900px) { body.rimba.panel .tabs { position: fixed; top: 12px; left: 12px; bottom: 12px; width: min(320px, calc(100vw - 24px)); overflow: auto; transform: translateX(-120%); transition: transform .25s; } body.rimba.panel.menu-buka .tabs { transform: none; } }
+/* Tabs: reset total agar tidak kena .project-grid/.hub-grid/filter-bar style publik */
+body.rimba.panel .tabs { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 8px !important; margin: 0 0 16px !important; padding: 0 !important; width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; position: static !important; transform: none !important; overflow: visible !important; grid-template-columns: unset !important; grid-auto-rows: unset !important; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+body.rimba.panel .tabs .judul { display: none; width: 100%; font-size: .85rem; color: var(--mut); margin-bottom: 4px; padding: 0 2px; }
+body.rimba.panel .tabs button { flex: 1 1 120px !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 44px !important; margin: 0 !important; padding: 10px 12px !important; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; text-align: center; white-space: nowrap; border-radius: 12px !important; font-size: .92rem !important; line-height: 1.2 !important; }
+body.rimba.panel .tabs button::before, body.rimba.panel .tabs button::after { content: none !important; display: none !important; }
+body.rimba.panel #btnLogout { color: #ffd7e2; }
+@media (max-width: 900px) {
+  body.rimba.panel .tabs { position: fixed !important; top: 12px !important; left: 12px !important; bottom: 12px !important; width: min(320px, calc(100vw - 24px)) !important; max-width: calc(100vw - 24px) !important; height: auto !important; flex-direction: column !important; flex-wrap: nowrap !important; gap: 6px !important; padding: 14px !important; overflow-y: auto !important; overflow-x: hidden !important; background: linear-gradient(160deg, rgba(14,20,34,.96), rgba(8,10,18,.98)) !important; border: 1px solid rgba(var(--accent-rgb),.16) !important; border-radius: 18px !important; box-shadow: 0 20px 50px rgba(0,0,0,.55) !important; transform: translateX(-120%) !important; transition: transform .25s ease !important; z-index: 50 !important; backdrop-filter: blur(14px) !important; }
+  body.rimba.panel.menu-buka .tabs { transform: none !important; }
+  body.rimba.panel .tabs .judul { display: block; }
+  body.rimba.panel .tabs button { flex: 0 0 auto !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; white-space: normal; }
+  body.rimba.panel #btnLogout { margin-top: auto; }
+}
+@media (min-width: 901px) {
+  body.rimba.panel .tirai { display: none !important; }
+  body.rimba.panel .menubar { display: none !important; }
+}

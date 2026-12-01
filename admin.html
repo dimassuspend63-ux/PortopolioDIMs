@@ -94,9 +94,15 @@
     #prevNote { display:none; margin:0; padding:6px 12px; font-size:.75rem; color:var(--mut); }
     body.dock-open #prevNote { display:block; }
     #prevDock iframe { display:block; width:100%; height:40vh; border:0; border-top:1px solid var(--line); background:#000; }
+
+    body.rimba.panel .tabs, body.rimba.panel .tabs * { box-sizing: border-box; }
+    body.rimba.panel .tabs button { background-clip: padding-box; }
+    body.rimba.panel .menubar { display:flex; }
+    body.rimba.panel.in-panel .menubar { display:flex; }
+    @media (min-width:901px){ body.rimba.panel.in-panel .menubar { display:none; } body.rimba.panel .tabs .judul{ display:none; } }
     @media (max-width: 640px) { .item.edit { grid-template-columns:64px 1fr; } .acts { grid-column:1 / -1; } }
   </style>
-  <link rel="stylesheet" href="/css/rimba.css?v=6">
+  <link rel="stylesheet" href="/css/rimba.css?v=7">
 </head>
 <body class="biasa panel">
   <div class="admin-ambient" aria-hidden="true"><span class="orb a"></span><span class="orb b"></span><span class="orb c"></span></div>

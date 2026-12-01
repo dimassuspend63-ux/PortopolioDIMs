@@ -29,6 +29,7 @@
   let ai = 0;
   try { ai = parseInt(localStorage.getItem('accent') || '0', 10) % pal.length; } catch (e) {}
   if (!Number.isFinite(ai) || ai < 0) ai = 0;
+  const hexRgb = (h) => { h = (h || '').replace('#',''); if (h.length===3) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h,16); return [(n>>16)&255,(n>>8)&255,n&255].join(','); };
   const applyAccent = () => {
     const p = pal[ai];
     const r = document.documentElement;
@@ -36,9 +37,17 @@
     r.style.setProperty('--accent-2', p[2]);
     r.style.setProperty('--accent-3', p[3]);
     r.style.setProperty('--accent-4', p[4]);
+    r.style.setProperty('--accent-rgb', hexRgb(p[1]));
+    r.style.setProperty('--accent-2-rgb', hexRgb(p[2]));
+    r.style.setProperty('--accent-3-rgb', hexRgb(p[3]));
+    r.style.setProperty('--accent-4-rgb', hexRgb(p[4]));
     r.style.setProperty('--rgb-gradient', 'linear-gradient(135deg, ' + p[1] + ', ' + p[3] + ', ' + p[2] + ')');
     if (accLabel) accLabel.textContent = 'Warna: ' + p[0];
-    if (accBtn) accBtn.title = 'Ganti warna aksen (' + p[0] + ')';
+    if (accBtn) {
+      accBtn.title = 'Ganti warna aksen (' + p[0] + ')';
+      const dot = accBtn.querySelector('.dot');
+      if (dot) { dot.style.background = p[1]; dot.style.boxShadow = '0 0 10px ' + p[1]; }
+    }
   };
   applyAccent();
   if (accBtn) accBtn.addEventListener('click', () => {

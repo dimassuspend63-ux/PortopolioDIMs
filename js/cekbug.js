@@ -361,11 +361,28 @@
   function start() {
     if (started) return;
     started = true;
+    document.body.classList.add('in-panel');
     document.body.classList.remove('cekbug-locked');
     var app = $('cekbugApp');
     if (app) app.hidden = false;
     var gate = $('gate');
     if (gate) gate.remove();
+    var nav = document.querySelector('.tabs');
+    if (nav) {
+      nav.addEventListener('click', function (e) {
+        var link = e.target.closest('button[data-href]');
+        if (link) location.href = link.getAttribute('data-href');
+      });
+    }
+    var logout = $('btnLogout');
+    if (logout) {
+      logout.addEventListener('click', function () {
+        try {
+          sessionStorage.removeItem('own');
+        } catch (e) {}
+        location.href = '/pemilik';
+      });
+    }
     var saved = readJson(LAST_REPORT, null);
     if (saved && Array.isArray(saved.bugs)) report = saved;
     renderSummary();

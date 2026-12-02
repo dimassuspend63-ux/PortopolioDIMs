@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050508">
+  <title>Cek Bug Owner — DMSdev</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/rimba.css?v=8">
+  <style>
+    .cekbug-gate { position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:radial-gradient(circle at 50% 20%,rgba(0,245,255,.12),transparent 45%),#050508; color:#f2f6ff; font-family:system-ui,sans-serif; }
+    .cekbug-gate-ring { width:54px; height:54px; border-radius:50%; border:2px solid rgba(0,245,255,.16); border-top-color:#00f5ff; box-shadow:0 0 26px rgba(0,245,255,.25); animation:cekbugSpin 1s linear infinite; }
+    .cekbug-gate p { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#9aa4b8; }
+    @keyframes cekbugSpin { to { transform:rotate(360deg); } }
+    body.cekbug-locked { overflow:hidden; }
+    body.cekbug-locked > :not(#gate) { visibility:hidden; }
+    .cekbug-shell { width:min(1080px,calc(100% - 32px)); margin:0 auto; padding:112px 0 88px; }
+    .cekbug-hero { margin-bottom:22px; }
+    .cekbug-kicker { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; border:1px solid rgba(0,245,255,.28); background:rgba(0,245,255,.08); color:#00f5ff; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+    .cekbug-kicker::before { content:""; width:6px; height:6px; border-radius:50%; background:#00ff88; box-shadow:0 0 12px #00ff88; }
+    .cekbug-hero h1 { margin:14px 0 8px; font-size:clamp(2rem,5vw,3.2rem); line-height:1.05; letter-spacing:-.04em; background:linear-gradient(135deg,#fff,#00f5ff 45%,#8b5cf6 70%,#ff007f); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .cekbug-hero p { max-width:68ch; color:#9aa4b8; font-size:.96rem; }
+    .cekbug-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:22px 0; }
+    .cekbug-stat { position:relative; overflow:hidden; min-height:106px; padding:16px; border:1px solid rgba(255,255,255,.1); border-radius:16px; background:linear-gradient(160deg,rgba(14,17,28,.82),rgba(8,10,18,.7)); box-shadow:0 16px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05); }
+    .cekbug-stat::after { content:""; position:absolute; width:96px; height:96px; right:-28px; top:-34px; border-radius:50%; background:radial-gradient(circle,rgba(0,245,255,.18),transparent 70%); }
+    .cekbug-stat b { display:block; font-size:clamp(1.55rem,3vw,2rem); line-height:1.1; color:#f2f6ff; overflow-wrap:anywhere; }
+    .cekbug-stat span { display:block; margin-top:6px; color:#9aa4b8; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    .cekbug-card { padding:20px; margin-bottom:16px; border:1px solid rgba(255,255,255,.1); border-radius:18px; background:linear-gradient(160deg,rgba(14,17,28,.82),rgba(8,10,18,.7)); box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05); }
+    .cekbug-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .cekbug-head h2 { margin:0; font-size:1.05rem; color:#f2f6ff; }
+    .cekbug-head span { flex:none; padding:5px 9px; border-radius:999px; border:1px solid rgba(0,245,255,.24); background:rgba(0,245,255,.08); color:#8ffcff; font-size:11px; font-weight:700; letter-spacing:.06em; }
+    .cekbug-actions { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px; }
+    .cekbug-actions button { padding:10px 14px; border:1px solid rgba(0,245,255,.32); border-radius:10px; background:linear-gradient(135deg,rgba(0,245,255,.16),rgba(139,92,246,.16)); color:#fff; font:600 13px/1 system-ui,sans-serif; cursor:pointer; box-shadow:0 0 18px rgba(0,245,255,.06); }
+    .cekbug-actions button:disabled { opacity:.45; cursor:not-allowed; }
+    .cekbug-actions button:nth-child(2) { border-color:rgba(255,0,127,.3); background:rgba(255,0,127,.1); }
+    .cekbug-progress { height:7px; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.06); }
+    .cekbug-progress span { display:block; width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#00f5ff,#8b5cf6,#ff007f); transition:width .35s ease; }
+    .cekbug-msg { min-height:1.4em; margin-top:12px; color:#9aa4b8; font-size:.9rem; }
+    .cekbug-msg.ok { color:#00ff88; }
+    .cekbug-msg.err { color:#ff7ab8; }
+    .cekbug-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; color:#9aa4b8; font-size:.88rem; }
+    .cekbug-meta b { color:#f2f6ff; font-weight:600; }
+    .cekbug-list { display:grid; gap:10px; }
+    .cekbug-bug { padding:13px; border:1px solid rgba(255,0,127,.25); border-radius:12px; background:rgba(255,0,127,.07); overflow-wrap:anywhere; }
+    .cekbug-bug-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+    .cekbug-type { padding:3px 7px; border-radius:999px; border:1px solid rgba(255,0,127,.35); background:rgba(255,0,127,.14); color:#ff9bc7; font-size:10px; font-weight:800; letter-spacing:.08em; }
+    .cekbug-page { color:#9aa4b8; font-size:11px; }
+    .cekbug-bug-msg { color:#f2f6ff; font-size:.9rem; }
+    .cekbug-bug-src { display:block; margin-top:5px; color:#8b93a7; font-size:11px; white-space:pre-wrap; word-break:break-word; }
+    .cekbug-safe { padding:16px; border:1px solid rgba(0,255,136,.24); border-radius:12px; background:rgba(0,255,136,.07); color:#8fffc4; font-size:.9rem; }
+    .cekbug-foot { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-top:18px; color:#9aa4b8; font-size:.84rem; }
+    .cekbug-foot a { color:#00f5ff; text-decoration:none; }
+    .cekbug-foot a:hover { text-decoration:underline; }
+    @media (max-width:760px) { .cekbug-stats { grid-template-columns:1fr 1fr; } .cekbug-meta { grid-template-columns:1fr; } }
+    @media (max-width:480px) { .cekbug-shell { width:calc(100% - 24px); padding-top:96px; } .cekbug-stat { min-height:92px; padding:13px; } .cekbug-actions button { flex:1; } }
+  </style>
+</head>
+<body class="cekbug-locked" data-owner-page="cekbug">
+  <nav class="liquid-nav" id="liquidNav">
+    <div class="liquid-pill" id="liquidPill"></div>
+    <a href="index.html" class="nav-item" data-section="beranda">Beranda</a>
+    <a href="tentang.html" class="nav-item" data-section="tentang">Tentang</a>
+    <a href="proyek.html" class="nav-item" data-section="proyek">Proyek</a>
+    <a href="galeri.html" class="nav-item" data-section="galeri">Galeri</a>
+    <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
+    <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
+    <a href="cekbug.html" class="nav-item active" data-section="cekbug">Cek Bug</a>
+  </nav>
+
+  <div id="gate" class="cekbug-gate" role="status" aria-live="polite">
+    <div class="cekbug-gate-ring" aria-hidden="true"></div>
+    <p>Memeriksa akses pemilik...</p>
+  </div>
+
+  <main id="cekbugApp" class="cekbug-shell" hidden>
+    <header class="cekbug-hero">
+      <span class="cekbug-kicker">Owner Diagnostic</span>
+      <h1>Cek Bug Otomatis</h1>
+      <p>Audit ringan untuk link, aset, aksesibilitas, duplikasi ID, dan error runtime di seluruh halaman utama. Auto-cek berjalan setiap 5 jam dan mengirim laporan ke Telegram saat menemukan bug.</p>
+    </header>
+
+    <section class="cekbug-stats" aria-label="Ringkasan hasil cek">
+      <article class="cekbug-stat"><b id="statBugs">0</b><span>Bug</span></article>
+      <article class="cekbug-stat"><b id="statPages">0</b><span>Halaman</span></article>
+      <article class="cekbug-stat"><b id="statAssets">0</b><span>Aset</span></article>
+      <article class="cekbug-stat"><b id="statTime">-</b><span>Cek Terakhir</span></article>
+    </section>
+
+    <section class="cekbug-card">
+      <div class="cekbug-head">
+        <h2>Kontrol Pemeriksaan</h2>
+        <span id="runState">Siap</span>
+      </div>
+      <div class="cekbug-actions">
+        <button id="btnRun" type="button" data-sfx="click">Jalankan Cek</button>
+        <button id="btnNotify" type="button" data-sfx="click">Kirim ke Telegram</button>
+        <button id="btnCopy" type="button" data-sfx="click">Salin Laporan</button>
+      </div>
+      <div class="cekbug-progress" aria-hidden="true"><span id="progressBar"></span></div>
+      <p id="runMsg" class="cekbug-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="cekbug-card">
+      <div class="cekbug-head"><h2>Jadwal Otomatis</h2><span>5 Jam</span></div>
+      <div class="cekbug-meta">
+        <div>Terakhir: <b id="lastRun">Belum pernah</b></div>
+        <div>Berikutnya: <b id="nextRun">Menunggu cek pertama</b></div>
+      </div>
+    </section>
+
+    <section class="cekbug-card">
+      <div class="cekbug-head"><h2>Daftar Bug</h2><span id="bugCount">0</span></div>
+      <div id="bugList" class="cekbug-list"></div>
+    </section>
+
+    <div class="cekbug-foot">
+      <span>Halaman ini hanya untuk pemilik. Jangan bagikan tautannya.</span>
+      <a href="/pemilik">Kembali ke Panel Pemilik</a>
+    </div>
+  </main>
+
+  <script src="js/sfx.js"></script>
+  <script defer src="js/owner-guard.js?v=1"></script>
+  <script defer src="js/cekbug.js?v=1"></script>
+</body>
+</html>

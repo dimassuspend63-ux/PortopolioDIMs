@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /cekbug
+Disallow: /pemilik
+Disallow: /admin
 
 Sitemap: https://portofoliodms.vercel.app/sitemap.xml

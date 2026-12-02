@@ -1001,6 +1001,8 @@
     e.target.value = ''; renderQueue();
   };
 
+  if ($('btnCekBug')) $('btnCekBug').addEventListener('click', function () { location.href = '/cekbug.html'; });
+
   if (OWNER_PAGE) {
     document.title = 'Pemilik — DMSdev';
     $('pageTitle').textContent = 'Panel Pemilik';

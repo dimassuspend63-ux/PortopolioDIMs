@@ -1,0 +1,112 @@
+name: Auto Cek Bug
+
+on:
+  schedule:
+    - cron: '0 */5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-cekbug
+  cancel-in-progress: false
+
+jobs:
+  cekbug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cek syntax endpoint
+        run: python3 -m py_compile api/cekbug-notify.py
+
+      - name: Audit bug
+        id: audit
+        run: |
+          set +e
+          python3 audit.py > cekbug-report.txt 2>&1
+          cat cekbug-report.txt
+          if grep -q "0 Bug Kritis" cekbug-report.txt; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Kirim notifikasi Telegram
+        if: steps.audit.outputs.found == 'true'
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          CEKBUG_SECRET: ${{ secrets.CEKBUG_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          report = Path("cekbug-report.txt").read_text(encoding="utf-8", errors="replace")
+          selected = [line for line in report.splitlines() if line.startswith(" - ") or "BUG KRITIS" in line]
+          summary = "\n".join(selected) or report
+          summary = summary[-1800:]
+          now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          payload = json.dumps({
+              "source": "github-5jam",
+              "report": {
+                  "at": now,
+                  "pages": 0,
+                  "assets": 0,
+                  "bugs": [{
+                      "type": "AUDIT",
+                      "page": "repo",
+                      "message": summary,
+                      "source": "GitHub Actions",
+                  }],
+              },
+          }, ensure_ascii=False).encode("utf-8")
+          endpoint = "https://portofoliodms.vercel.app/api/cekbug-notify"
+          secret = os.environ.get("CEKBUG_SECRET", "").strip()
+          request = urllib.request.Request(
+              endpoint,
+              data=payload,
+              headers={"Content-Type": "application/json", "X-Cekbug-Token": secret},
+              method="POST",
+          )
+          sent = False
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  print(response.read().decode("utf-8"))
+                  sent = True
+          except Exception as error:
+              print("endpoint gagal:", repr(error))
+          if not sent:
+              token = os.environ.get("BOT_TOKEN", "").strip()
+              chat_id = os.environ.get("ADMIN_CHAT_ID", "").strip()
+              if not token or not chat_id:
+                  raise SystemExit("Secret BOT_TOKEN, ADMIN_CHAT_ID, atau CEKBUG_SECRET belum lengkap")
+              text = "🐞 <b>CEKBUG GitHub Actions</b>\n\n<pre>" + html.escape(report[-3200:]) + "</pre>"
+              data = urllib.parse.urlencode({
+                  "chat_id": chat_id,
+                  "text": text,
+                  "parse_mode": "HTML",
+                  "disable_web_page_preview": "true",
+              }).encode("utf-8")
+              request = urllib.request.Request("https://api.telegram.org/bot" + token + "/sendMessage", data=data)
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  print(response.read().decode("utf-8"))
+          PY

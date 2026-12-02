@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portofolio Dimas Abdurahman (DMSdev), web developer dan indie game creator dari Cianjur. Lihat proyek web dan unduh game Android Rimba Angker.">
+  <meta name="description" content="Portofolio Dimas Abdurahman (DMSdev), pelajar SMK PPLG asal Cianjur. Belajar membuat web statis dan game Scratch/Android seperti Rimba Angker.">
   <link rel="canonical" href="https://portofoliodms.vercel.app/">
   <meta property="og:url" content="https://portofoliodms.vercel.app/">
   <meta property="og:title" content="DMSdev — Dimas Abdurahman">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
   <meta name="google-site-verification" content="KrHB4BLHw6jwuqSWqcFM4EW-zvH8Nf72G2pO2LRTXfg" />
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="css/rimba.css?v=8">
@@ -43,11 +43,11 @@
   </nav>
 
   <div class="floating-controls">
-    <button class="control-pill" id="liteToggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
+    <button class="control-pill" id="liteToggle" data-sfx="toggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
       <span class="dot"></span>
       <span id="liteLabel" data-teks="index-1">Mode Ringan: Off</span>
     </button>
-    <button class="control-pill" id="accentToggle" title="Ganti warna aksen">
+    <button class="control-pill" id="accentToggle" data-sfx="toggle" title="Ganti warna aksen">
       <span class="dot"></span>
       <span id="accentLabel" data-teks="index-2">Warna: Indigo</span>
     </button>
@@ -64,13 +64,65 @@
     <section id="beranda" class="hero reveal">
       <img src="assets/foto/logo-dmsdev.webp" alt="DMSdev Logo" class="hero-brand-logo">
       <a href="kontak.html" class="availability-badge" data-link="index-1"><span class="pulse-dot"></span> Terbuka untuk Diskusi &amp; Kolaborasi</a>
-      <div class="glass-badge">PORTFOLIO & GAME STUDIO</div>
+      <div class="glass-badge">PORTOFOLIO PRIBADI • PELAJAR PPLG</div>
       <h1>Halo, Saya <span class="gradient-text hero-title-glitch" data-teks="index-5" data-text="Dimas">Dimas</span></h1>
       <p class="typing-line">Developer <span id="typingText"></span></p>
-      <p class="hero-desc" data-teks="index-6">Membangun website modern, aplikasi web interaktif, dan game Android indie dari Cianjur.</p>
+      <p class="hero-desc" data-teks="index-6">DMSdev adalah nama karya mandiri saya. Sebagai pelajar SMK PPLG asal Cianjur, saya belajar membuat web statis dan game Scratch/Android lewat proyek seperti Rimba Angker, Dark Knight, dan Hoppie Fly.</p>
       <div class="hero-actions">
         <a href="game.html" class="btn-primary" data-teks="index-7" data-link="index-2">Download Rimba Angker</a>
         <a href="proyek.html" class="btn-glass" data-teks="index-8" data-link="index-3">Lihat Proyek</a>
+        <a href="https://github.com/dimassuspend63-ux" class="btn-glass" target="_blank" rel="noopener noreferrer" aria-label="Buka profil GitHub Dimas Abdurahman">GitHub Saya</a>
+      </div>
+    </section>
+    <section class="section reveal" aria-labelledby="proyek-unggulan-title">
+      <div class="section-header">
+        <span class="tag">KARYA PILIHAN</span>
+        <h2 id="proyek-unggulan-title">Proyek Unggulan</h2>
+        <p class="hero-desc" style="margin:0 auto 8px;">Tiga proyek yang paling sering saya kerjakan. Tautan demo dan sumbernya ada langsung di setiap kartu.</p>
+      </div>
+      <div class="project-grid">
+        <article class="glass-card project-card tilt-card" data-project-id="rimba" data-category="game">
+          <img src="assets/foto/icon.rimba.jpg" alt="Rimba Angker" width="1024" height="1024" loading="lazy" decoding="async" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">GAME ANDROID</span>
+            <h3>Rimba Angker</h3>
+            <p>Game horor petualangan Android. Dibuat sebagai proyek belajar game design dan eksplorasi atmosfer hutan.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              <a href="https://github.com/dimassuspend63-ux/PortopolioDIMs/releases/download/v1.0/rimbaangker.apk" class="btn-primary" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.82rem;">Unduh APK</a>
+              <a href="https://github.com/dimassuspend63-ux/PortopolioDIMs" class="btn-glass" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.82rem;">Repo GitHub</a>
+              <a href="game.html" class="card-link" style="align-self:center;margin-top:0;">Halaman game →</a>
+            </div>
+          </div>
+        </article>
+        <article class="glass-card project-card tilt-card" data-project-id="dmsdev" data-category="web">
+          <img src="assets/foto/DMsDevPortofolio.webp" alt="DMSdev Interactive Web" width="800" height="447" loading="lazy" decoding="async" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">WEB STATIS</span>
+            <h3>DMSdev Interactive Web</h3>
+            <p>Portofolio multi-halaman dengan desain Liquid Glass, Mode Ringan untuk HP, dan konten yang bisa diatur lewat panel admin.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              <a href="https://portofoliodms.vercel.app" class="btn-primary" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.82rem;">Live Demo</a>
+              <a href="https://github.com/dimassuspend63-ux/PortopolioDIMs" class="btn-glass" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.82rem;">Repo GitHub</a>
+              <a href="detail.html?p=dmsdev" class="card-link" style="align-self:center;margin-top:0;">Halaman detail →</a>
+            </div>
+          </div>
+        </article>
+        <article class="glass-card project-card tilt-card" data-project-id="darkknight" data-category="game">
+          <img src="assets/foto/darkknight.webp" alt="Dark Knight Concept" width="600" height="894" loading="lazy" decoding="async" class="lightbox-trigger">
+          <div class="card-body">
+            <span class="card-cat">GAME SCRATCH</span>
+            <h3>Dark Knight Concept</h3>
+            <p>Prototipe action-platformer pixel art di Scratch. Kesatria melintasi desa dan kastil, menghindari jebakan, dan melawan monster.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              <a href="https://scratch.mit.edu/projects/1385955710" class="btn-primary" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.82rem;">▶ Main di Scratch</a>
+              <a href="detail.html?p=darkknight" class="card-link" style="align-self:center;margin-top:0;">Halaman detail →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-size:0.85rem;margin-top:18px;">Proyek Scratch lain yang saya kerjakan: Hoppie Fly (platformer, bersama R. Estu Irfan Gumelar).</p>
+      <div style="text-align:center;margin-top:24px;">
+        <a href="proyek.html" class="btn-glass">Lihat Semua Proyek →</a>
       </div>
     </section>
     <div class="hub-grid reveal">
@@ -108,7 +160,7 @@
 
   <script defer src="js/rimba.js?v=3"></script>
   <script defer src="js/site-config.js?v=8"></script>
-  <script defer src="js/script.js?v=10"></script>
+  <script defer src="js/script.js?v=11"></script>
   <script defer src="js/fitur.js?v=22"></script>
   <script defer src="/js/teks-dinamis.js"></script>
   <script defer src="/js/link-dinamis.js"></script>

@@ -165,8 +165,8 @@ document.querySelectorAll('.tilt-card').forEach(card => {
 let langEn = false;
 try { langEn = localStorage.getItem('lang') === 'en'; } catch (e) {}
 const words = langEn
-  ? ['Modern Web', 'Android Games', 'Interactive UI', 'Creative Apps']
-  : ['Web Modern', 'Game Android', 'UI Interaktif', 'Aplikasi Kreatif'];
+  ? ['Static Web', 'Scratch Games', 'Interactive UI', 'Android Games']
+  : ['Web Statis', 'Game Scratch', 'UI Interaktif', 'Game Android'];
 let wordIdx = 0, charIdx = 0, deleting = false;
 const typingEl = document.getElementById('typingText');
 function typeLoop() {

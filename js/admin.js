@@ -24,7 +24,18 @@
   function pw() { try { return sessionStorage.getItem(PW_KEY) || ''; } catch (e) { return ''; } }
   function setPw(v) { try { if (v) sessionStorage.setItem(PW_KEY, v); else sessionStorage.removeItem(PW_KEY); } catch (e) {} }
 
-  function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+  var sfxKind = '', sfxAt = 0;
+  function say(el, text, kind) {
+    el.textContent = text || '';
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+    if ((kind === 'ok' || kind === 'err') && typeof window.playSfx === 'function') {
+      var now = Date.now();
+      if (sfxKind !== kind || now - sfxAt > 250) {
+        sfxKind = kind; sfxAt = now;
+        window.playSfx(kind === 'ok' ? 'success' : 'error');
+      }
+    }
+  }
 
   function api(method, body, extra) {
     var hd = { 'X-Admin-Password': pw(), 'Content-Type': 'application/json' };

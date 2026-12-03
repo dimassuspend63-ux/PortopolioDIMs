@@ -1,16 +1,23 @@
 (() => {
   const STORAGE_KEY = 'dms_bug_radar';
-  const MODE_KEY = 'dms_radar_on';
+  const SESSION_KEY = 'dms_radar_session';
   const MAX_LOGS = 25;
 
+  localStorage.removeItem('dms_radar_on');
+
   const params = new URLSearchParams(location.search);
-  if (location.pathname.includes('pemilik') || params.get('radar') === '1') {
-    localStorage.setItem(MODE_KEY, '1');
+  if (params.get('radar') === '1') {
+    sessionStorage.setItem(SESSION_KEY, '1');
   } else if (params.get('radar') === '0') {
-    localStorage.removeItem(MODE_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
   }
 
-  const isOwnerRadar = () => localStorage.getItem(MODE_KEY) === '1';
+  const isAllowedPage = () => {
+    const p = (location.pathname || '').toLowerCase();
+    return p.includes('admin') || p.includes('pemilik') || p.includes('cekbug');
+  };
+
+  const isOwnerRadar = () => isAllowedPage() || sessionStorage.getItem(SESSION_KEY) === '1';
 
   const readLogs = () => {
     try {
@@ -117,7 +124,7 @@
     badge = document.createElement('button');
     badge.id = 'dmsBugBadge';
     badge.type = 'button';
-    badge.style.cssText = 'position:fixed;bottom:18px;left:18px;z-index:9998;padding:7px 13px;border-radius:999px;background:rgba(8,10,18,0.88);border:1px solid rgba(0,245,255,0.4);color:#00f5ff;font:700 11px/1 system-ui,sans-serif;letter-spacing:0.6px;cursor:pointer;backdrop-filter:blur(10px);';
+    badge.style.cssText = 'position:fixed;top:76px;left:14px;z-index:9998;padding:7px 13px;border-radius:999px;background:rgba(8,10,18,0.88);border:1px solid rgba(0,245,255,0.4);color:#00f5ff;font:700 11px/1 system-ui,sans-serif;letter-spacing:0.6px;cursor:pointer;backdrop-filter:blur(10px);';
 
     panel = document.createElement('div');
     panel.id = 'dmsBugPanel';
@@ -174,9 +181,10 @@
     offBtn.textContent = 'Matikan Radar';
     offBtn.style.cssText = 'padding:8px 10px;border-radius:9px;border:1px solid rgba(255,0,127,0.35);background:rgba(255,0,127,0.12);color:#ff7ab8;font-size:12px;cursor:pointer;';
     offBtn.onclick = () => {
-      localStorage.removeItem(MODE_KEY);
-      panel.remove();
-      badge.remove();
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem('dms_radar_on');
+      if (panel) panel.remove();
+      if (badge) badge.remove();
     };
 
     actions.append(copyBtn, clearBtn, offBtn);
@@ -196,7 +204,7 @@
   };
 
   window.openBugRadar = () => {
-    localStorage.setItem(MODE_KEY, '1');
+    sessionStorage.setItem(SESSION_KEY, '1');
     mountUI();
     if (panel) {
       renderPanel();

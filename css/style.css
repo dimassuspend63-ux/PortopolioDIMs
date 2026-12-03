@@ -563,3 +563,91 @@ html.lenis, html.lenis body { height: auto; }
 .public-status-badge.off::before { background:#525866; box-shadow:none; }
 body.lite-mode .public-status-badge::before { animation:none !important; }
 @media (prefers-reduced-motion: reduce) { .public-status-badge::before { animation:none !important; } }
+
+
+/* === DMSDEV MOBILE NAV + SIDEBAR DRAWER === */
+.mobile-nav-trigger {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.16);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mobile-nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 998;
+}
+.mobile-nav-backdrop.open { display: block; }
+
+@media (max-width: 820px) {
+  .liquid-nav {
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    transform: none;
+    max-width: none;
+    width: auto;
+    justify-content: space-between;
+    padding: 8px 12px;
+    overflow: visible;
+  }
+  .liquid-nav .nav-item,
+  .liquid-nav .liquid-pill {
+    display: none;
+  }
+  .mobile-nav-trigger {
+    display: inline-flex;
+  }
+  .mobile-nav-brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.3px;
+    padding-left: 4px;
+  }
+  .liquid-nav.drawer-open .nav-item {
+    display: flex;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .liquid-nav.drawer-open .nav-item.active {
+    background: rgba(var(--accent-rgb), 0.2);
+    border: 1px solid rgba(var(--accent-rgb), 0.38);
+  }
+  .liquid-nav.drawer-open {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    border-radius: 22px;
+    padding: 10px;
+    background: rgba(10, 13, 24, 0.92);
+  }
+  .liquid-nav.drawer-open .mobile-nav-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+}
+.mobile-nav-header {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}

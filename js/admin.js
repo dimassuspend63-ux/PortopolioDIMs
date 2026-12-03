@@ -974,6 +974,7 @@
   $('btnCancelDev').onclick = closeDevForm;
   $('btnSaveDev').onclick = saveDev;
   $('tabMaint').onclick = function () { showTab('maint'); };
+  if ($('tabDownloader')) $('tabDownloader').onclick = function () { showTab('downloader'); };
   $('btnSaveMaint').onclick = saveMaint;
   ['m_aktif', 'm_pesan', 'm_kembali'].forEach(function (id) { $(id).addEventListener('input', updateMaintBtn); $(id).addEventListener('change', updateMaintBtn); });
   $('devForm').addEventListener('input', function () { devDirty = true; });

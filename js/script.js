@@ -381,3 +381,52 @@ document.addEventListener('click', e => {
   document.addEventListener('visibilitychange', start);
   window.addEventListener('dms:lite', start);
 })();
+
+
+/* === DMSDEV MOBILE NAV + SIDEBAR DRAWER === */
+(function () {
+  const nav = document.getElementById('liquidNav');
+  if (!nav || document.getElementById('mobileNavTrigger')) return;
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'mobile-nav-backdrop';
+  backdrop.id = 'mobileNavBackdrop';
+
+  const headerBar = document.createElement('div');
+  headerBar.className = 'mobile-nav-header';
+
+  const activeLink = nav.querySelector('.nav-item.active') || nav.querySelector('.nav-item');
+  const brand = document.createElement('span');
+  brand.className = 'mobile-nav-brand';
+  brand.textContent = activeLink ? activeLink.textContent.trim() : 'DMSdev';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'mobile-nav-trigger';
+  trigger.id = 'mobileNavTrigger';
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.innerHTML = '<span>☰</span><span>Menu</span>';
+
+  headerBar.append(brand, trigger);
+  nav.prepend(headerBar);
+  document.body.appendChild(backdrop);
+
+  function setDrawer(open) {
+    nav.classList.toggle('drawer-open', open);
+    backdrop.classList.toggle('open', open);
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    trigger.innerHTML = open ? '<span>✕</span><span>Tutup</span>' : '<span>☰</span><span>Menu</span>';
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setDrawer(!nav.classList.contains('drawer-open'));
+  });
+  backdrop.addEventListener('click', () => setDrawer(false));
+  nav.querySelectorAll('.nav-item').forEach((item) => {
+    item.addEventListener('click', () => setDrawer(false));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+})();

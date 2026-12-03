@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Downloader video TikTok dan YouTube (pemilik). HD No Watermark, Standar No Watermark, Dengan Watermark, Audio MP3, 1080p Full HD, 720p HD, 480p, 360p.">
+  <link rel="canonical" href="https://portofoliodms.vercel.app/downloader">
+  <meta property="og:url" content="https://portofoliodms.vercel.app/downloader">
+  <meta property="og:title" content="Downloader Video — DMSdev">
+  <meta property="og:description" content="Downloader video TikTok dan YouTube (pemilik). HD No Watermark, Standar No Watermark, Dengan Watermark, Audio MP3, 1080p Full HD, 720p HD, 480p, 360p.">
+  <meta name="twitter:title" content="Downloader Video — DMSdev">
+  <meta name="twitter:description" content="Downloader video TikTok dan YouTube (pemilik). HD No Watermark, Standar No Watermark, Dengan Watermark, Audio MP3, 1080p Full HD, 720p HD, 480p, 360p.">
+  <meta name="theme-color" content="#050508">
+  <title>Downloader Video — DMSdev</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://portofoliodms.vercel.app/assets/foto/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/downloader.css?v=1">
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="bg-overlay"></div>
+
+  <audio id="bgAudio" loop preload="none">
+    <source src="assets/audio/space.mp3" type="audio/mpeg">
+  </audio>
+
+  <nav class="liquid-nav" id="liquidNav">
+    <div class="liquid-pill" id="liquidPill"></div>
+    <a href="index.html" class="nav-item" data-section="beranda">Beranda</a>
+    <a href="tentang.html" class="nav-item" data-section="tentang">Tentang</a>
+    <a href="proyek.html" class="nav-item" data-section="proyek">Proyek</a>
+    <a href="galeri.html" class="nav-item" data-section="galeri">Galeri</a>
+    <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
+    <a href="downloader.html" class="nav-item active" data-section="downloader">Downloader</a>
+    <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
+  </nav>
+
+  <div class="floating-controls">
+    <button class="control-pill" id="liteToggle" data-sfx="toggle" title="Matikan video latar, blur, dan animasi berat agar mulus di HP">
+      <span class="dot"></span>
+      <span id="liteLabel" data-teks="kontak-1">Mode Ringan: Off</span>
+    </button>
+    <button class="control-pill" id="accentToggle" data-sfx="toggle" title="Ganti warna aksen">
+      <span class="dot"></span>
+      <span id="accentLabel" data-teks="kontak-2">Warna: Indigo</span>
+    </button>
+    <button class="control-pill" id="trackSwitch" title="Ganti Lagu Latar">
+      <span id="trackName" data-teks="kontak-3">Space</span>
+    </button>
+    <button class="control-pill" id="audioToggle" title="Putar/Jeda Musik">
+      <span class="dot" id="audioDot"></span>
+      <span id="audioLabel" data-teks="kontak-4">Audio: Off</span>
+    </button>
+  </div>
+
+  <main>
+    <section id="downloader" class="section reveal">
+      <div class="glass-card dl-wrapper" data-dl data-mode="public">
+        <span class="tag" data-teks="dl-tag">DOWNLOADER</span>
+        <h1 data-teks="dl-title">Downloader Video</h1>
+        <p data-teks="dl-desc">Unduh video TikTok (HD No Watermark, Standar No Watermark, Dengan Watermark, MP3). YouTube: Coming Soon.</p>
+        
+        <div class="dl-tabs" role="tablist">
+          <button type="button" role="tab" class="dl-tab active" data-platform="tiktok" aria-selected="true" data-teks="dl-tab-tiktok">TikTok</button>
+          <button type="button" role="tab" class="dl-tab" data-platform="youtube" aria-selected="false" data-teks="dl-tab-youtube" disabled>
+            YouTube
+            <span class="dl-badge" data-teks="dl-badge-coming-soon">Coming Soon</span>
+          </button>
+        </div>
+
+        <div class="dl-input-group">
+          <label for="dl-url" class="dl-label" data-teks="dl-label-url">Link Video</label>
+          <div class="dl-input-wrap">
+            <input type="url" id="dl-url" class="dl-input" placeholder="https://www.tiktok.com/@user/video/1234567890" aria-label="Link video TikTok" autocomplete="off">
+          </div>
+          <div class="dl-actions">
+            <button type="button" class="dl-btn dl-btn-paste" data-teks="dl-btn-paste" aria-label="Tempel link dari clipboard">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              <span>Tempel Link</span>
+            </button>
+            <button type="button" class="dl-btn dl-btn-clear" data-teks="dl-btn-clear" aria-label="Hapus link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>Hapus</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="dl-btn dl-btn-primary" id="dl-check" data-teks="dl-btn-check" aria-label="Cek video dan tampilkan opsi unduh">
+          <span class="dl-btn-text" data-teks="dl-btn-check">Cek Video</span>
+          <span class="dl-spinner" hidden>
+            <svg class="dl-spinner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-opacity="1"><animateTransform attributeName="transform" type="rotate" dur="1s" from="0 12 12" to="360 12 12" repeatCount="indefinite"/></path></svg>
+          </span>
+        </button>
+
+        <div class="dl-error" id="dl-error" role="alert" hidden></div>
+
+        <div class="dl-result" id="dl-result" hidden>
+          <div class="dl-card">
+            <img class="dl-thumb" id="dl-thumb" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
+            <div class="dl-info">
+              <h2 class="dl-video-title" id="dl-video-title"></h2>
+              <div class="dl-meta">
+                <span class="dl-duration" id="dl-duration"></span>
+                <span class="dl-author" id="dl-author"></span>
+                <span class="dl-platform-badge" id="dl-platform-badge"></span>
+              </div>
+            </div>
+          </div>
+          <div class="dl-formats" id="dl-formats" role="list" aria-label="Opsi kualitas unduhan"></div>
+          <p class="dl-note" data-teks="dl-note-mobile">Di browser HP (Chrome Android), jika video terbuka di pemutar bawaan, ketuk ikon titik tiga (⋮) lalu pilih Download.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span class="footer-brand"><img src="assets/foto/logo-dmsdev.webp" alt="DMSdev"> © 2026 DMSdev</span> — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
+   
+    <p class="status-public-wrap"><span class="public-status-badge off" id="adminStatusBadgePublic">Admin Offline</span></p></footer>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Preview" id="lightboxImg">
+  </div>
+
+  <div class="toast" id="toast">Email berhasil disalin!</div>
+
+  <script defer src="js/site-config.js?v=8"></script>
+  <script defer src="js/script.js?v=11"></script>
+  <script defer src="js/fitur.js?v=22"></script>
+  <script defer src="/js/teks-dinamis.js"></script>
+  <script defer src="/js/link-dinamis.js"></script>
+  <script defer src="js/status-publik.js?v=2"></script>
+  <script src="/js/maintenance.js?v=2" defer></script>
+  <script defer src="/js/animasi.js?v=2"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/bug-radar.js?v=1" defer></script>
+  <script src="js/owner-guard.js?v=1" defer></script>
+  <script defer src="js/downloader.js?v=1"></script>
+</body>
+</html>

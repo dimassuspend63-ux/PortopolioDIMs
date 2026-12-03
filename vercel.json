@@ -48,6 +48,9 @@
   "functions": {
     "api/**/*.py": {
       "excludeFiles": "{assets/**,*.apk,*.mp4,*.wav,*.ogg}"
+    },
+    "api/download.js": {
+      "maxDuration": 30
     }
   }
 }

@@ -122,6 +122,7 @@
     @media (max-width: 640px) { .item.edit { grid-template-columns:64px 1fr; } .acts { grid-column:1 / -1; } }
   </style>
   <link rel="stylesheet" href="/css/rimba.css?v=8">
+  <link rel="stylesheet" href="/css/downloader.css?v=1">
 </head>
 <body class="biasa panel">
   <div class="admin-ambient" aria-hidden="true"><span class="orb a"></span><span class="orb b"></span><span class="orb c"></span></div>
@@ -156,6 +157,7 @@
         <button type="button" id="tabDevlog">Devlog</button>
         <button type="button" id="tabMaint" class="pemilik">Maintenance</button>
         <button type="button" id="btnCekBug" class="pemilik">Cek Bug</button>
+        <button type="button" id="tabDownloader" class="pemilik">Downloader</button>
         <button type="button" id="tabPanduan">Panduan</button>
         <button id="btnLogout" type="button">Keluar</button>
       </div>
@@ -291,6 +293,61 @@
         </section>
       </div>
 
+      <div id="viewDownloader" class="hidden pemilik">
+        <section class="card" data-dl data-mode="owner">
+          <span class="tag" data-teks="dl-tag">DOWNLOADER</span>
+          <h2 data-teks="dl-title">Downloader Video (TikTok &amp; YouTube)</h2>
+          <p data-teks="dl-desc">Unduh video TikTok (HD No Watermark, Standar No Watermark, Dengan Watermark, MP3) dan YouTube (1080p Full HD, 720p HD, 480p, 360p, Audio MP3).</p>
+          
+          <div class="dl-tabs" role="tablist">
+            <button type="button" role="tab" class="dl-tab active" data-platform="tiktok" aria-selected="true" data-teks="dl-tab-tiktok">TikTok</button>
+            <button type="button" role="tab" class="dl-tab" data-platform="youtube" aria-selected="false" data-teks="dl-tab-youtube">YouTube</button>
+          </div>
+
+          <div class="dl-input-group">
+            <label for="dl-url" class="dl-label" data-teks="dl-label-url">Link Video</label>
+            <div class="dl-input-wrap">
+              <input type="url" id="dl-url" class="dl-input" placeholder="https://www.tiktok.com/@user/video/1234567890 atau https://youtube.com/watch?v=..." aria-label="Link video TikTok atau YouTube" autocomplete="off">
+            </div>
+            <div class="dl-actions">
+              <button type="button" class="dl-btn dl-btn-paste" data-teks="dl-btn-paste" aria-label="Tempel link dari clipboard">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                <span>Tempel Link</span>
+              </button>
+              <button type="button" class="dl-btn dl-btn-clear" data-teks="dl-btn-clear" aria-label="Hapus link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <span>Hapus</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="dl-btn dl-btn-primary" id="dl-check" data-teks="dl-btn-check" aria-label="Cek video dan tampilkan opsi unduh">
+            <span class="dl-btn-text" data-teks="dl-btn-check">Cek Video</span>
+            <span class="dl-spinner" hidden>
+              <svg class="dl-spinner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-opacity="1"><animateTransform attributeName="transform" type="rotate" dur="1s" from="0 12 12" to="360 12 12" repeatCount="indefinite"/></path></svg>
+            </span>
+          </button>
+
+          <div class="dl-error" id="dl-error" role="alert" hidden></div>
+
+          <div class="dl-result" id="dl-result" hidden>
+            <div class="dl-card">
+              <img class="dl-thumb" id="dl-thumb" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">
+              <div class="dl-info">
+                <h2 class="dl-video-title" id="dl-video-title"></h2>
+                <div class="dl-meta">
+                  <span class="dl-duration" id="dl-duration"></span>
+                  <span class="dl-author" id="dl-author"></span>
+                  <span class="dl-platform-badge" id="dl-platform-badge"></span>
+                </div>
+              </div>
+            </div>
+            <div class="dl-formats" id="dl-formats" role="list" aria-label="Opsi kualitas unduhan"></div>
+            <p class="dl-note" data-teks="dl-note-mobile">Di browser HP (Chrome Android), jika video terbuka di pemutar bawaan, ketuk ikon titik tiga (⋮) lalu pilih Download.</p>
+          </div>
+        </section>
+      </div>
+
       <div id="viewVideo" class="hidden">
         <section class="card">
           <h2>Video Galeri</h2>
@@ -373,6 +430,7 @@
   <script defer src="/js/rimba.js?v=3"></script>
   <script defer src="/js/sidebar.js?v=2"></script>
   <script defer src="/js/admin.js?v=25"></script>
+  <script defer src="/js/downloader.js?v=1"></script>
   <script src="js/sfx.js"></script>
   <script src="js/bug-radar.js?v=1" defer></script>
 </body>

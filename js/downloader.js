@@ -284,7 +284,7 @@
       });
     }
 
-    if (mode === 'public') {
+    if (true) {
       var ytTab = root.querySelector('.dl-tab[data-platform="youtube"]');
       if (ytTab) {
         ytTab.disabled = true;

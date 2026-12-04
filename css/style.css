@@ -701,3 +701,131 @@ body.lite-mode .public-status-badge::before { animation:none !important; }
   gap: 12px;
   flex-wrap: wrap;
 }
+
+
+/* === DMSdev Liquid Glass Sidebar === */
+.dms-sidebar-toggle {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 1050;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(12, 16, 30, 0.72);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.dms-sidebar-toggle:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--accent-rgb, 139, 92, 246), 0.65);
+  background: rgba(18, 24, 44, 0.85);
+}
+
+.dms-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background: rgba(3, 6, 15, 0.6);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.dms-sidebar-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dms-liquid-sidebar {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  bottom: 12px;
+  width: 264px;
+  max-width: calc(100vw - 24px);
+  z-index: 1070;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+  border-radius: 24px;
+  background: rgba(10, 14, 28, 0.78);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translateX(calc(-100% - 28px));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+.dms-liquid-sidebar.open {
+  transform: translateX(0);
+}
+
+.dms-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  margin-bottom: 4px;
+}
+.dms-sidebar-brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+}
+.dms-sidebar-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dms-sidebar-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dms-sidebar-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  color: rgba(241, 245, 249, 0.86);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.dms-sidebar-links a:hover,
+.dms-sidebar-links a.active {
+  color: #ffffff;
+  background: rgba(var(--accent-rgb, 139, 92, 246), 0.22);
+  border-color: rgba(var(--accent-rgb, 139, 92, 246), 0.45);
+}
+
+/* Sembunyikan top navbar lama agar tidak bentrok atau hilang di HP */
+.liquid-nav,
+.mobile-nav-trigger,
+.mobile-nav-backdrop {
+  display: none !important;
+}

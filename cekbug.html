@@ -132,5 +132,62 @@
   <script defer src="/js/sidebar.js?v=2"></script>
   <script defer src="js/owner-guard.js?v=1"></script>
   <script defer src="js/cekbug.js?v=2"></script>
+
+<button type="button" id="dmsSidebarToggle" class="dms-sidebar-toggle" aria-label="Buka Menu Navigasi" aria-expanded="false">
+  <span>☰</span><span>DMSdev</span>
+</button>
+<div id="dmsSidebarBackdrop" class="dms-sidebar-backdrop"></div>
+<aside id="dmsLiquidSidebar" class="dms-liquid-sidebar" aria-label="Sidebar Navigasi">
+  <div class="dms-sidebar-head">
+    <span class="dms-sidebar-brand">DMSdev Menu</span>
+    <button type="button" id="dmsSidebarClose" class="dms-sidebar-close" aria-label="Tutup Menu">✕</button>
+  </div>
+  <nav class="dms-sidebar-links">
+    <a href="index.html">Beranda</a>
+    <a href="tentang.html">Tentang</a>
+    <a href="proyek.html">Proyek</a>
+    <a href="galeri.html">Galeri</a>
+    <a href="game.html">Game</a>
+    <a href="devlog.html">Devlog</a>
+    <a href="downloader.html">Downloader</a>
+    <a href="kontak.html">Kontak</a>
+  </nav>
+</aside>
+<script>
+(function () {
+  var toggle = document.getElementById('dmsSidebarToggle');
+  var sidebar = document.getElementById('dmsLiquidSidebar');
+  var backdrop = document.getElementById('dmsSidebarBackdrop');
+  var closeBtn = document.getElementById('dmsSidebarClose');
+  if (!toggle || !sidebar || !backdrop) return;
+
+  function setOpen(state) {
+    sidebar.classList.toggle('open', state);
+    backdrop.classList.toggle('open', state);
+    toggle.setAttribute('aria-expanded', state ? 'true' : 'false');
+  }
+
+  toggle.addEventListener('click', function () {
+    setOpen(!sidebar.classList.contains('open'));
+  });
+  backdrop.addEventListener('click', function () {
+    setOpen(false);
+  });
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function () {
+      setOpen(false);
+    });
+  }
+
+  var current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  sidebar.querySelectorAll('.dms-sidebar-links a').forEach(function (a) {
+    var href = (a.getAttribute('href') || '').toLowerCase();
+    if (href === current || (current === '' && href === 'index.html')) {
+      a.classList.add('active');
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

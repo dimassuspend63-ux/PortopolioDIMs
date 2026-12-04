@@ -87,7 +87,7 @@
   }
 
   function showTab(name) {
-    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Video', 'Devlog', 'Maint', 'Panduan'].forEach(function (n) {
+    ['Foto', 'Teks', 'Link', 'Seo', 'Proyek', 'Video', 'Devlog', 'Maint', 'Panduan', 'Downloader'].forEach(function (n) {
       $('view' + n).classList.toggle('hidden', n.toLowerCase() !== name);
       $('tab' + n).classList.toggle('on', n.toLowerCase() === name);
     });

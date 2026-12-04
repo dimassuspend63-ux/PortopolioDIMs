@@ -3,8 +3,6 @@
   const SESSION_KEY = 'dms_radar_session';
   const MAX_LOGS = 25;
 
-  localStorage.removeItem('dms_radar_on');
-
   const params = new URLSearchParams(location.search);
   if (params.get('radar') === '1') {
     sessionStorage.setItem(SESSION_KEY, '1');
@@ -14,7 +12,9 @@
 
   const isAllowedPage = () => {
     const p = (location.pathname || '').toLowerCase();
-    return p.includes('admin') || p.includes('pemilik') || p.includes('cekbug');
+    const isCekbug = p.includes('cekbug.html');
+    const isAdmin = p.includes('admin.html') && !document.body.classList.contains('biasa');
+    return isCekbug || isAdmin;
   };
 
   const isOwnerRadar = () => isAllowedPage() || sessionStorage.getItem(SESSION_KEY) === '1';

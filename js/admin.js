@@ -1013,3 +1013,32 @@
 
   if (pw()) { refresh().then(function () { showPanel(true); }).catch(function () { setPw(''); }); }
 })();
+
+
+(function () {
+  function mountAdminDownloader() {
+    var box = document.getElementById('viewDownloader');
+    if (!box) return;
+    if (!box.dataset.dlMounted) {
+      box.dataset.dlMounted = '1';
+      if (typeof window.initDownloader === 'function') {
+        window.initDownloader(box);
+      } else {
+        document.dispatchEvent(new CustomEvent('dms:init-downloader', { detail: { root: box } }));
+      }
+    }
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target && (e.target.id === 'tabDownloader' || (e.target.closest && e.target.closest('#tabDownloader')))) {
+      setTimeout(mountAdminDownloader, 30);
+    }
+  });
+  var origShowTab = window.showTab;
+  if (typeof origShowTab === 'function') {
+    window.showTab = function (name) {
+      var res = origShowTab.apply(this, arguments);
+      if (String(name).toLowerCase() === 'downloader') setTimeout(mountAdminDownloader, 30);
+      return res;
+    };
+  }
+})();

@@ -671,3 +671,33 @@ body.lite-mode .public-status-badge::before { animation:none !important; }
   align-items: center;
   justify-content: space-between;
 }
+
+
+/* Rapikan kapsul navbar + drawer HP & jarak badge radar */
+@media (max-width: 820px) {
+  .liquid-nav {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+  }
+  .mobile-nav-brand {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+  }
+  .mobile-nav-trigger {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .liquid-nav.drawer-open {
+    max-height: 82vh;
+    overflow-y: auto !important;
+  }
+}
+.pemilik-header-row, .admin-top-bar {
+  gap: 12px;
+  flex-wrap: wrap;
+}

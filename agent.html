@@ -774,12 +774,36 @@
       const safe = escapeHtml(text).replace(/\r\n?/g, '\n');
       const blocks = [];
 
-      const fenceRe = /\x60\x60\x60([\w-]*)\n([\s\S]*?)\x60\x60\x60/g;
-      let withPH = safe.replace(fenceRe, (_, lang, code) => {
+      // Pisahkan code block per baris agar ``` di tengah baris kode tidak memotong blok
+      const rawLines = safe.split('\n');
+      const preLines = [];
+      let inCode = false;
+      let codeBuf = [];
+
+      for (let k = 0; k < rawLines.length; k++) {
+        const line = rawLines[k];
+        if (!inCode && /^\x60{3,}[\w-]*\s*$/.test(line.trim())) {
+          inCode = true;
+          codeBuf = [];
+          continue;
+        }
+        if (inCode && /^\x60{3,}\s*$/.test(line.trim())) {
+          const idx = blocks.length;
+          blocks.push(`<div class="code-wrap"><button type="button" class="copy-code-btn">Copy</button><pre><code>${codeBuf.join('\n')}</code></pre></div>`);
+          preLines.push(`%%CODEBLOCK_${idx}%%`);
+          inCode = false;
+          codeBuf = [];
+          continue;
+        }
+        if (inCode) codeBuf.push(line);
+        else preLines.push(line);
+      }
+
+      if (inCode && codeBuf.length) {
         const idx = blocks.length;
-        blocks.push(`<div class="code-wrap"><button type="button" class="copy-code-btn">Copy</button><pre><code>${code.trim()}</code></pre></div>`);
-        return `%%CODEBLOCK_${idx}%%`;
-      });
+        blocks.push(`<div class="code-wrap"><button type="button" class="copy-code-btn">Copy</button><pre><code>${codeBuf.join('\n')}</code></pre></div>`);
+        preLines.push(`%%CODEBLOCK_${idx}%%`);
+      }
 
       const inline = (s) => s
         .replace(/\x60([^\x60\n]+)\x60/g, '<code>$1</code>')
@@ -813,21 +837,20 @@
         return h + '</tbody></table></div>';
       };
 
-      const lines = withPH.split('\n');
       const out = [];
       let i = 0;
-      while (i < lines.length) {
-        if (lines[i].trim().startsWith('|') && i + 1 < lines.length) {
-          const sep = lines[i + 1].trim();
+      while (i < preLines.length) {
+        if (preLines[i].trim().startsWith('|') && i + 1 < preLines.length) {
+          const sep = preLines[i + 1].trim();
           if (sep.includes('-') && /^[|:\s-]+$/.test(sep)) {
             let j = i + 2;
-            while (j < lines.length && lines[j].trim().startsWith('|')) j++;
-            out.push(buildTable(lines.slice(i, j)));
+            while (j < preLines.length && preLines[j].trim().startsWith('|')) j++;
+            out.push(buildTable(preLines.slice(i, j)));
             i = j;
             continue;
           }
         }
-        out.push(inline(lines[i]));
+        out.push(inline(preLines[i]));
         i++;
       }
 

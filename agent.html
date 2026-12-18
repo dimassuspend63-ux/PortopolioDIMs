@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMSdev AI Agent</title>
+  <style>
+    :root {
+      --bg: #050508;
+      --surface: #0e111c;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f2f6ff;
+      --muted: #9aa4b8;
+      --cyan: #00f5ff;
+      --pink: #ff007f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #0a0d16;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .status {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #chatBox {
+      flex: 1;
+      width: min(820px, 100%);
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #132238;
+      border: 1px solid rgba(0, 245, 255, 0.25);
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .msg.err {
+      align-self: flex-start;
+      background: rgba(255, 0, 127, 0.1);
+      border: 1px solid rgba(255, 0, 127, 0.35);
+      color: #ff9bc7;
+    }
+    .provider-tag {
+      display: block;
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .composer {
+      position: sticky;
+      bottom: 0;
+      width: 100%;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: #0a0d16;
+      border-top: 1px solid var(--border);
+    }
+    .composer-inner {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      max-height: 120px;
+      min-height: 44px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: rgba(0, 245, 255, 0.5);
+    }
+    button#sendBtn {
+      height: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), #8b5cf6);
+      color: #050508;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button#sendBtn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">← DMSdev Agent</a>
+    <div class="header-actions">
+      <span id="providerStatus" class="status">Siap</span>
+      <button type="button" id="clearBtn" class="btn-sm">Reset</button>
+    </div>
+  </header>
+
+  <main id="chatBox">
+    <div class="msg assistant">Halo! Mau tanya soal koding, web portofolio, atau debug apa hari ini?</div>
+  </main>
+
+  <form class="composer" id="chatForm">
+    <div class="composer-inner">
+      <textarea id="promptInput" rows="1" placeholder="Tulis pesan..." required></textarea>
+      <button type="submit" id="sendBtn">Kirim</button>
+    </div>
+  </form>
+
+  <script>
+    const chatBox = document.getElementById('chatBox');
+    const chatForm = document.getElementById('chatForm');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const providerStatus = document.getElementById('providerStatus');
+
+    let history = [];
+
+    function addBubble(role, text, meta) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.textContent = text;
+      if (meta) {
+        const tag = document.createElement('span');
+        tag.className = 'provider-tag';
+        tag.textContent = meta;
+        div.appendChild(tag);
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    promptInput.addEventListener('input', () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + 'px';
+    });
+
+    clearBtn.addEventListener('click', () => {
+      history = [];
+      chatBox.innerHTML = '';
+      addBubble('assistant', 'Chat direset. Mau lanjut bahas apa?');
+      providerStatus.textContent = 'Siap';
+    });
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
+      sendBtn.disabled = true;
+      providerStatus.textContent = 'Mengetik...';
+
+      addBubble('user', text);
+      history.push({ role: 'user', content: text });
+
+      const loading = addBubble('assistant', '...');
+
+      try {
+        const res = await fetch('/api/agent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal menghubungi server');
+
+        loading.textContent = data.reply;
+        const tag = document.createElement('span');
+        tag.className = 'provider-tag';
+        tag.textContent = data.provider ? `via ${data.provider}` : '';
+        loading.appendChild(tag);
+
+        history.push({ role: 'assistant', content: data.reply });
+        providerStatus.textContent = data.provider || 'Online';
+      } catch (err) {
+        loading.className = 'msg err';
+        loading.textContent = 'Error: ' + err.message;
+        providerStatus.textContent = 'Error';
+        history.pop();
+      } finally {
+        sendBtn.disabled = false;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>

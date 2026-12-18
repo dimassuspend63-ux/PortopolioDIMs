@@ -1063,6 +1063,56 @@
           else if (found.tier === 'free') statusText += ` Model "${current}" aktif FREE.`;
         }
         modelInfo.textContent = statusText;
+
+  function renderModelOptions(models, filter = 'all') {
+    const sel =
+      document.getElementById('modelList') ||
+      document.getElementById('modelSelect') ||
+      document.querySelector('select[name="model"]');
+    const input =
+      document.getElementById('modelInput') ||
+      document.getElementById('model') ||
+      document.querySelector('input[placeholder*="model" i]');
+    const list = Array.isArray(models) ? models : [];
+    const filtered = list.filter((m) => {
+      if (filter === 'free') return (typeof classifyModel === 'function' ? classifyModel(m) : 'free') === 'free';
+      if (filter === 'paid') return (typeof classifyModel === 'function' ? classifyModel(m) : 'paid') === 'paid';
+      return true;
+    });
+
+    if (sel) {
+      sel.innerHTML = '';
+      filtered.forEach((m) => {
+        const id = typeof m === 'string' ? m : (m.id || m.name || '');
+        if (!id) return;
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = id;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => {
+        if (input && sel.value) input.value = sel.value;
+      };
+    } else if (input) {
+      let dl = document.getElementById('modelDatalist');
+      if (!dl) {
+        dl = document.createElement('datalist');
+        dl.id = 'modelDatalist';
+        document.body.appendChild(dl);
+        input.setAttribute('list', 'modelDatalist');
+      }
+      dl.innerHTML = '';
+      filtered.forEach((m) => {
+        const id = typeof m === 'string' ? m : (m.id || m.name || '');
+        if (!id) return;
+        const opt = document.createElement('option');
+        opt.value = id;
+        dl.appendChild(opt);
+      });
+    }
+    return filtered;
+  }
+
         renderModelOptions();
       } catch (err) {
         modelInfo.textContent = 'Gagal cek model: ' + err.message;

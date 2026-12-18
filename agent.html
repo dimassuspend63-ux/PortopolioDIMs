@@ -548,6 +548,22 @@
       transition: width 0.3s ease;
     }
     .token-bar-fill.low { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    /* === FIX POSISI TOMBOL MIC === */
+    #chatForm {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+    #micBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      padding: 0 !important;
+      align-self: flex-end;
+      flex-shrink: 0;
+    }
   </style>
   <link rel="manifest" href="/manifest-agent.json">
   <meta name="theme-color" content="#060911">
@@ -1353,7 +1369,7 @@
             const data = await res.json().catch(() => ({}));
             reply = data.reply || '';
           }
-          label = data.provider ? `via ${data.provider}` : '';
+          label = 'via ' + (cfg.model || 'Online');
         }
 
         if (!reply) throw new Error('Respons AI kosong');

@@ -459,10 +459,17 @@
 
         const freeCount = cachedModels.filter((m) => m.tier === 'free').length;
         const paidCount = cachedModels.filter((m) => m.tier === 'paid').length;
+        const unknownCount = cachedModels.filter((m) => m.tier === 'unknown').length;
         const current = inModel.value.trim();
         const found = cachedModels.find((m) => m.id === current);
 
-        let statusText = `Ditemukan: ${freeCount} FREE, ${paidCount} PREMIUM.`;
+        if (freeCount === 0 && paidCount === 0 && unknownCount > 0) {
+          modelFilter.value = 'all';
+        }
+
+        let statusText = (freeCount > 0 || paidCount > 0)
+          ? `Ditemukan: ${freeCount} FREE, ${paidCount} PREMIUM${unknownCount ? `, ${unknownCount} lain` : ''}.`
+          : `Ditemukan ${cachedModels.length} model (provider tidak kirim info harga).`;
         if (current) {
           if (!found) statusText += ` Model "${current}" sudah tidak ada di daftar!`;
           else if (found.tier === 'paid') statusText += ` Model "${current}" saat ini PREMIUM.`;

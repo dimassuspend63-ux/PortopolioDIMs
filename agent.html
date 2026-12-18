@@ -614,6 +614,26 @@
       height: 40px !important;
       margin: 0 !important;
     }
+    /* === PRESET REMOTION DMSDEV === */
+    #remotionPresetBtn.active {
+      background: linear-gradient(135deg, rgba(34,211,238,0.28), rgba(139,92,246,0.28)) !important;
+      border-color: #22d3ee !important;
+      color: #e0f2fe !important;
+      box-shadow: 0 0 12px rgba(34,211,238,0.35);
+    }
+    .dl-tsx-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(34,211,238,0.45);
+      background: rgba(8,12,22,0.85);
+      color: #22d3ee;
+      cursor: pointer;
+    }
   </style>
   <link rel="manifest" href="/manifest-agent.json">
   <meta name="theme-color" content="#060911">
@@ -716,6 +736,7 @@
     <input id="fileAttachInput" type="file" multiple accept="image/*,.html,.htm,.css,.js,.mjs,.ts,.tsx,.jsx,.json,.md,.txt,.py,.php,.sql,.xml,.yml,.yaml,.sh,.cpp,.c,.h,.java,.kt" style="display:none;">
     <label for="folderAttachInput" class="attach-btn">+ Folder</label>
     <input id="folderAttachInput" type="file" webkitdirectory directory multiple style="display:none;">
+        <button type="button" id="remotionPresetBtn" class="attach-btn" title="Mode AI khusus Remotion DMSdev Style">🎬 Remotion</button>
     <div id="attachChips" style="display:inline-flex;gap:4px;flex-wrap:wrap;"></div>
   </div>
 <div class="composer-inner">
@@ -2088,6 +2109,79 @@
         obs.observe(box, { childList: true, subtree: true });
       }
     })();
+  
+  // === PRESET REMOTION DMSDEV (Konsisten) ===
+  (() => {
+    const btn = document.getElementById('remotionPresetBtn');
+    const REMOTION_PROMPT = `
+[MODE: REMOTION DMSDEV VIDEO GENERATOR]
+Kamu adalah generator kode Remotion (React + TypeScript) spesialis gaya khas DMSdev.
+ATURAN KONSISTENSI VISUAL (WAJIB DIIKUTI DI SETIAP VIDEO):
+- Format default: 1080x1920 (9:16 vertikal TikTok/Reels), 30 fps.
+- Palet warna Hitam Cyber: background #080c16 (radial glow halus cyan #22d3ee / ungu #8b5cf6), teks utama #f8fafc, aksen #22d3ee & #a78bfa.
+- Gaya UI: Liquid Glass (background rgba(15,23,42,0.55), backdropFilter blur(12px), border 1px solid rgba(255,255,255,0.12), borderRadius 20).
+- Tipografi: font-sans tebal untuk subtitle/hook, monospace untuk label scene/angka/watermark.
+- Watermark: teks kecil "DMSdev" di sudut kanan atas (opacity 0.55).
+- Animasi: selalu pakai useCurrentFrame, useVideoConfig, interpolate, dan spring dari 'remotion' (tanpa CSS animation biasa).
+- Ritme: Hook 3 detik pertama harus kuat, tiap scene dinamis (zoom pelan/pan/fade/slide), subtitle muncul per frasa.
+- Output: berikan SATU file kode .tsx siap pakai (export const MainVideo: React.FC = () => ...) lengkap dengan komentar singkat daftar scene dan perintah render Termux: npx remotion render src/index.ts MainVideo out/video.mp4.
+`.trim();
+
+    let active = localStorage.getItem('dms_remotion_mode') === '1';
+    const syncUI = () => {
+      if (btn) btn.classList.toggle('active', active);
+      if (btn) btn.textContent = active ? '🎬 Remotion: ON' : '🎬 Remotion';
+    };
+    syncUI();
+
+    if (btn) {
+      btn.addEventListener('click', () => {
+        active = !active;
+        localStorage.setItem('dms_remotion_mode', active ? '1' : '0');
+        syncUI();
+      });
+    }
+
+    // Sisipkan system prompt Remotion otomatis saat mode aktif
+    if (typeof buildSystemPrompt === 'function') {
+      const origBuild = buildSystemPrompt;
+      window.buildSystemPrompt = function() {
+        const base = origBuild.apply(this, arguments);
+        return active ? base + '\n\n' + REMOTION_PROMPT : base;
+      };
+      // Patch referensi lokal jika buildSystemPrompt dipakai di dalam closure
+    }
+
+    // Tambah tombol Download .tsx otomatis di setiap blok kode Remotion
+    const box = document.getElementById('chatBox');
+    if (box) {
+      const addDownloadBtns = () => {
+        box.querySelectorAll('pre code').forEach((codeEl) => {
+          const pre = codeEl.parentElement;
+          if (!pre || pre.dataset.hasTsxBtn) return;
+          const txt = codeEl.textContent || '';
+          if (txt.includes('remotion') || txt.includes('useCurrentFrame') || txt.includes('AbsoluteFill')) {
+            pre.dataset.hasTsxBtn = '1';
+            const dl = document.createElement('button');
+            dl.type = 'button';
+            dl.className = 'dl-tsx-btn';
+            dl.textContent = '⬇ Download .tsx';
+            dl.addEventListener('click', () => {
+              const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'MainVideo.tsx';
+              a.click();
+              URL.revokeObjectURL(a.href);
+            });
+            pre.insertAdjacentElement('afterend', dl);
+          }
+        });
+      };
+      new MutationObserver(addDownloadBtns).observe(box, { childList: true, subtree: true });
+    }
+  })();
+
   </script>
   <div id="previewModal">
     <div class="preview-head">

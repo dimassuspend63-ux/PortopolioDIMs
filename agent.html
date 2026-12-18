@@ -243,6 +243,39 @@
       padding: 3px 8px; font-size: 11px; cursor: pointer;
     }
     .copy-code-btn:active { background: rgba(56,189,248,0.3); }
+    .skill-box {
+      margin-top: 10px; padding: 10px;
+      border: 1px solid rgba(148,163,184,0.2); border-radius: 10px;
+      background: rgba(15,23,42,0.55);
+    }
+    .skill-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .skill-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 6px 8px; margin-bottom: 6px;
+      border-radius: 8px; background: rgba(30,41,59,0.65);
+      border: 1px solid rgba(148,163,184,0.16);
+      font-size: 13px; color: #e2e8f0;
+    }
+    .skill-item label {
+      display: flex; align-items: center; gap: 8px;
+      margin: 0; cursor: pointer; flex: 1; font-weight: 500;
+    }
+    .skill-item input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: #00f5ff; cursor: pointer;
+    }
+    .skill-del {
+      background: transparent; border: none; color: #f87171;
+      font-size: 16px; line-height: 1; padding: 0 4px; cursor: pointer;
+    }
+    #inSysPrompt {
+      width: 100%; min-height: 68px; resize: vertical;
+      background: rgba(15,23,42,0.8); color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,0.25); border-radius: 8px;
+      padding: 8px; font-size: 13px; font-family: inherit;
+    }
   </style>
 </head>
 <body>
@@ -294,6 +327,18 @@
       <p class="config-note">
         Data hanya disimpan di browser HP kamu (localStorage), tidak pernah dikirim ke GitHub. Mode <b>AI Lokal</b> langsung menghubungi URL di atas dari browser tanpa lewat Vercel.
       </p>
+      <div class="field" style="margin-top:10px;">
+        <label for="inSysPrompt">System Prompt Custom (opsional)</label>
+        <textarea id="inSysPrompt" placeholder="Contoh: Jawab santai, langsung ke inti, pakai Bahasa Indonesia."></textarea>
+      </div>
+      <div class="skill-box">
+        <div class="skill-head">
+          <span style="font-size:12px;font-weight:600;color:#94a3b8;">Skills (ON / OFF)</span>
+          <label for="uploadSkillInput" class="btn-sm" style="margin:0;cursor:pointer;font-size:11px;padding:4px 8px;">+ Upload .md</label>
+          <input id="uploadSkillInput" type="file" accept=".md,.txt,.prompt" multiple style="display:none;">
+        </div>
+        <div id="skillsList" style="font-size:12px;color:#94a3b8;">Memuat skills...</div>
+      </div>
       <div class="config-row">
         <button type="button" id="saveCfgBtn" class="btn-sm" style="border-color:rgba(0,245,255,.45);color:#00f5ff;">Simpan</button>
         <button type="button" id="closeCfgBtn" class="btn-sm">Tutup</button>
@@ -338,6 +383,141 @@
     const inBaseUrl = document.getElementById('inBaseUrl');
     const inModel = document.getElementById('inModel');
     const inApiKey = document.getElementById('inApiKey');
+    const inSysPrompt = document.getElementById('inSysPrompt');
+    const skillsList = document.getElementById('skillsList');
+    const uploadSkillInput = document.getElementById('uploadSkillInput');
+
+    const CUSTOM_SKILLS_KEY = 'dms_agent_custom_skills';
+    const ACTIVE_SKILLS_KEY = 'dms_agent_active_skills';
+    const SYS_PROMPT_KEY = 'dms_agent_sys_prompt';
+    let repoSkills = [];
+
+    function readCustomSkills() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CUSTOM_SKILLS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveCustomSkills(arr) {
+      localStorage.setItem(CUSTOM_SKILLS_KEY, JSON.stringify(arr));
+    }
+
+    function readActiveSkills() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(ACTIVE_SKILLS_KEY) || '{}');
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveActiveSkills(obj) {
+      localStorage.setItem(ACTIVE_SKILLS_KEY, JSON.stringify(obj));
+    }
+
+    function getAllSkills() {
+      return [
+        ...repoSkills.map(s => ({ ...s, source: 'repo' })),
+        ...readCustomSkills().map(s => ({ ...s, source: 'custom' }))
+      ];
+    }
+
+    function renderSkillsUI() {
+      if (!skillsList) return;
+      const all = getAllSkills();
+      const active = readActiveSkills();
+      if (!all.length) {
+        skillsList.textContent = 'Belum ada skill. Ketuk "+ Upload .md" untuk menambahkan.';
+        return;
+      }
+      skillsList.innerHTML = '';
+      all.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'skill-item';
+
+        const lbl = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!active[s.id];
+        cb.addEventListener('change', () => {
+          const cur = readActiveSkills();
+          cur[s.id] = cb.checked;
+          saveActiveSkills(cur);
+        });
+
+        const span = document.createElement('span');
+        span.textContent = s.name + (s.source === 'custom' ? ' (custom)' : '');
+        lbl.appendChild(cb);
+        lbl.appendChild(span);
+        row.appendChild(lbl);
+
+        if (s.source === 'custom') {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'skill-del';
+          del.textContent = '×';
+          del.title = 'Hapus skill';
+          del.addEventListener('click', () => {
+            saveCustomSkills(readCustomSkills().filter(x => x.id !== s.id));
+            const cur = readActiveSkills();
+            delete cur[s.id];
+            saveActiveSkills(cur);
+            renderSkillsUI();
+          });
+          row.appendChild(del);
+        }
+        skillsList.appendChild(row);
+      });
+    }
+
+    async function initSkills() {
+      if (inSysPrompt) {
+        inSysPrompt.value = localStorage.getItem(SYS_PROMPT_KEY) || '';
+      }
+      try {
+        const res = await fetch('/data/skills.json?t=' + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) repoSkills = data;
+        }
+      } catch (e) {}
+      renderSkillsUI();
+    }
+
+    if (uploadSkillInput) {
+      uploadSkillInput.addEventListener('change', async () => {
+        const files = Array.from(uploadSkillInput.files || []);
+        if (!files.length) return;
+        const list = readCustomSkills();
+        const active = readActiveSkills();
+        for (const f of files) {
+          const text = (await f.text()).trim();
+          if (!text) continue;
+          const cleanName = f.name.replace(/\.(md|txt|prompt)$/i, '').trim() || 'skill';
+          const id = 'custom-' + cleanName.toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+          const idx = list.findIndex(x => x.id === id);
+          const item = { id, name: cleanName, content: text };
+          if (idx >= 0) list[idx] = item;
+          else list.push(item);
+          active[id] = true; // otomatis ON saat baru di-upload
+        }
+        saveCustomSkills(list);
+        saveActiveSkills(active);
+        uploadSkillInput.value = '';
+        renderSkillsUI();
+      });
+    }
+
+    function buildSystemPrompt() {
+      const base = ((inSysPrompt && inSysPrompt.value) || localStorage.getItem(SYS_PROMPT_KEY) || '').trim()
+        || 'Kamu adalah AI Assistant pribadi DMSdev milik Dimas. Jawab singkat dan jelas.';
+      const active = readActiveSkills();
+      const chosen = getAllSkills().filter(s => active[s.id]);
+      if (!chosen.length) return base;
+      const skillText = chosen
+        .map(s => `### Skill: ${s.name}\n${s.content}`)
+        .join('\n\n');
+      return `${base}\n\n---\nIkuti panduan skill aktif berikut:\n\n${skillText}`;
+    }
 
     const HIST_KEY = 'dms_agent_history';
     let history = [];
@@ -426,6 +606,7 @@
       cfg.apiKey = entry.apiKey;
       cfg.profiles[preset] = entry;
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      if (inSysPrompt) localStorage.setItem(SYS_PROMPT_KEY, inSysPrompt.value.trim());
       configPanel.style.display = 'none';
       loadCfgToUI();
     });
@@ -596,7 +777,7 @@
             body: JSON.stringify({
               model: cfg.model || 'local-model',
               messages: [
-                { role: 'system', content: 'Kamu adalah AI Assistant pribadi DMSdev milik Dimas. Jawab singkat dan jelas.' },
+                { role: 'system', content: buildSystemPrompt() },
                 ...history.slice(-12)
               ]
             })
@@ -614,7 +795,7 @@
           const res = await fetch('/api/agent', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ messages: history })
+            body: JSON.stringify({ messages: [{ role: 'system', content: buildSystemPrompt() }, ...history] })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -648,6 +829,7 @@
 
     loadCfgToUI();
     loadHistory();
+    initSkills();
   </script>
 </body>
 </html>

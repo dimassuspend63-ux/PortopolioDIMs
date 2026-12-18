@@ -1606,6 +1606,60 @@
       });
       obs.observe(chatBox, { childList: true });
     })();
+
+    // === TOMBOL STOP PASTI MUNCUL DI BUBBLE BERPIKIR ===
+    (function setupGuaranteedStopButton() {
+      let liveControllers = [];
+
+      const prevFetch = window.fetch.bind(window);
+      window.fetch = function(input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const isAI = url.includes('/api/agent') || url.includes('/chat/completions');
+        if (!isAI) return prevFetch(input, init);
+
+        const ctrl = new AbortController();
+        liveControllers.push(ctrl);
+        if (init && init.signal) {
+          if (init.signal.aborted) ctrl.abort();
+          else init.signal.addEventListener('abort', () => ctrl.abort(), { once: true });
+        }
+        return prevFetch(input, Object.assign({}, init || {}, { signal: ctrl.signal }))
+          .finally(() => {
+            liveControllers = liveControllers.filter(c => c !== ctrl);
+          });
+      };
+
+      function injectStopBtn(el) {
+        if (!el || !el.classList || !el.classList.contains('thinking')) return;
+        if (el.querySelector('.stop-gen-btn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stop-gen-btn';
+        btn.textContent = 'Stop';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          liveControllers.forEach(c => { try { c.abort(); } catch (_) {} });
+          liveControllers = [];
+          if (typeof activeAbort !== 'undefined' && activeAbort) {
+            try { activeAbort.abort(); } catch (_) {}
+            activeAbort = null;
+          }
+          if (typeof sendBtn !== 'undefined' && sendBtn) sendBtn.disabled = false;
+          el.className = 'msg err';
+          el.textContent = 'Dibatalkan.';
+        });
+        el.appendChild(btn);
+      }
+
+      const box = document.getElementById('chatBox');
+      if (box) {
+        box.querySelectorAll('.msg.thinking').forEach(injectStopBtn);
+        const obs = new MutationObserver(() => {
+          box.querySelectorAll('.msg.thinking').forEach(injectStopBtn);
+        });
+        obs.observe(box, { childList: true, subtree: true });
+      }
+    })();
   </script>
 </body>
 </html>

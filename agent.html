@@ -1075,7 +1075,7 @@
       document.getElementById('modelFilter') ||
       [...document.querySelectorAll('select')].find(s => /tampilkan|semua|free/i.test(s.textContent));
 
-    let sel = document.getElementById('modelPickerSelect');
+    let sel = document.getElementById('modelSelect') || document.getElementById('modelPickerSelect');
     if (!sel) {
       sel = document.createElement('select');
       sel.id = 'modelPickerSelect';
@@ -1126,7 +1126,7 @@
     return filtered;
   }
 
-        renderModelOptions();
+        renderModelOptions(cachedModels);
       } catch (err) {
         modelInfo.textContent = 'Gagal cek model: ' + err.message;
         modelSelect.style.display = 'none';

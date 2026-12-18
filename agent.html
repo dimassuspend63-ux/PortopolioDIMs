@@ -434,6 +434,45 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 20;
     }
+    /* === SETTING MENU BAR & SESI === */
+    #settingMenu {
+      display: none;
+      position: fixed;
+      top: 62px;
+      right: 12px;
+      width: min(290px, calc(100vw - 24px));
+      z-index: 115;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(10, 15, 28, 0.85);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .setting-actions { display: flex; gap: 8px; margin-bottom: 8px; }
+    .setting-act-btn {
+      flex: 1; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .setting-act-btn:active { border-color: #00f5ff; color: #00f5ff; }
+    .setting-act-btn.primary {
+      border-color: rgba(0, 245, 255, 0.45);
+      background: rgba(0, 245, 255, 0.14);
+      color: #00f5ff;
+    }
+    .session-title { font-size: 11px; color: #94a3b8; margin: 6px 2px 4px; }
+    #sessionList { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .session-item {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px;
+      background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px; color: #e2e8f0; cursor: pointer;
+    }
+    .session-item.active { border-color: rgba(0, 245, 255, 0.5); color: #00f5ff; }
+    .session-item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .session-del { background: none; border: none; color: #f87171; font-size: 15px; line-height: 1; cursor: pointer; padding: 0 3px; }
   </style>
 </head>
 <body>
@@ -441,11 +480,19 @@
     <a class="brand" href="/">← DMSdev Agent</a>
     <div class="header-actions">
       <span id="providerStatus" class="status">Siap</span>
-      <button type="button" id="cfgBtn" class="btn-sm">⚙️ Config</button>
+      <button type="button" id="cfgBtn" class="btn-sm">⚙️ Setting</button>
       <button type="button" id="clearBtn" class="btn-sm">Reset</button>
     </div>
   </header>
 
+    <div id="settingMenu">
+    <div class="setting-actions">
+      <button type="button" id="openConfigFromMenu" class="setting-act-btn primary">Config</button>
+      <button type="button" id="newSessionBtn" class="setting-act-btn">+ Sesi Baru</button>
+    </div>
+    <div class="session-title">Riwayat Sesi</div>
+    <div id="sessionList"></div>
+  </div>
   <section id="configPanel">
     <div class="config-inner">
       <div>
@@ -1055,23 +1102,29 @@
     }
 
     function attachEditButton(bubbleEl, rawText, histIdx) {
-      if (!bubbleEl || bubbleEl.querySelector('.edit-msg-btn')) return;
+      if (!bubbleEl) return;
+      bubbleEl.dataset.histIdx = String(histIdx);
+      bubbleEl.dataset.rawText = String(rawText || '');
+      if (bubbleEl.querySelector('.edit-msg-btn')) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'edit-msg-btn';
       btn.textContent = 'Edit';
       btn.addEventListener('click', () => {
-        if (activeAbort) {
+        if (!confirm('Edit pesan ini? Chat di bawahnya akan dihapus untuk dikirim ulang.')) return;
+        if (typeof activeAbort !== 'undefined' && activeAbort) {
           activeAbort.abort();
           activeAbort = null;
         }
-        promptInput.value = rawText;
+        sendBtn.disabled = false;
+        const idx = parseInt(bubbleEl.dataset.histIdx, 10);
+        promptInput.value = bubbleEl.dataset.rawText || '';
         promptInput.style.height = 'auto';
         promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + 'px';
         promptInput.focus();
-        // potong history & hapus bubble setelah pesan yang diedit
-        history = history.slice(0, histIdx);
+        if (!isNaN(idx) && idx >= 0) history = history.slice(0, idx);
         saveHistory();
+        if (typeof syncCurrentSession === 'function') syncCurrentSession();
         let next = bubbleEl.nextSibling;
         while (next) {
           const rm = next;
@@ -1234,6 +1287,119 @@
       });
     })();
 
+
+    // === MANAJEMEN SESI (MULTI-CHAT) ===
+    const SESSIONS_KEY = 'dms_agent_sessions';
+    const CUR_SESSION_KEY = 'dms_agent_current_session';
+
+    function readSessions() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function writeSessions(arr) {
+      try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(arr.slice(0, 25))); } catch (e) {}
+    }
+    function getCurrentSessionId() {
+      let id = localStorage.getItem(CUR_SESSION_KEY);
+      if (!id) { id = 's_' + Date.now(); localStorage.setItem(CUR_SESSION_KEY, id); }
+      return id;
+    }
+    function sessionTitleFrom(hist) {
+      const first = (hist || []).find(m => m && m.role === 'user');
+      if (!first) return 'Sesi Baru';
+      const txt = Array.isArray(first.content)
+        ? (first.content.find(x => x && x.type === 'text')?.text || 'Lampiran')
+        : String(first.content || '');
+      return txt.replace(/\s+/g, ' ').trim().slice(0, 32) || 'Sesi Baru';
+    }
+    function syncCurrentSession() {
+      const curId = getCurrentSessionId();
+      const sessions = readSessions();
+      const idx = sessions.findIndex(s => s && s.id === curId);
+      if (!history.length) {
+        if (idx >= 0) { sessions.splice(idx, 1); writeSessions(sessions); }
+        return;
+      }
+      const entry = { id: curId, title: sessionTitleFrom(history), updatedAt: Date.now(), history: history.slice(-40) };
+      if (idx >= 0) sessions[idx] = entry; else sessions.unshift(entry);
+      sessions.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      writeSessions(sessions);
+    }
+    function renderHistoryToUI() {
+      chatBox.innerHTML = '';
+      if (!history.length) { addBubble('assistant', 'Sesi baru siap. Mau bahas apa?'); return; }
+      history.forEach((m, idx) => {
+        if (m.role === 'assistant') {
+          const d = document.createElement('div');
+          d.className = 'msg assistant';
+          d.innerHTML = renderMarkdown(m.content);
+          chatBox.appendChild(d);
+        } else {
+          const raw = Array.isArray(m.content) ? (m.content.find(x => x && x.type === 'text')?.text || '') : m.content;
+          const b = addBubble('user', raw);
+          if (typeof attachEditButton === 'function') attachEditButton(b, raw, idx);
+        }
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    function renderSessionsUI() {
+      const listEl = document.getElementById('sessionList');
+      if (!listEl) return;
+      const sessions = readSessions();
+      const curId = getCurrentSessionId();
+      listEl.innerHTML = '';
+      if (!sessions.length) {
+        listEl.innerHTML = '<div style="font-size:11px;color:#64748b;padding:4px 2px;">Belum ada sesi tersimpan.</div>';
+        return;
+      }
+      sessions.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'session-item' + (s.id === curId ? ' active' : '');
+        const sp = document.createElement('span');
+        sp.textContent = s.title || 'Sesi Baru';
+        sp.addEventListener('click', () => {
+          syncCurrentSession();
+          localStorage.setItem(CUR_SESSION_KEY, s.id);
+          history = Array.isArray(s.history) ? s.history : [];
+          saveHistory();
+          renderHistoryToUI();
+          const sm = document.getElementById('settingMenu');
+          if (sm) sm.style.display = 'none';
+        });
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'session-del';
+        del.textContent = '×';
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          writeSessions(readSessions().filter(x => x.id !== s.id));
+          if (s.id === curId) {
+            history = [];
+            localStorage.setItem(CUR_SESSION_KEY, 's_' + Date.now());
+            saveHistory();
+            renderHistoryToUI();
+          }
+          renderSessionsUI();
+        });
+        row.appendChild(sp); row.appendChild(del); listEl.appendChild(row);
+      });
+    }
+    (function bindNewSession() {
+      const btn = document.getElementById('newSessionBtn');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (typeof activeAbort !== 'undefined' && activeAbort) { activeAbort.abort(); activeAbort = null; }
+        syncCurrentSession();
+        localStorage.setItem(CUR_SESSION_KEY, 's_' + Date.now());
+        history = [];
+        saveHistory();
+        renderHistoryToUI();
+        const sm = document.getElementById('settingMenu');
+        if (sm) sm.style.display = 'none';
+      });
+    })();
   </script>
 </body>
 </html>

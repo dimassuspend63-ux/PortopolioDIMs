@@ -1357,6 +1357,7 @@
                       started = true;
                       clearInterval(thinkTimer);
                       loading.className = 'msg assistant';
+                      loading.dataset.streaming = '1';
                     }
                     reply += delta;
                     loading.innerHTML = renderMarkdown(reply);
@@ -1375,7 +1376,9 @@
         if (!reply) throw new Error('Respons AI kosong');
         clearInterval(thinkTimer);
         loading.className = 'msg assistant';
+        delete loading.dataset.streaming;
         loading.innerHTML = renderMarkdown(reply);
+        if (typeof window.dmsAppendQuotaBar === 'function') window.dmsAppendQuotaBar(loading);
         if (label) {
           const tag = document.createElement('span');
           tag.className = 'provider-tag';
@@ -1941,6 +1944,7 @@
       };
 
       async function appendQuotaBar(bubble) {
+        if (bubble && bubble.dataset.streaming === '1') return;
         const cfg = getCfg();
         if (!bubble || isLocalCfg(cfg)) return;
         if (bubble.querySelector('.token-meta')) return;
@@ -1971,9 +1975,12 @@
         if (provider.id === 'openrouter' && apiKey) {
           meta.textContent = `${provider.label} • ${usedText} • Hari ini: ${todayTotal} tok • Cek kuota...`;
           try {
+            const qCtrl = new AbortController();
+            const qT = setTimeout(() => qCtrl.abort(), 5000);
             const r = await origFetchQuota('https://openrouter.ai/api/v1/auth/key', {
-              headers: { Authorization: `Bearer ${apiKey}` }
-            });
+              headers: { Authorization: `Bearer ${apiKey}` },
+              signal: qCtrl.signal
+            }).finally(() => clearTimeout(qT));
             if (r.ok) {
               const j = await r.json();
               const d = (j && j.data) || {};
@@ -2017,11 +2024,12 @@
       const box = document.getElementById('chatBox');
       if (box) {
         attachPreviewBtns(box);
+        window.dmsAppendQuotaBar = appendQuotaBar;
         const obs = new MutationObserver(() => {
           attachPreviewBtns(box);
           const msgs = box.querySelectorAll('.msg.assistant:not(.thinking)');
           const last = msgs[msgs.length - 1];
-          if (last && !last.dataset.quotaChecked && !box.querySelector('.msg.thinking')) {
+          if (last && last.dataset.streaming !== '1' && !last.dataset.quotaChecked && !box.querySelector('.msg.thinking')) {
             last.dataset.quotaChecked = '1';
             appendQuotaBar(last);
           }

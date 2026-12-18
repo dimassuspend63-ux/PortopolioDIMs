@@ -162,6 +162,15 @@
 
   function collectRuntime(bugs, seen) {
     var logs = readJson('dms_bug_radar', []);
+    if (Array.isArray(logs)) {
+      logs = logs.filter(function (item) {
+        var src = String((item && item.source) || '');
+        var msg = String((item && item.message) || '');
+        var isStaleImg = item && item.type === 'ASET 404' && msg.indexOf('<img>') !== -1 && (src === '' || /\/downloader(\.html)?$/i.test(src));
+        return !isStaleImg;
+      });
+      try { localStorage.setItem('dms_bug_radar', JSON.stringify(logs)); } catch (e) {}
+    }
     if (!Array.isArray(logs)) return;
     logs.forEach(function (item) {
       if (!item) return;

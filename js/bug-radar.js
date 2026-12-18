@@ -104,7 +104,8 @@
   window.addEventListener('error', (e) => {
     if (e.target && e.target !== window) {
       const el = e.target;
-      const url = el.src || el.href || '';
+      const raw = (el.getAttribute && (el.getAttribute('src') || el.getAttribute('href'))) || '';
+      const url = raw.trim();
       if (url && !url.includes('/_vercel/')) {
         recordBug('ASET 404', `Gagal memuat <${el.tagName.toLowerCase()}>`, url);
       }

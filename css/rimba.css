@@ -152,3 +152,12 @@ body.rimba.panel #btnLogout { color: #ffd7e2; }
   body.rimba.panel .tirai { display: none !important; }
   body.rimba.panel .menubar { display: none !important; }
 }
+
+/* === Mobile Performance Optimization === */
+@media (max-width: 768px) {
+  body.rimba.panel .menubar,
+  body.rimba.panel .tabs {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

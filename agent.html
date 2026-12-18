@@ -366,6 +366,64 @@
       position: relative;
       z-index: 2;
     }
+    /* === FITUR STOP, EDIT, FILE/FOTO/FOLDER === */
+    .msg.user { position: relative; }
+    .edit-msg-btn {
+      margin-top: 6px;
+      display: inline-block;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .edit-msg-btn:active { border-color: #00f5ff; color: #00f5ff; }
+    .stop-gen-btn {
+      margin-left: 8px;
+      background: rgba(248,113,113,0.18);
+      border: 1px solid rgba(248,113,113,0.45);
+      color: #fca5a5;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .attach-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 10px 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .attach-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .attach-btn:active { border-color: #00f5ff; color: #00f5ff; }
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0,245,255,0.12);
+      border: 1px solid rgba(0,245,255,0.3);
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+    .attach-chip button {
+      background: none; border: none; color: #fca5a5;
+      font-size: 13px; cursor: pointer; padding: 0 2px; line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -622,7 +680,7 @@
       try {
         const saved = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
         if (!Array.isArray(saved) || !saved.length) return;
-        history = saved.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string');
+        history = saved.filter(m => m && (m.role === 'user' || m.role === 'assistant') && (typeof m.content === 'string' || Array.isArray(m.content)));
         if (!history.length) return;
         chatBox.innerHTML = '';
         history.forEach(m => {
@@ -906,10 +964,121 @@
       setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
     });
 
-    chatForm.addEventListener('submit', async (e) => {
+    // === ATTACHMENT (FILE / FOTO / FOLDER) ===
+    const fileAttachInput = document.getElementById('fileAttachInput');
+    const folderAttachInput = document.getElementById('folderAttachInput');
+    const attachChips = document.getElementById('attachChips');
+    let pendingFiles = []; // { name, type: 'text'|'image', content }
+    let activeAbort = null;
+
+    const SKIP_DIRS = /(^|\/)(node_modules|\.git|dist|build|\.vercel|\.next)\//i;
+    const TEXT_EXT = /\.(html?|css|m?js|tsx?|jsx|json|md|txt|py|php|sql|xml|ya?ml|sh|cpp|c|h|java|kt|env\.example)$/i;
+
+    function renderAttachChips() {
+      if (!attachChips) return;
+      attachChips.innerHTML = '';
+      pendingFiles.forEach((f, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'attach-chip';
+        chip.textContent = (f.type === 'image' ? 'IMG: ' : '') + f.name + ' ';
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.textContent = '×';
+        x.addEventListener('click', () => {
+          pendingFiles.splice(idx, 1);
+          renderAttachChips();
+        });
+        chip.appendChild(x);
+        attachChips.appendChild(chip);
+      });
+    }
+
+    async function handlePickedFiles(fileList) {
+      const files = Array.from(fileList || []);
+      let added = 0;
+      for (const file of files) {
+        const rel = file.webkitRelativePath || file.name;
+        if (SKIP_DIRS.test(rel)) continue;
+        if (added >= 20) break; // batasi maks 20 file biar token nggak jebol
+
+        if (file.type && file.type.startsWith('image/')) {
+          if (file.size > 3 * 1024 * 1024) continue;
+          const dataUrl = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.readAsDataURL(file);
+          });
+          pendingFiles.push({ name: rel, type: 'image', content: dataUrl });
+          added++;
+        } else if (TEXT_EXT.test(rel) || (file.type && file.type.startsWith('text/'))) {
+          if (file.size > 120 * 1024) continue; // skip file teks >120KB
+          const text = await file.text();
+          pendingFiles.push({ name: rel, type: 'text', content: text });
+          added++;
+        }
+      }
+      renderAttachChips();
+    }
+
+    if (fileAttachInput) {
+      fileAttachInput.addEventListener('change', async () => {
+        await handlePickedFiles(fileAttachInput.files);
+        fileAttachInput.value = '';
+      });
+    }
+    if (folderAttachInput) {
+      folderAttachInput.addEventListener('change', async () => {
+        await handlePickedFiles(folderAttachInput.files);
+        folderAttachInput.value = '';
+      });
+    }
+
+    function attachEditButton(bubbleEl, rawText, histIdx) {
+      if (!bubbleEl || bubbleEl.querySelector('.edit-msg-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'edit-msg-btn';
+      btn.textContent = 'Edit';
+      btn.addEventListener('click', () => {
+        if (activeAbort) {
+          activeAbort.abort();
+          activeAbort = null;
+        }
+        promptInput.value = rawText;
+        promptInput.style.height = 'auto';
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + 'px';
+        promptInput.focus();
+        // potong history & hapus bubble setelah pesan yang diedit
+        history = history.slice(0, histIdx);
+        saveHistory();
+        let next = bubbleEl.nextSibling;
+        while (next) {
+          const rm = next;
+          next = next.nextSibling;
+          rm.remove();
+        }
+        bubbleEl.remove();
+      });
+      bubbleEl.appendChild(document.createElement('br'));
+      bubbleEl.appendChild(btn);
+    }
+
+    // Ganti isi fungsi addBubble user agar bisa dapat tombol Edit
+        chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const text = promptInput.value.trim();
-      if (!text) return;
+      const rawText = promptInput.value.trim();
+      if (!rawText && !pendingFiles.length) return;
+
+      let text = rawText;
+      const textFiles = pendingFiles.filter(f => f.type === 'text');
+      const imgFiles = pendingFiles.filter(f => f.type === 'image');
+      if (textFiles.length) {
+        const bundled = textFiles.map(f => `\n\n--- FILE: ${f.name} ---\n\`\`\`\n${f.content}\n\`\`\``).join('');
+        text = (rawText || 'Tolong baca dan analisa file/folder berikut:') + bundled;
+      }
+      const userDisplay = rawText + (pendingFiles.length ? `\n[Lampiran: ${pendingFiles.map(f => f.name).join(', ')}]` : '');
+      pendingFiles = [];
+      renderAttachChips();
 
       const cfg = readCfg();
       const useLocal = cfg.preset === 'local' || isLocalUrl(cfg.baseUrl);
@@ -919,8 +1088,13 @@
       sendBtn.disabled = true;
       providerStatus.textContent = 'Mengetik...';
 
-      addBubble('user', text);
-      history.push({ role: 'user', content: text });
+      const userHistIdx = history.length;
+      const userBubble = addBubble('user', userDisplay);
+      attachEditButton(userBubble, rawText, userHistIdx);
+      const msgContent = imgFiles.length
+        ? [{ type: 'text', text: text || 'Analisa gambar ini.' }, ...imgFiles.map(f => ({ type: 'image_url', image_url: { url: f.content } }))]
+        : text;
+      history.push({ role: 'user', content: msgContent });
       saveHistory();
       const loading = document.createElement('div');
       loading.className = 'msg assistant thinking';
@@ -945,6 +1119,7 @@
           if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
 
           const res = await fetch(endpoint, {
+            signal: activeAbort ? activeAbort.signal : undefined,
             method: 'POST',
             headers,
             body: JSON.stringify({
@@ -966,6 +1141,7 @@
           if (cfg.model) headers['x-model'] = cfg.model;
 
           const res = await fetch('/api/agent', {
+            signal: activeAbort ? activeAbort.signal : undefined,
             method: 'POST',
             headers,
             body: JSON.stringify({ messages: [{ role: 'system', content: buildSystemPrompt() }, ...history] })
@@ -993,7 +1169,7 @@
       } catch (err) {
         clearInterval(thinkTimer);
         loading.className = 'msg err';
-        loading.textContent = 'Error: ' + err.message;
+        loading.textContent = err.name === 'AbortError' ? 'Dibatalkan.' : ('Error: ' + err.message);
         providerStatus.textContent = 'Error';
         history.pop();
         saveHistory();

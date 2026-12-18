@@ -744,23 +744,72 @@
     }
 
     function renderMarkdown(text) {
-      const safe = escapeHtml(text);
+      if (!text) return '';
+      const safe = escapeHtml(text).replace(/\r\n?/g, '\n');
       const blocks = [];
-      const withPlaceholders = safe.replace(/```([\w-]*)[\r\n]+([\s\S]*?)```/g, (_, lang, code) => {
+
+      const fenceRe = /\x60\x60\x60([\w-]*)\n([\s\S]*?)\x60\x60\x60/g;
+      let withPH = safe.replace(fenceRe, (_, lang, code) => {
         const idx = blocks.length;
         blocks.push(`<div class="code-wrap"><button type="button" class="copy-code-btn">Copy</button><pre><code>${code.trim()}</code></pre></div>`);
         return `%%CODEBLOCK_${idx}%%`;
       });
 
-      let out = withPlaceholders
-        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      const inline = (s) => s
+        .replace(/\x60([^\x60\n]+)\x60/g, '<code>$1</code>')
         .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
         .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
-      blocks.forEach((b, i) => {
-        out = out.replace(`%%CODEBLOCK_${i}%%`, b);
+      const buildTable = (rows) => {
+        const cellsOf = (r) => {
+          let s = r.trim();
+          if (s.startsWith('|')) s = s.slice(1);
+          if (s.endsWith('|')) s = s.slice(0, -1);
+          return s.split('|').map(c => c.trim());
+        };
+        const head = cellsOf(rows[0]);
+        const specs = cellsOf(rows[1]);
+        const aligns = head.map((_, i) => {
+          const sp = specs[i] || '';
+          if (sp.startsWith(':') && sp.endsWith(':')) return 'center';
+          if (sp.endsWith(':')) return 'right';
+          return 'left';
+        });
+        let h = '<div class="md-table-wrap"><table><thead><tr>';
+        head.forEach((c, i) => { h += `<th style="text-align:${aligns[i]}">${inline(c)}</th>`; });
+        h += '</tr></thead><tbody>';
+        for (let r = 2; r < rows.length; r++) {
+          const cells = cellsOf(rows[r]);
+          h += '<tr>';
+          head.forEach((_, i) => { h += `<td style="text-align:${aligns[i]}">${inline(cells[i] || '')}</td>`; });
+          h += '</tr>';
+        }
+        return h + '</tbody></table></div>';
+      };
+
+      const lines = withPH.split('\n');
+      const out = [];
+      let i = 0;
+      while (i < lines.length) {
+        if (lines[i].trim().startsWith('|') && i + 1 < lines.length) {
+          const sep = lines[i + 1].trim();
+          if (sep.includes('-') && /^[|:\s-]+$/.test(sep)) {
+            let j = i + 2;
+            while (j < lines.length && lines[j].trim().startsWith('|')) j++;
+            out.push(buildTable(lines.slice(i, j)));
+            i = j;
+            continue;
+          }
+        }
+        out.push(inline(lines[i]));
+        i++;
+      }
+
+      let result = out.join('\n');
+      blocks.forEach((b, idx) => {
+        result = result.replace(`%%CODEBLOCK_${idx}%%`, b);
       });
-      return out;
+      return result;
     }
 
     function addBubble(role, text, meta) {

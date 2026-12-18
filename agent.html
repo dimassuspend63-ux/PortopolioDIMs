@@ -490,7 +490,69 @@
       padding: 2px 8px; font-size: 11px; cursor: pointer;
     }
     .regen-btn:active { border-color: #00f5ff; color: #00f5ff; }
+    /* === UPGRADE: PREVIEW, MIC, SEARCH SESI, TOKEN BAR UNIVERSAL === */
+    .preview-code-btn {
+      position: absolute; top: 6px; right: 62px;
+      background: rgba(0, 245, 255, 0.14);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      color: #67e8f9; border-radius: 6px;
+      padding: 2px 8px; font-size: 11px; cursor: pointer;
+    }
+    #previewModal {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(6, 9, 17, 0.92);
+      backdrop-filter: blur(12px);
+      flex-direction: column; padding: 12px;
+    }
+    #previewModal.open { display: flex; }
+    .preview-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px; color: #e2e8f0; font-size: 13px; font-weight: 600;
+    }
+    #previewFrame {
+      flex: 1; width: 100%; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px; background: #fff;
+    }
+    #micBtn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #e2e8f0; border-radius: 12px;
+      padding: 0 11px; font-size: 16px; cursor: pointer;
+      flex-shrink: 0;
+    }
+    #micBtn.listening {
+      border-color: #f87171; color: #fca5a5;
+      background: rgba(248,113,113,0.2);
+    }
+    #sessionSearchInput {
+      width: 100%; box-sizing: border-box;
+      margin: 4px 0 6px; padding: 6px 8px;
+      border-radius: 8px; font-size: 12px;
+      background: rgba(15,23,42,0.85); color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,0.22);
+    }
+    .token-meta {
+      margin-top: 8px; padding-top: 7px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px; color: #94a3b8;
+      line-height: 1.45;
+    }
+    .token-bar-bg {
+      width: 100%; height: 6px; margin-top: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px; overflow: hidden;
+    }
+    .token-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #00f5ff, #38bdf8);
+      transition: width 0.3s ease;
+    }
+    .token-bar-fill.low { background: linear-gradient(90deg, #f59e0b, #ef4444); }
   </style>
+  <link rel="manifest" href="/manifest-agent.json">
+  <meta name="theme-color" content="#060911">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
   <header>
@@ -516,6 +578,7 @@
       <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none;">
     </div>
     <div class="session-title">Riwayat Sesi</div>
+    <input id="sessionSearchInput" type="search" placeholder="Cari sesi...">
     <div id="sessionList"></div>
   </div>
   <section id="configPanel">
@@ -590,7 +653,8 @@
 <form class="composer" id="chatForm">
     <div class="composer-inner">
       <textarea id="promptInput" rows="1" placeholder="Tulis pesan..." required></textarea>
-      <button type="submit" id="sendBtn">Kirim</button>
+      <button type="button" id="micBtn" title="Dikte suara">🎤</button>
+    <button type="submit" id="sendBtn">Kirim</button>
     </div>
   </form>
 
@@ -1660,6 +1724,261 @@
         obs.observe(box, { childList: true, subtree: true });
       }
     })();
+
+    // === UPGRADE PAKET LENGKAP: PREVIEW, MIC, SEARCH SESI & KUOTA SEMUA PROVIDER ONLINE ===
+    (function setupMegaUpgrades() {
+      // 1. Live Preview HTML
+      const modal = document.getElementById('previewModal');
+      const frame = document.getElementById('previewFrame');
+      const closePrev = document.getElementById('closePreviewBtn');
+      if (closePrev && modal && frame) {
+        closePrev.addEventListener('click', () => {
+          modal.classList.remove('open');
+          frame.srcdoc = '';
+        });
+      }
+
+      function attachPreviewBtns(root) {
+        if (!root || !modal || !frame) return;
+        root.querySelectorAll('.code-wrap').forEach(wrap => {
+          if (wrap.querySelector('.preview-code-btn')) return;
+          const codeEl = wrap.querySelector('code');
+          if (!codeEl) return;
+          const txt = (codeEl.innerText || '').trim();
+          if (!/<!doctype html|<html|<body|<div|<style|<script|<button|<table|<h1/i.test(txt)) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preview-code-btn';
+          btn.textContent = 'Preview';
+          btn.addEventListener('click', () => {
+            frame.srcdoc = txt;
+            modal.classList.add('open');
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      // 2. Voice Input (Mic)
+      const micBtn = document.getElementById('micBtn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (micBtn) {
+        if (!SpeechRec) {
+          micBtn.style.display = 'none';
+        } else {
+          const rec = new SpeechRec();
+          rec.lang = 'id-ID';
+          rec.interimResults = false;
+          let listening = false;
+          rec.onresult = (e) => {
+            const spoken = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+            if (spoken) {
+              promptInput.value = (promptInput.value ? promptInput.value + ' ' : '') + spoken;
+              promptInput.style.height = 'auto';
+              promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + 'px';
+            }
+          };
+          rec.onend = () => { listening = false; micBtn.classList.remove('listening'); };
+          rec.onerror = () => { listening = false; micBtn.classList.remove('listening'); };
+          micBtn.addEventListener('click', () => {
+            if (listening) { rec.stop(); return; }
+            listening = true;
+            micBtn.classList.add('listening');
+            try { rec.start(); } catch (_) { listening = false; micBtn.classList.remove('listening'); }
+          });
+        }
+      }
+
+      // 3. Pencarian Riwayat Sesi
+      const searchEl = document.getElementById('sessionSearchInput');
+      if (searchEl) {
+        searchEl.addEventListener('input', () => {
+          const q = searchEl.value.trim().toLowerCase();
+          document.querySelectorAll('#sessionList .session-item').forEach(item => {
+            const txt = (item.textContent || '').toLowerCase();
+            item.style.display = (!q || txt.includes(q)) ? 'flex' : 'none';
+          });
+        });
+      }
+
+      // 4. Bar Token & Kuota Universal (semua AI online, otomatis nonaktif di AI Lokal)
+      const TOKEN_STATS_KEY = 'dms_agent_token_stats';
+
+      function getCfg() {
+        try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {}; }
+        catch (e) { return {}; }
+      }
+
+      function isLocalCfg(cfg) {
+        const u = String((cfg && cfg.baseUrl) || '').toLowerCase();
+        return u.includes('127.0.0.1') || u.includes('localhost') || u.includes('5566');
+      }
+
+      function detectProvider(cfg) {
+        const u = String((cfg && cfg.baseUrl) || '').toLowerCase();
+        if (u.includes('openrouter')) return { id: 'openrouter', label: 'OpenRouter' };
+        if (u.includes('groq')) return { id: 'groq', label: 'Groq' };
+        if (u.includes('openai')) return { id: 'openai', label: 'OpenAI' };
+        if (u.includes('googleapis') || u.includes('gemini')) return { id: 'gemini', label: 'Gemini' };
+        if (u.includes('deepseek')) return { id: 'deepseek', label: 'DeepSeek' };
+        if (u.includes('anthropic')) return { id: 'anthropic', label: 'Claude' };
+        if (u.includes('mistral')) return { id: 'mistral', label: 'Mistral' };
+        if (u.includes('together')) return { id: 'together', label: 'Together' };
+        try {
+          const host = new URL(cfg.baseUrl).hostname.replace(/^www\./, '');
+          return { id: host, label: host };
+        } catch (e) {
+          return { id: 'online', label: 'Online AI' };
+        }
+      }
+
+      function addDailyTokens(providerId, amount) {
+        const today = new Date().toISOString().slice(0, 10);
+        let stats = {};
+        try { stats = JSON.parse(localStorage.getItem(TOKEN_STATS_KEY) || '{}') || {}; } catch (e) {}
+        if (stats.date !== today) stats = { date: today, totals: {} };
+        stats.totals = stats.totals || {};
+        stats.totals[providerId] = (stats.totals[providerId] || 0) + amount;
+        try { localStorage.setItem(TOKEN_STATS_KEY, JSON.stringify(stats)); } catch (e) {}
+        return stats.totals[providerId];
+      }
+
+      let lastUsage = null;
+      let lastRateLimit = null;
+
+      const origFetchQuota = window.fetch.bind(window);
+      window.fetch = async function(input, init) {
+        const res = await origFetchQuota(input, init);
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.includes('/api/agent') || url.includes('/chat/completions')) {
+          // Baca header rate-limit jika tersedia (Groq, OpenAI, dll.)
+          const limTok = Number(res.headers.get('x-ratelimit-limit-tokens') || 0);
+          const remTok = res.headers.get('x-ratelimit-remaining-tokens') || '';
+          const limReq = Number(res.headers.get('x-ratelimit-limit-requests') || 0);
+          const remReq = res.headers.get('x-ratelimit-remaining-requests') || '';
+          if (limTok > 0 && remTok !== '') {
+            lastRateLimit = { type: 'token', limit: limTok, remaining: Number(remTok) };
+          } else if (limReq > 0 && remReq !== '') {
+            lastRateLimit = { type: 'req', limit: limReq, remaining: Number(remReq) };
+          } else {
+            lastRateLimit = null;
+          }
+
+          try {
+            const ct = res.headers.get('content-type') || '';
+            if (ct.includes('application/json')) {
+              const clone = res.clone();
+              const data = await clone.json();
+              if (data && data.usage) lastUsage = data.usage;
+              else if (data && data.meta && data.meta.usage) lastUsage = data.meta.usage;
+              else if (data && data.usageMetadata) {
+                lastUsage = {
+                  prompt_tokens: data.usageMetadata.promptTokenCount || 0,
+                  completion_tokens: data.usageMetadata.candidatesTokenCount || 0,
+                  total_tokens: data.usageMetadata.totalTokenCount || 0
+                };
+              }
+            }
+          } catch (_) {}
+        }
+        return res;
+      };
+
+      async function appendQuotaBar(bubble) {
+        const cfg = getCfg();
+        if (!bubble || isLocalCfg(cfg)) return;
+        if (bubble.querySelector('.token-meta')) return;
+
+        const provider = detectProvider(cfg);
+        const apiKey = String(cfg.apiKey || '').trim();
+        const usedObj = lastUsage;
+        const rate = lastRateLimit;
+        lastUsage = null;
+        lastRateLimit = null;
+
+        let usedTokens = 0;
+        let usedText = '';
+        if (usedObj && (usedObj.total_tokens || usedObj.completion_tokens)) {
+          usedTokens = usedObj.total_tokens || ((usedObj.prompt_tokens || 0) + (usedObj.completion_tokens || 0));
+          usedText = `Token: ${usedTokens}`;
+        } else {
+          usedTokens = Math.max(1, Math.round((bubble.innerText || '').length / 4));
+          usedText = `Est: ~${usedTokens} tok`;
+        }
+
+        const todayTotal = addDailyTokens(provider.id, usedTokens);
+        const meta = document.createElement('div');
+        meta.className = 'token-meta';
+        bubble.appendChild(meta);
+
+        // 1. OpenRouter: cek sisa kredit real-time
+        if (provider.id === 'openrouter' && apiKey) {
+          meta.textContent = `${provider.label} • ${usedText} • Hari ini: ${todayTotal} tok • Cek kuota...`;
+          try {
+            const r = await origFetchQuota('https://openrouter.ai/api/v1/auth/key', {
+              headers: { Authorization: `Bearer ${apiKey}` }
+            });
+            if (r.ok) {
+              const j = await r.json();
+              const d = (j && j.data) || {};
+              const used = Number(d.usage || 0);
+              const limit = (d.limit === null || d.limit === undefined) ? null : Number(d.limit);
+              const remaining = (d.limit_remaining === null || d.limit_remaining === undefined)
+                ? (limit !== null ? Math.max(0, limit - used) : null)
+                : Number(d.limit_remaining);
+
+              if (limit !== null && limit > 0) {
+                const pct = Math.max(0, Math.min(100, (remaining / limit) * 100));
+                meta.innerHTML =
+                  `<div>${provider.label} • ${usedText} • Sisa: <strong>$${remaining.toFixed(3)}</strong> / $${limit.toFixed(2)} (${pct.toFixed(0)}%)</div>` +
+                  `<div class="token-bar-bg"><div class="token-bar-fill${pct < 20 ? ' low' : ''}" style="width:${pct.toFixed(1)}%"></div></div>`;
+                return;
+              }
+              meta.innerHTML =
+                `<div>${provider.label} • ${usedText} • Terpakai: <strong>$${used.toFixed(4)}</strong> • Hari ini: ${todayTotal} tok</div>` +
+                `<div class="token-bar-bg"><div class="token-bar-fill" style="width:100%"></div></div>`;
+              return;
+            }
+          } catch (_) {}
+        }
+
+        // 2. Provider lain dengan header rate-limit (Groq, OpenAI, dll.)
+        if (rate && rate.limit > 0) {
+          const pct = Math.max(0, Math.min(100, (rate.remaining / rate.limit) * 100));
+          const unit = rate.type === 'token' ? 'tok' : 'req';
+          meta.innerHTML =
+            `<div>${provider.label} • ${usedText} • Sisa: <strong>${rate.remaining}</strong> / ${rate.limit} ${unit} (${pct.toFixed(0)}%) • Hari ini: ${todayTotal} tok</div>` +
+            `<div class="token-bar-bg"><div class="token-bar-fill${pct < 20 ? ' low' : ''}" style="width:${pct.toFixed(1)}%"></div></div>`;
+          return;
+        }
+
+        // 3. Fallback universal (Gemini, DeepSeek, Claude, dll. yang tidak kirim header kuota ke browser)
+        meta.innerHTML =
+          `<div>${provider.label} • ${usedText} • Total hari ini: <strong>${todayTotal} tok</strong></div>` +
+          `<div class="token-bar-bg"><div class="token-bar-fill" style="width:100%"></div></div>`;
+      }
+
+      const box = document.getElementById('chatBox');
+      if (box) {
+        attachPreviewBtns(box);
+        const obs = new MutationObserver(() => {
+          attachPreviewBtns(box);
+          const msgs = box.querySelectorAll('.msg.assistant:not(.thinking)');
+          const last = msgs[msgs.length - 1];
+          if (last && !last.dataset.quotaChecked && !box.querySelector('.msg.thinking')) {
+            last.dataset.quotaChecked = '1';
+            appendQuotaBar(last);
+          }
+        });
+        obs.observe(box, { childList: true, subtree: true });
+      }
+    })();
   </script>
+  <div id="previewModal">
+    <div class="preview-head">
+      <span>Live Preview HTML</span>
+      <button type="button" id="closePreviewBtn" class="btn-sm">Tutup</button>
+    </div>
+    <iframe id="previewFrame" sandbox="allow-scripts allow-forms"></iframe>
+  </div>
 </body>
 </html>

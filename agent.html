@@ -1065,51 +1065,64 @@
         modelInfo.textContent = statusText;
 
   function renderModelOptions(models, filter = 'all') {
-    const sel =
-      document.getElementById('modelList') ||
-      document.getElementById('modelSelect') ||
-      document.querySelector('select[name="model"]');
     const input =
       document.getElementById('modelInput') ||
       document.getElementById('model') ||
-      document.querySelector('input[placeholder*="model" i]');
+      document.querySelector('input[placeholder*="model" i]') ||
+      [...document.querySelectorAll('input')].find(i => /openrouter|llama|qwen|gemini|deepseek/i.test(i.value));
+
+    const filterSel =
+      document.getElementById('modelFilter') ||
+      [...document.querySelectorAll('select')].find(s => /tampilkan|semua|free/i.test(s.textContent));
+
+    let sel = document.getElementById('modelPickerSelect');
+    if (!sel) {
+      sel = document.createElement('select');
+      sel.id = 'modelPickerSelect';
+      sel.style.cssText = 'width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(34,211,238,0.45);font-size:13px;';
+      if (filterSel && filterSel.parentNode) {
+        filterSel.insertAdjacentElement('afterend', sel);
+      } else if (input && input.parentNode) {
+        input.insertAdjacentElement('afterend', sel);
+      }
+    }
+
+    const activeFilter = (filterSel && /free/i.test(filterSel.value)) ? 'free'
+      : (filterSel && /paid|premium/i.test(filterSel.value)) ? 'paid'
+      : filter;
+
     const list = Array.isArray(models) ? models : [];
     const filtered = list.filter((m) => {
-      if (filter === 'free') return (typeof classifyModel === 'function' ? classifyModel(m) : 'free') === 'free';
-      if (filter === 'paid') return (typeof classifyModel === 'function' ? classifyModel(m) : 'paid') === 'paid';
+      const cls = typeof classifyModel === 'function' ? classifyModel(m) : 'free';
+      if (activeFilter === 'free') return cls === 'free';
+      if (activeFilter === 'paid') return cls === 'paid';
       return true;
     });
 
-    if (sel) {
-      sel.innerHTML = '';
-      filtered.forEach((m) => {
-        const id = typeof m === 'string' ? m : (m.id || m.name || '');
-        if (!id) return;
-        const opt = document.createElement('option');
-        opt.value = id;
-        opt.textContent = id;
-        sel.appendChild(opt);
-      });
-      sel.onchange = () => {
-        if (input && sel.value) input.value = sel.value;
-      };
-    } else if (input) {
-      let dl = document.getElementById('modelDatalist');
-      if (!dl) {
-        dl = document.createElement('datalist');
-        dl.id = 'modelDatalist';
-        document.body.appendChild(dl);
-        input.setAttribute('list', 'modelDatalist');
+    sel.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = `-- Pilih Model (${filtered.length} tersedia) --`;
+    sel.appendChild(placeholder);
+
+    filtered.forEach((m) => {
+      const id = typeof m === 'string' ? m : (m.id || m.name || '');
+      if (!id) return;
+      const cls = typeof classifyModel === 'function' ? classifyModel(m) : 'free';
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = `${cls === 'free' ? '[FREE] ' : '[PAID] '}${id}`;
+      sel.appendChild(opt);
+    });
+
+    sel.style.display = filtered.length ? 'block' : 'none';
+    sel.onchange = () => {
+      if (input && sel.value) {
+        input.value = sel.value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      dl.innerHTML = '';
-      filtered.forEach((m) => {
-        const id = typeof m === 'string' ? m : (m.id || m.name || '');
-        if (!id) return;
-        const opt = document.createElement('option');
-        opt.value = id;
-        dl.appendChild(opt);
-      });
-    }
+    };
     return filtered;
   }
 

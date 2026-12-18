@@ -234,6 +234,15 @@
       .status { display: none; }
       .btn-sm { padding: 5px 8px; font-size: 11px; }
     }
+    .code-wrap { position: relative; margin: 8px 0; }
+    .code-wrap pre { margin: 0; padding-top: 32px; }
+    .copy-code-btn {
+      position: absolute; top: 6px; right: 6px;
+      background: rgba(255,255,255,0.12); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 6px;
+      padding: 3px 8px; font-size: 11px; cursor: pointer;
+    }
+    .copy-code-btn:active { background: rgba(56,189,248,0.3); }
   </style>
 </head>
 <body>
@@ -330,7 +339,35 @@
     const inModel = document.getElementById('inModel');
     const inApiKey = document.getElementById('inApiKey');
 
+    const HIST_KEY = 'dms_agent_history';
     let history = [];
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(HIST_KEY, JSON.stringify(history.slice(-40)));
+      } catch (e) {}
+    }
+
+    function loadHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+        if (!Array.isArray(saved) || !saved.length) return;
+        history = saved.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string');
+        if (!history.length) return;
+        chatBox.innerHTML = '';
+        history.forEach(m => {
+          if (m.role === 'assistant') {
+            const d = document.createElement('div');
+            d.className = 'msg assistant';
+            d.innerHTML = renderMarkdown(m.content);
+            chatBox.appendChild(d);
+          } else {
+            addBubble('user', m.content);
+          }
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+      } catch (e) {}
+    }
 
     function readCfg() {
       try {
@@ -391,6 +428,7 @@
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       configPanel.style.display = 'none';
       loadCfgToUI();
+    });
 
     fetchModelsBtn.addEventListener('click', async () => {
       const base = (inBaseUrl.value || '').trim().replace(/\/+$/, '');
@@ -450,7 +488,6 @@
     });
 
     loadCfgToUI();
-    });
 
 
     function escapeHtml(str) {
@@ -465,7 +502,7 @@
       const blocks = [];
       const withPlaceholders = safe.replace(/```([\w-]*)[\r\n]+([\s\S]*?)```/g, (_, lang, code) => {
         const idx = blocks.length;
-        blocks.push(`<pre><code>${code.trim()}</code></pre>`);
+        blocks.push(`<div class="code-wrap"><button type="button" class="copy-code-btn">Copy</button><pre><code>${code.trim()}</code></pre></div>`);
         return `%%CODEBLOCK_${idx}%%`;
       });
 
@@ -506,8 +543,23 @@
 
     clearBtn.addEventListener('click', () => {
       history = [];
+      localStorage.removeItem(HIST_KEY);
       chatBox.innerHTML = '';
       addBubble('assistant', 'Chat direset. Mau lanjut bahas apa?');
+    });
+
+    chatBox.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.copy-code-btn');
+      if (!btn) return;
+      const codeEl = btn.parentElement.querySelector('code');
+      if (!codeEl) return;
+      try {
+        await navigator.clipboard.writeText(codeEl.textContent);
+        btn.textContent = 'Disalin!';
+      } catch (err) {
+        btn.textContent = 'Gagal';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
     });
 
     chatForm.addEventListener('submit', async (e) => {
@@ -525,6 +577,7 @@
 
       addBubble('user', text);
       history.push({ role: 'user', content: text });
+      saveHistory();
       const loading = addBubble('assistant', '...');
 
       try {
@@ -579,12 +632,14 @@
         }
 
         history.push({ role: 'assistant', content: reply });
+        saveHistory();
         providerStatus.textContent = useLocal ? 'Lokal' : (cfg.model || 'Online');
       } catch (err) {
         loading.className = 'msg err';
         loading.textContent = 'Error: ' + err.message;
         providerStatus.textContent = 'Error';
         history.pop();
+        saveHistory();
       } finally {
         sendBtn.disabled = false;
         chatBox.scrollTop = chatBox.scrollHeight;
@@ -592,6 +647,7 @@
     });
 
     loadCfgToUI();
+    loadHistory();
   </script>
 </body>
 </html>

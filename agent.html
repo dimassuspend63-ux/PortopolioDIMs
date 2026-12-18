@@ -340,6 +340,32 @@
       0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
       40% { opacity: 1; transform: scale(1.1); }
     }
+    /* === FIX SCROLL & KEYBOARD HP DI CONFIG PANEL === */
+    #configPanel {
+      position: fixed !important;
+      top: 62px !important;
+      bottom: 12px !important;
+      left: 12px !important;
+      right: 12px !important;
+      max-width: 560px;
+      height: auto !important;
+      max-height: calc(100dvh - 76px) !important;
+      margin: 0 auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding-bottom: 24px !important;
+      z-index: 120 !important;
+      scroll-padding-bottom: 90px;
+    }
+
+    #configPanel button#saveCfgBtn,
+    #configPanel button#closeCfgBtn {
+      position: relative;
+      z-index: 2;
+    }
   </style>
 </head>
 <body>
@@ -957,6 +983,37 @@
     loadCfgToUI();
     loadHistory();
     initSkills();
+
+    // Auto-adjust tinggi #configPanel saat keyboard HP muncul & scroll input ke area terlihat
+    (function setupMobileConfigViewport() {
+      const panel = document.getElementById('configPanel');
+      if (!panel) return;
+
+      function syncPanelHeight() {
+        if (!window.visualViewport) return;
+        const vv = window.visualViewport;
+        const topOffset = 62;
+        const avail = Math.max(220, Math.floor(vv.height - topOffset - 10));
+        panel.style.maxHeight = avail + 'px';
+        panel.style.bottom = 'auto';
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncPanelHeight);
+        window.visualViewport.addEventListener('scroll', syncPanelHeight);
+        syncPanelHeight();
+      }
+
+      panel.addEventListener('focusin', (e) => {
+        const el = e.target;
+        if (!el || !/INPUT|TEXTAREA|SELECT/i.test(el.tagName)) return;
+        setTimeout(() => {
+          syncPanelHeight();
+          el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }, 260);
+      });
+    })();
+
   </script>
 </body>
 </html>

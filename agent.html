@@ -424,6 +424,16 @@
       background: none; border: none; color: #fca5a5;
       font-size: 13px; cursor: pointer; padding: 0 2px; line-height: 1;
     }
+    #attachBar {
+      display: flex !important;
+      flex-shrink: 0;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 12px 4px;
+      background: rgba(8, 12, 22, 0.72);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 20;
+    }
   </style>
 </head>
 <body>
@@ -498,7 +508,14 @@
     <div class="msg assistant">Halo! Ketuk <b>⚙️ Config</b> untuk pasang API key AI apa aja, atau pilih preset <b>AI Lokal Termux</b> biar gratis tanpa API key.</div>
   </main>
 
-  <form class="composer" id="chatForm">
+    <div id="attachBar" class="attach-bar">
+    <label for="fileAttachInput" class="attach-btn">+ File / Foto</label>
+    <input id="fileAttachInput" type="file" multiple accept="image/*,.html,.htm,.css,.js,.mjs,.ts,.tsx,.jsx,.json,.md,.txt,.py,.php,.sql,.xml,.yml,.yaml,.sh,.cpp,.c,.h,.java,.kt" style="display:none;">
+    <label for="folderAttachInput" class="attach-btn">+ Folder</label>
+    <input id="folderAttachInput" type="file" webkitdirectory directory multiple style="display:none;">
+    <div id="attachChips" style="display:inline-flex;gap:4px;flex-wrap:wrap;"></div>
+  </div>
+<form class="composer" id="chatForm">
     <div class="composer-inner">
       <textarea id="promptInput" rows="1" placeholder="Tulis pesan..." required></textarea>
       <button type="submit" id="sendBtn">Kirim</button>
@@ -683,14 +700,18 @@
         history = saved.filter(m => m && (m.role === 'user' || m.role === 'assistant') && (typeof m.content === 'string' || Array.isArray(m.content)));
         if (!history.length) return;
         chatBox.innerHTML = '';
-        history.forEach(m => {
+        history.forEach((m, idx) => {
           if (m.role === 'assistant') {
             const d = document.createElement('div');
             d.className = 'msg assistant';
             d.innerHTML = renderMarkdown(m.content);
             chatBox.appendChild(d);
           } else {
-            addBubble('user', m.content);
+            const raw = Array.isArray(m.content)
+              ? (m.content.find(x => x && x.type === 'text')?.text || '')
+              : m.content;
+            const b = addBubble('user', raw);
+            if (typeof attachEditButton === 'function') attachEditButton(b, raw, idx);
           }
         });
         chatBox.scrollTop = chatBox.scrollHeight;

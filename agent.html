@@ -232,7 +232,17 @@
       </div>
       <div>
         <label for="inModel">Nama Model</label>
-        <input id="inModel" type="text" placeholder="contoh: gemini-2.5-flash, llama-3.3-70b-versatile, local-model">
+        <input id="inModel" type="text" placeholder="contoh: openrouter/free, gemini-2.5-flash, local-model">
+        <div class="config-row" style="margin-top:6px;">
+          <button type="button" id="fetchModelsBtn" class="btn-sm" style="border-color:rgba(0,245,255,.35);color:#00f5ff;">🔍 Cek Model Otomatis</button>
+          <select id="modelFilter" style="width:auto;padding:6px 10px;font-size:12px;">
+            <option value="free">Tampilkan: FREE saja</option>
+            <option value="paid">Tampilkan: PREMIUM saja</option>
+            <option value="all">Tampilkan: Semua</option>
+          </select>
+        </div>
+        <select id="modelSelect" style="display:none;margin-top:6px;"></select>
+        <div id="modelInfo" class="config-note"></div>
       </div>
       <div>
         <label for="inApiKey">API Key (kosongkan kalau pakai AI Lokal)</label>
@@ -265,7 +275,7 @@
       local: { baseUrl: 'http://127.0.0.1:8080/v1', model: 'local-model', apiKey: '' },
       gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
       groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
-      openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+      openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'openrouter/free' },
       deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
       openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' }
     };
@@ -330,7 +340,111 @@
       };
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       configPanel.style.display = 'none';
-      loadCfgToUI();
+  
+    const fetchModelsBtn = document.getElementById('fetchModelsBtn');
+    const modelFilter = document.getElementById('modelFilter');
+    const modelSelect = document.getElementById('modelSelect');
+    const modelInfo = document.getElementById('modelInfo');
+    let cachedModels = [];
+
+    function classifyModel(m) {
+      const id = String(m.id || '');
+      const p = m.pricing;
+      if (id === 'openrouter/free' || id.endsWith(':free')) return 'free';
+      if (p && (Number(p.prompt) === 0 && Number(p.completion) === 0)) return 'free';
+      if (p && (Number(p.prompt) > 0 || Number(p.completion) > 0)) return 'paid';
+      return 'unknown';
+    }
+
+    function renderModelOptions() {
+      const filter = modelFilter.value;
+      const items = cachedModels.filter((m) => {
+        if (filter === 'all') return true;
+        if (filter === 'free') return m.tier === 'free';
+        if (filter === 'paid') return m.tier === 'paid';
+        return true;
+      });
+
+      modelSelect.innerHTML = '';
+      if (items.length === 0) {
+        modelSelect.style.display = 'none';
+        return;
+      }
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = `-- Pilih model (${items.length} tersedia) --`;
+      modelSelect.appendChild(placeholder);
+
+      items.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        const badge = m.tier === 'free' ? '[FREE] ' : (m.tier === 'paid' ? '[PREMIUM] ' : '');
+        opt.textContent = badge + m.id;
+        modelSelect.appendChild(opt);
+      });
+      modelSelect.style.display = 'block';
+    }
+
+    modelFilter.addEventListener('change', renderModelOptions);
+    modelSelect.addEventListener('change', () => {
+      if (modelSelect.value) {
+        inModel.value = modelSelect.value;
+        modelInfo.textContent = 'Model dipilih: ' + modelSelect.value;
+      }
+    });
+
+    fetchModelsBtn.addEventListener('click', async () => {
+      const base = (inBaseUrl.value || '').trim().replace(/\/+$/, '');
+      if (!base) {
+        modelInfo.textContent = 'Isi Base URL atau pilih preset dulu.';
+        return;
+      }
+      const endpoint = base.endsWith('/chat/completions')
+        ? base.replace(/\/chat\/completions$/, '/models')
+        : `${base}/models`;
+
+      modelInfo.textContent = 'Mengecek daftar model live...';
+      fetchModelsBtn.disabled = true;
+
+      try {
+        const headers = {};
+        if (inApiKey.value.trim()) headers.Authorization = `Bearer ${inApiKey.value.trim()}`;
+        const res = await fetch(endpoint, { headers });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
+
+        const list = Array.isArray(json.data) ? json.data : [];
+        cachedModels = list.map((m) => ({ ...m, tier: classifyModel(m) }));
+        cachedModels.sort((a, b) => {
+          if (a.id === 'openrouter/free') return -1;
+          if (b.id === 'openrouter/free') return 1;
+          if (a.tier !== b.tier) return a.tier === 'free' ? -1 : 1;
+          return String(a.id).localeCompare(String(b.id));
+        });
+
+        const freeCount = cachedModels.filter((m) => m.tier === 'free').length;
+        const paidCount = cachedModels.filter((m) => m.tier === 'paid').length;
+        const current = inModel.value.trim();
+        const found = cachedModels.find((m) => m.id === current);
+
+        let statusText = `Ditemukan: ${freeCount} FREE, ${paidCount} PREMIUM.`;
+        if (current) {
+          if (!found) statusText += ` Model "${current}" sudah tidak ada di daftar!`;
+          else if (found.tier === 'paid') statusText += ` Model "${current}" saat ini PREMIUM.`;
+          else if (found.tier === 'free') statusText += ` Model "${current}" aktif FREE.`;
+        }
+        modelInfo.textContent = statusText;
+        renderModelOptions();
+      } catch (err) {
+        modelInfo.textContent = 'Gagal cek model: ' + err.message;
+        modelSelect.style.display = 'none';
+      } finally {
+        fetchModelsBtn.disabled = false;
+      }
+    });
+
+    loadCfgToUI();
     });
 
     function addBubble(role, text, meta) {

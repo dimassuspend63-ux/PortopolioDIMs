@@ -7,7 +7,7 @@
 
   function readPassword() {
     try {
-      return sessionStorage.getItem(OWNER_KEY) || '';
+      return sessionStorage.getItem(OWNER_KEY) || sessionStorage.getItem('adm') || '';
     } catch (e) {
       return '';
     }
@@ -61,7 +61,7 @@
     try {
       sessionStorage.removeItem(OWNER_KEY);
     } catch (e) {}
-    location.replace('/index.html');
+    location.replace('/pemilik');
   }
 
   function accept() {

@@ -391,7 +391,6 @@
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       configPanel.style.display = 'none';
       loadCfgToUI();
-    });
 
     fetchModelsBtn.addEventListener('click', async () => {
       const base = (inBaseUrl.value || '').trim().replace(/\/+$/, '');

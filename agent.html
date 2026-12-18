@@ -262,7 +262,7 @@
       </div>
       <div>
         <label for="inBaseUrl">Base URL</label>
-        <input id="inBaseUrl" type="url" placeholder="https://api.openai.com/v1 atau http://127.0.0.1:8080/v1">
+        <input id="inBaseUrl" type="url" placeholder="https://api.openai.com/v1 atau http://127.0.0.1:5566/v1">
       </div>
       <div>
         <label for="inModel">Nama Model</label>
@@ -306,7 +306,7 @@
   <script>
     const CFG_KEY = 'dms_agent_config';
     const PRESETS = {
-      local: { baseUrl: 'http://127.0.0.1:8080/v1', model: 'local-model', apiKey: '' },
+      local: { baseUrl: 'http://127.0.0.1:5566/v1', model: 'studio-local', apiKey: '' },
       gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
       groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
       openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'openrouter/free' },
@@ -568,7 +568,7 @@
         let label = '';
 
         if (useLocal) {
-          const base = (cfg.baseUrl || 'http://127.0.0.1:8080/v1').replace(/\/+$/, '');
+          const base = (cfg.baseUrl || 'http://127.0.0.1:5566/v1').replace(/\/+$/, '');
           const endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
           const headers = { 'Content-Type': 'application/json' };
           if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;

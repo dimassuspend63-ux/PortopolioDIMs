@@ -1307,11 +1307,52 @@
             signal: activeAbort ? activeAbort.signal : undefined,
             method: 'POST',
             headers,
-            body: JSON.stringify({ messages: [{ role: 'system', content: buildSystemPrompt() }, ...history] })
+            body: JSON.stringify({
+              stream: true,
+              messages: [{ role: 'system', content: buildSystemPrompt() }, ...history]
+            })
           });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-          reply = data.reply || '';
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${res.status}`);
+          }
+          const ct = res.headers.get('content-type') || '';
+          if (ct.includes('text/event-stream') && res.body) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buf = '';
+            let started = false;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buf += decoder.decode(value, { stream: true });
+              const lines = buf.split('\n');
+              buf = lines.pop() || '';
+              for (const line of lines) {
+                const t = line.trim();
+                if (!t.startsWith('data:')) continue;
+                const payload = t.slice(5).trim();
+                if (!payload || payload === '[DONE]') continue;
+                try {
+                  const j = JSON.parse(payload);
+                  const delta = j?.choices?.[0]?.delta?.content;
+                  if (delta) {
+                    if (!started) {
+                      started = true;
+                      clearInterval(thinkTimer);
+                      loading.className = 'msg assistant';
+                    }
+                    reply += delta;
+                    loading.innerHTML = renderMarkdown(reply);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                  }
+                } catch (_) {}
+              }
+            }
+          } else {
+            const data = await res.json().catch(() => ({}));
+            reply = data.reply || '';
+          }
           label = data.provider ? `via ${data.provider}` : '';
         }
 

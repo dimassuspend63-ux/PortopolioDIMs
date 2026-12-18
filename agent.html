@@ -1025,6 +1025,17 @@
         if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
 
         const list = Array.isArray(json.data) ? json.data : [];
+
+  function classifyModel(m) {
+    const id = String(m.id || m.name || '').toLowerCase();
+    const p = m.pricing || {};
+    const isFree =
+      id.endsWith(':free') ||
+      id.includes('/free') ||
+      (String(p.prompt) === '0' && String(p.completion) === '0');
+    return isFree ? 'free' : 'paid';
+  }
+
         cachedModels = list.map((m) => ({ ...m, tier: classifyModel(m) }));
         cachedModels.sort((a, b) => {
           if (a.id === 'openrouter/free') return -1;

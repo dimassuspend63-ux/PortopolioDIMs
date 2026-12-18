@@ -473,6 +473,23 @@
     .session-item.active { border-color: rgba(0, 245, 255, 0.5); color: #00f5ff; }
     .session-item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .session-del { background: none; border: none; color: #f87171; font-size: 15px; line-height: 1; cursor: pointer; padding: 0 3px; }
+    /* === FITUR TAMBAHAN: BACKUP, SWITCH CEPAT & REGENERATE === */
+    .setting-sub-actions { display: flex; gap: 6px; margin-bottom: 8px; }
+    .setting-mini-btn {
+      flex: 1; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1; font-size: 11px; cursor: pointer; text-align: center;
+    }
+    .setting-mini-btn:active { border-color: #00f5ff; color: #00f5ff; }
+    .regen-btn {
+      margin-top: 6px; margin-right: 6px; display: inline-block;
+      background: rgba(0, 245, 255, 0.08);
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      color: #7dd3fc; border-radius: 6px;
+      padding: 2px 8px; font-size: 11px; cursor: pointer;
+    }
+    .regen-btn:active { border-color: #00f5ff; color: #00f5ff; }
   </style>
 </head>
 <body>
@@ -489,6 +506,14 @@
     <div class="setting-actions">
       <button type="button" id="openConfigFromMenu" class="setting-act-btn primary">Config</button>
       <button type="button" id="newSessionBtn" class="setting-act-btn">+ Sesi Baru</button>
+    </div>
+        <div class="setting-sub-actions">
+      <button type="button" id="quickModeBtn" class="setting-mini-btn">Mode: OpenRouter</button>
+    </div>
+    <div class="setting-sub-actions">
+      <button type="button" id="exportBackupBtn" class="setting-mini-btn">Export .json</button>
+      <label for="importBackupInput" class="setting-mini-btn" style="margin:0;">Import .json</label>
+      <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none;">
     </div>
     <div class="session-title">Riwayat Sesi</div>
     <div id="sessionList"></div>
@@ -1399,6 +1424,187 @@
         const sm = document.getElementById('settingMenu');
         if (sm) sm.style.display = 'none';
       });
+    })();
+
+    // === FIX SETTING MENU + SWITCH CEPAT + BACKUP + REGENERATE ===
+    (function setupAllUpgrades() {
+      const oldCfgBtn = document.getElementById('cfgBtn');
+      const menuEl = document.getElementById('settingMenu');
+      const panelEl = document.getElementById('configPanel');
+      const openCfgBtn = document.getElementById('openConfigFromMenu');
+      const quickModeBtn = document.getElementById('quickModeBtn');
+      const exportBtn = document.getElementById('exportBackupBtn');
+      const importInput = document.getElementById('importBackupInput');
+
+      // Hapus semua event klik lama pada cfgBtn dengan cloneNode
+      if (oldCfgBtn && menuEl && panelEl) {
+        const freshCfgBtn = oldCfgBtn.cloneNode(true);
+        oldCfgBtn.parentNode.replaceChild(freshCfgBtn, oldCfgBtn);
+
+        freshCfgBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (panelEl.style.display === 'block') {
+            panelEl.style.display = 'none';
+            return;
+          }
+          const show = menuEl.style.display !== 'block';
+          menuEl.style.display = show ? 'block' : 'none';
+          if (show) {
+            updateQuickModeLabel();
+            if (typeof renderSessionsUI === 'function') renderSessionsUI();
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (menuEl.style.display === 'block' && !menuEl.contains(e.target) && e.target !== freshCfgBtn) {
+            menuEl.style.display = 'none';
+          }
+        });
+      }
+
+      if (openCfgBtn && menuEl && panelEl) {
+        openCfgBtn.onclick = () => {
+          menuEl.style.display = 'none';
+          panelEl.style.display = 'block';
+        };
+      }
+
+      function readCfgObj() {
+        try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {}; }
+        catch (e) { return {}; }
+      }
+
+      function isLocalMode(cfg) {
+        const u = String((cfg && cfg.baseUrl) || '').toLowerCase();
+        return u.includes('127.0.0.1') || u.includes('localhost') || u.includes('5566');
+      }
+
+      function updateQuickModeLabel() {
+        if (!quickModeBtn) return;
+        const cfg = readCfgObj();
+        quickModeBtn.textContent = isLocalMode(cfg) ? 'Mode: AI Lokal (tap ganti)' : 'Mode: OpenRouter (tap ganti)';
+      }
+
+      if (quickModeBtn) {
+        updateQuickModeLabel();
+        quickModeBtn.addEventListener('click', () => {
+          const cfg = readCfgObj();
+          if (isLocalMode(cfg)) {
+            cfg.baseUrl = 'https://openrouter.ai/api/v1';
+            cfg.model = cfg.lastOnlineModel || 'openrouter/free';
+            if (cfg.lastOnlineKey) cfg.apiKey = cfg.lastOnlineKey;
+          } else {
+            cfg.lastOnlineModel = cfg.model || 'openrouter/free';
+            if (cfg.apiKey) cfg.lastOnlineKey = cfg.apiKey;
+            cfg.baseUrl = 'http://127.0.0.1:5566/v1';
+            cfg.model = 'local-model';
+          }
+          localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+          if (typeof inBaseUrl !== 'undefined' && inBaseUrl) inBaseUrl.value = cfg.baseUrl;
+          if (typeof inModel !== 'undefined' && inModel) inModel.value = cfg.model;
+          if (typeof inApiKey !== 'undefined' && inApiKey && cfg.apiKey !== undefined) inApiKey.value = cfg.apiKey;
+          updateQuickModeLabel();
+        });
+      }
+
+      // Export Backup (.json)
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const data = {
+            exportedAt: new Date().toISOString(),
+            sessions: JSON.parse(localStorage.getItem('dms_agent_sessions') || '[]'),
+            history: JSON.parse(localStorage.getItem(HIST_KEY) || '[]'),
+            sysPrompt: localStorage.getItem('dms_agent_sys_prompt') || '',
+            customSkills: JSON.parse(localStorage.getItem('dms_agent_custom_skills') || '[]'),
+            activeSkills: JSON.parse(localStorage.getItem('dms_agent_active_skills') || '{}')
+          };
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'dmsdev-agent-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        });
+      }
+
+      // Import Backup (.json)
+      if (importInput) {
+        importInput.addEventListener('change', async () => {
+          const f = importInput.files && importInput.files[0];
+          if (!f) return;
+          try {
+            const d = JSON.parse(await f.text());
+            if (Array.isArray(d.sessions)) localStorage.setItem('dms_agent_sessions', JSON.stringify(d.sessions));
+            if (Array.isArray(d.history)) {
+              history = d.history;
+              localStorage.setItem(HIST_KEY, JSON.stringify(history));
+            }
+            if (typeof d.sysPrompt === 'string') localStorage.setItem('dms_agent_sys_prompt', d.sysPrompt);
+            if (Array.isArray(d.customSkills)) localStorage.setItem('dms_agent_custom_skills', JSON.stringify(d.customSkills));
+            if (d.activeSkills && typeof d.activeSkills === 'object') localStorage.setItem('dms_agent_active_skills', JSON.stringify(d.activeSkills));
+            if (typeof initSkills === 'function') initSkills();
+            if (typeof renderHistoryToUI === 'function') renderHistoryToUI();
+            if (typeof renderSessionsUI === 'function') renderSessionsUI();
+            alert('Backup berhasil dipulihkan.');
+          } catch (e) {
+            alert('File backup tidak valid: ' + e.message);
+          }
+          importInput.value = '';
+        });
+      }
+
+      // Auto-timeout fetch 45 detik (bungkus window.fetch untuk request AI)
+      const origFetch = window.fetch.bind(window);
+      window.fetch = function(input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const isAI = url.includes('/api/agent') || url.includes('/chat/completions');
+        if (!isAI) return origFetch(input, init);
+        const controller = new AbortController();
+        const extSignal = init && init.signal;
+        if (extSignal) {
+          if (extSignal.aborted) controller.abort();
+          else extSignal.addEventListener('abort', () => controller.abort(), { once: true });
+        }
+        const t = setTimeout(() => controller.abort(), 45000);
+        return origFetch(input, Object.assign({}, init || {}, { signal: controller.signal }))
+          .finally(() => clearTimeout(t));
+      };
+
+      // Tambah tombol Regenerate di balasan AI terakhir
+      window.attachRegenToLast = function() {
+        document.querySelectorAll('.regen-btn').forEach(el => el.remove());
+        const msgs = chatBox.querySelectorAll('.msg.assistant:not(.thinking)');
+        const last = msgs[msgs.length - 1];
+        if (!last || history.length < 2) return;
+        const lastUserIdx = history.map(m => m.role).lastIndexOf('user');
+        if (lastUserIdx < 0) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'regen-btn';
+        btn.textContent = '↻ Regenerate';
+        btn.addEventListener('click', () => {
+          const lastUser = history[lastUserIdx];
+          const raw = Array.isArray(lastUser.content)
+            ? (lastUser.content.find(x => x && x.type === 'text')?.text || '')
+            : String(lastUser.content || '');
+          history = history.slice(0, lastUserIdx);
+          saveHistory();
+          if (typeof renderHistoryToUI === 'function') renderHistoryToUI();
+          promptInput.value = raw;
+          chatForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        });
+        last.appendChild(document.createElement('br'));
+        last.appendChild(btn);
+      };
+
+      // Pantau perubahan chatBox untuk menampilkan tombol Regenerate otomatis
+      const obs = new MutationObserver(() => {
+        if (!chatBox.querySelector('.msg.thinking')) {
+          setTimeout(() => { if (typeof window.attachRegenToLast === 'function') window.attachRegenToLast(); }, 80);
+        }
+      });
+      obs.observe(chatBox, { childList: true });
     })();
   </script>
 </body>

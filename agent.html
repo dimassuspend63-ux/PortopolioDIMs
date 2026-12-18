@@ -31,7 +31,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 16px;
       background: #0a0d16;
       border-bottom: 1px solid var(--border);
@@ -41,7 +41,7 @@
       align-items: center;
       gap: 8px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: var(--cyan);
       text-decoration: none;
     }
@@ -51,10 +51,14 @@
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
     .btn-sm {
@@ -65,6 +69,47 @@
       color: var(--text);
       font-size: 12px;
       cursor: pointer;
+    }
+    #configPanel {
+      display: none;
+      background: #0a0d16;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .config-inner {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 8px;
+    }
+    .config-inner label {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .config-inner input,
+    .config-inner select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .config-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin: 2px 0 4px;
+    }
+    .config-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
     #chatBox {
       flex: 1;
@@ -106,7 +151,7 @@
       margin-top: 6px;
       font-size: 10px;
       color: var(--muted);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
     }
     .composer {
       position: sticky;
@@ -162,21 +207,49 @@
     <a class="brand" href="/">← DMSdev Agent</a>
     <div class="header-actions">
       <span id="providerStatus" class="status">Siap</span>
-      <button type="button" id="keyBtn" class="btn-sm">🔑 Key</button>
+      <button type="button" id="cfgBtn" class="btn-sm">⚙️ Config</button>
       <button type="button" id="clearBtn" class="btn-sm">Reset</button>
     </div>
   </header>
 
-    <div id="keyPanel" style="display:none;background:#0a0d16;border-bottom:1px solid rgba(255,255,255,.1);padding:12px 16px;">
-    <div style="width:min(820px,100%);margin:0 auto;display:grid;gap:8px;">
-      <input id="inGemini" type="password" placeholder="Gemini API Key (opsional)" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0e111c;color:#f2f6ff;font-size:13px;">
-      <input id="inGroq" type="password" placeholder="Groq API Key (opsional)" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0e111c;color:#f2f6ff;font-size:13px;">
-      <input id="inOR" type="password" placeholder="OpenRouter API Key (opsional)" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0e111c;color:#f2f6ff;font-size:13px;">
-      <button type="button" id="saveKeysBtn" class="btn-sm" style="justify-self:start;border-color:rgba(0,245,255,.4);color:#00f5ff;">Simpan di Browser</button>
+  <section id="configPanel">
+    <div class="config-inner">
+      <div>
+        <label for="inPreset">Pilih Mode / Preset Cepat</label>
+        <select id="inPreset">
+          <option value="custom">Custom (Universal API Key apa aja)</option>
+          <option value="local">AI Lokal Termux (Gratis, tanpa API Key)</option>
+          <option value="gemini">Google Gemini (OpenAI-compat)</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI</option>
+        </select>
+      </div>
+      <div>
+        <label for="inBaseUrl">Base URL</label>
+        <input id="inBaseUrl" type="url" placeholder="https://api.openai.com/v1 atau http://127.0.0.1:8080/v1">
+      </div>
+      <div>
+        <label for="inModel">Nama Model</label>
+        <input id="inModel" type="text" placeholder="contoh: gemini-2.5-flash, llama-3.3-70b-versatile, local-model">
+      </div>
+      <div>
+        <label for="inApiKey">API Key (kosongkan kalau pakai AI Lokal)</label>
+        <input id="inApiKey" type="password" placeholder="sk-... / AIza... / gsk_...">
+      </div>
+      <p class="config-note">
+        Data hanya disimpan di browser HP kamu (localStorage), tidak pernah dikirim ke GitHub. Mode <b>AI Lokal</b> langsung menghubungi URL di atas dari browser tanpa lewat Vercel.
+      </p>
+      <div class="config-row">
+        <button type="button" id="saveCfgBtn" class="btn-sm" style="border-color:rgba(0,245,255,.45);color:#00f5ff;">Simpan</button>
+        <button type="button" id="closeCfgBtn" class="btn-sm">Tutup</button>
+      </div>
     </div>
-  </div>
+  </section>
+
   <main id="chatBox">
-    <div class="msg assistant">Halo! Mau tanya soal koding, web portofolio, atau debug apa hari ini?</div>
+    <div class="msg assistant">Halo! Ketuk <b>⚙️ Config</b> untuk pasang API key AI apa aja, atau pilih preset <b>AI Lokal Termux</b> biar gratis tanpa API key.</div>
   </main>
 
   <form class="composer" id="chatForm">
@@ -187,6 +260,16 @@
   </form>
 
   <script>
+    const CFG_KEY = 'dms_agent_config';
+    const PRESETS = {
+      local: { baseUrl: 'http://127.0.0.1:8080/v1', model: 'local-model', apiKey: '' },
+      gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+      groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+      openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+      deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+      openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' }
+    };
+
     const chatBox = document.getElementById('chatBox');
     const chatForm = document.getElementById('chatForm');
     const promptInput = document.getElementById('promptInput');
@@ -194,7 +277,61 @@
     const clearBtn = document.getElementById('clearBtn');
     const providerStatus = document.getElementById('providerStatus');
 
+    const cfgBtn = document.getElementById('cfgBtn');
+    const configPanel = document.getElementById('configPanel');
+    const saveCfgBtn = document.getElementById('saveCfgBtn');
+    const closeCfgBtn = document.getElementById('closeCfgBtn');
+    const inPreset = document.getElementById('inPreset');
+    const inBaseUrl = document.getElementById('inBaseUrl');
+    const inModel = document.getElementById('inModel');
+    const inApiKey = document.getElementById('inApiKey');
+
     let history = [];
+
+    function readCfg() {
+      try {
+        return JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function loadCfgToUI() {
+      const cfg = readCfg();
+      inPreset.value = cfg.preset || 'custom';
+      inBaseUrl.value = cfg.baseUrl || '';
+      inModel.value = cfg.model || '';
+      inApiKey.value = cfg.apiKey || '';
+      providerStatus.textContent = cfg.preset === 'local'
+        ? 'Lokal'
+        : (cfg.model ? cfg.model : 'Siap');
+    }
+
+    inPreset.addEventListener('change', () => {
+      const p = PRESETS[inPreset.value];
+      if (!p) return;
+      inBaseUrl.value = p.baseUrl;
+      inModel.value = p.model;
+      if (inPreset.value === 'local') inApiKey.value = '';
+    });
+
+    cfgBtn.addEventListener('click', () => {
+      configPanel.style.display = configPanel.style.display === 'block' ? 'none' : 'block';
+    });
+    closeCfgBtn.addEventListener('click', () => {
+      configPanel.style.display = 'none';
+    });
+    saveCfgBtn.addEventListener('click', () => {
+      const cfg = {
+        preset: inPreset.value,
+        baseUrl: inBaseUrl.value.trim(),
+        model: inModel.value.trim(),
+        apiKey: inApiKey.value.trim()
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      configPanel.style.display = 'none';
+      loadCfgToUI();
+    });
 
     function addBubble(role, text, meta) {
       const div = document.createElement('div');
@@ -211,6 +348,10 @@
       return div;
     }
 
+    function isLocalUrl(url) {
+      return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|192\.168\.|10\.)/i.test(url || '');
+    }
+
     promptInput.addEventListener('input', () => {
       promptInput.style.height = 'auto';
       promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + 'px';
@@ -220,13 +361,15 @@
       history = [];
       chatBox.innerHTML = '';
       addBubble('assistant', 'Chat direset. Mau lanjut bahas apa?');
-      providerStatus.textContent = 'Siap';
     });
 
     chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = promptInput.value.trim();
       if (!text) return;
+
+      const cfg = readCfg();
+      const useLocal = cfg.preset === 'local' || isLocalUrl(cfg.baseUrl);
 
       promptInput.value = '';
       promptInput.style.height = 'auto';
@@ -235,31 +378,59 @@
 
       addBubble('user', text);
       history.push({ role: 'user', content: text });
-
       const loading = addBubble('assistant', '...');
 
       try {
-        const keys = JSON.parse(localStorage.getItem('dms_agent_keys') || '{}');
-        const headers = { 'Content-Type': 'application/json' };
-        if (keys.gemini) headers['x-gemini-key'] = keys.gemini;
-        if (keys.groq) headers['x-groq-key'] = keys.groq;
-        if (keys.or) headers['x-openrouter-key'] = keys.or;
-        const res = await fetch('/api/agent', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ messages: history })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal menghubungi server');
+        let reply = '';
+        let label = '';
 
-        loading.textContent = data.reply;
+        if (useLocal) {
+          const base = (cfg.baseUrl || 'http://127.0.0.1:8080/v1').replace(/\/+$/, '');
+          const endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
+          const headers = { 'Content-Type': 'application/json' };
+          if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model: cfg.model || 'local-model',
+              messages: [
+                { role: 'system', content: 'Kamu adalah AI Assistant pribadi DMSdev milik Dimas. Jawab singkat dan jelas.' },
+                ...history.slice(-12)
+              ]
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data?.error?.message || `AI Lokal HTTP ${res.status}`);
+          reply = data?.choices?.[0]?.message?.content || '';
+          label = 'via AI Lokal';
+        } else {
+          const headers = { 'Content-Type': 'application/json' };
+          if (cfg.apiKey) headers['x-api-key'] = cfg.apiKey;
+          if (cfg.baseUrl) headers['x-base-url'] = cfg.baseUrl;
+          if (cfg.model) headers['x-model'] = cfg.model;
+
+          const res = await fetch('/api/agent', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ messages: history })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          reply = data.reply || '';
+          label = data.provider ? `via ${data.provider}` : '';
+        }
+
+        if (!reply) throw new Error('Respons AI kosong');
+        loading.textContent = reply;
         const tag = document.createElement('span');
         tag.className = 'provider-tag';
-        tag.textContent = data.provider ? `via ${data.provider}` : '';
+        tag.textContent = label;
         loading.appendChild(tag);
 
-        history.push({ role: 'assistant', content: data.reply });
-        providerStatus.textContent = data.provider || 'Online';
+        history.push({ role: 'assistant', content: reply });
+        providerStatus.textContent = useLocal ? 'Lokal' : (cfg.model || 'Online');
       } catch (err) {
         loading.className = 'msg err';
         loading.textContent = 'Error: ' + err.message;
@@ -271,32 +442,7 @@
       }
     });
 
-    const keyBtn = document.getElementById('keyBtn');
-    const keyPanel = document.getElementById('keyPanel');
-    const saveKeysBtn = document.getElementById('saveKeysBtn');
-    const inGemini = document.getElementById('inGemini');
-    const inGroq = document.getElementById('inGroq');
-    const inOR = document.getElementById('inOR');
-
-    try {
-      const saved = JSON.parse(localStorage.getItem('dms_agent_keys') || '{}');
-      inGemini.value = saved.gemini || '';
-      inGroq.value = saved.groq || '';
-      inOR.value = saved.or || '';
-    } catch (e) {}
-
-    keyBtn.addEventListener('click', () => {
-      keyPanel.style.display = keyPanel.style.display === 'none' ? 'block' : 'none';
-    });
-    saveKeysBtn.addEventListener('click', () => {
-      localStorage.setItem('dms_agent_keys', JSON.stringify({
-        gemini: inGemini.value.trim(),
-        groq: inGroq.value.trim(),
-        or: inOR.value.trim()
-      }));
-      keyPanel.style.display = 'none';
-      providerStatus.textContent = 'Key tersimpan';
-    });
+    loadCfgToUI();
   </script>
 </body>
 </html>

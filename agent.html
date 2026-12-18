@@ -564,6 +564,56 @@
       align-self: flex-end;
       flex-shrink: 0;
     }
+    /* === FIX LAYOUT COMPOSER 2 BARIS (ANTI NUMPUK) === */
+    #chatForm {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 6px !important;
+      padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+      background: rgba(8, 12, 22, 0.88) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    #attachBar {
+      display: flex !important;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border-top: none !important;
+      position: static !important;
+    }
+    .composer-inner {
+      display: flex !important;
+      align-items: flex-end !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    #promptInput {
+      flex: 1 !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+    }
+    #micBtn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 40px !important;
+      height: 40px !important;
+      padding: 0 !important;
+      flex-shrink: 0 !important;
+      margin: 0 !important;
+    }
+    #sendBtn {
+      flex-shrink: 0 !important;
+      height: 40px !important;
+      margin: 0 !important;
+    }
   </style>
   <link rel="manifest" href="/manifest-agent.json">
   <meta name="theme-color" content="#060911">
@@ -657,7 +707,9 @@
 
   <main id="chatBox">
     <div class="msg assistant">Halo! Ketuk <b>⚙️ Config</b> untuk pasang API key AI apa aja, atau pilih preset <b>AI Lokal Termux</b> biar gratis tanpa API key.</div>
-  </main>
+  </main><form class="composer" id="chatForm">
+    
+
 
     <div id="attachBar" class="attach-bar">
     <label for="fileAttachInput" class="attach-btn">+ File / Foto</label>
@@ -666,8 +718,7 @@
     <input id="folderAttachInput" type="file" webkitdirectory directory multiple style="display:none;">
     <div id="attachChips" style="display:inline-flex;gap:4px;flex-wrap:wrap;"></div>
   </div>
-<form class="composer" id="chatForm">
-    <div class="composer-inner">
+<div class="composer-inner">
       <textarea id="promptInput" rows="1" placeholder="Tulis pesan..." required></textarea>
       <button type="button" id="micBtn" title="Dikte suara">🎤</button>
     <button type="submit" id="sendBtn">Kirim</button>

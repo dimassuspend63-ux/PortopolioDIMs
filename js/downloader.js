@@ -156,7 +156,7 @@
     }
 
     function renderResult(data) {
-      thumb.src = data.thumbnail || '';
+      if (data.thumbnail) { thumb.src = data.thumbnail; thumb.style.display = 'block'; } else { thumb.removeAttribute('src'); thumb.style.display = 'none'; }
       thumb.alt = data.title || 'Video thumbnail';
       videoTitle.textContent = data.title || '';
       durationEl.textContent = data.duration ? formatDuration(data.duration) : '';
@@ -209,11 +209,15 @@
         }
       }
 
+      var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var fetchTimer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
       fetch('/api/download', {
         method: 'POST',
         headers: headers,
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        signal: controller ? controller.signal : undefined
       }).then(function (res) {
+        if (fetchTimer) clearTimeout(fetchTimer);
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (!res.ok) {
             var msg = data.message || 'Gagal (' + res.status + ')';
@@ -228,7 +232,12 @@
           showError(data.message || 'Tidak ada format unduhan yang tersedia.');
         }
       }).catch(function (err) {
-        showError(err.message || 'Terjadi kesalahan, coba lagi.');
+        if (fetchTimer) clearTimeout(fetchTimer);
+        if (err && err.name === 'AbortError') {
+          showError('Permintaan melebihi batas waktu (timeout). Coba lagi.');
+        } else {
+          showError((err && err.message) || 'Terjadi kesalahan, coba lagi.');
+        }
       }).then(function () {
         setChecking(false);
       });
@@ -292,4 +301,34 @@
       }
     }
   }
+})();
+
+(function () {
+  var soonMsg = 'Downloader YouTube sedang Coming Soon (belum ada server gratis yang stabil). Gunakan TikTok.';
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button, [role="tab"], a') : null;
+    if (!btn) return;
+    var label = ((btn.dataset && btn.dataset.platform) || btn.id || btn.textContent || '').toLowerCase();
+    if (label.indexOf('youtube') !== -1 || label.indexOf('yt') !== -1) {
+      var box = btn.closest ? btn.closest('#viewDownloader, #downloader, .downloader-wrap, .card, section, form, body') : document.body;
+      if (box && (box.id === 'viewDownloader' || box.id === 'downloader' || /downloader/i.test(box.className || ''))) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (btn.tagName === 'BUTTON') {
+          btn.disabled = true;
+          btn.setAttribute('aria-disabled', 'true');
+          if (btn.textContent.indexOf('Coming Soon') === -1) {
+            btn.textContent = btn.textContent.trim() + ' (Coming Soon)';
+          }
+        }
+        var errEl = box.querySelector('.dl-error, .error-msg, [role="alert"]');
+        if (errEl) {
+          errEl.textContent = soonMsg;
+          errEl.style.display = 'block';
+        } else {
+          alert(soonMsg);
+        }
+      }
+    }
+  }, true);
 })();

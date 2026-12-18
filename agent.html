@@ -162,10 +162,19 @@
     <a class="brand" href="/">← DMSdev Agent</a>
     <div class="header-actions">
       <span id="providerStatus" class="status">Siap</span>
+      <button type="button" id="keyBtn" class="btn-sm">🔑 Key</button>
       <button type="button" id="clearBtn" class="btn-sm">Reset</button>
     </div>
   </header>
 
+    <div id="keyPanel" style="display:none;background:#0a0d16;border-bottom:1px solid rgba(255,255,255,.1);padding:12px 16px;">
+    <div style="width:min(820px,100%);margin:0 auto;display:grid;gap:8px;">
+      <input id="inGemini" type="password" placeholder="Gemini API Key (opsional)" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0e111c;color:#f2f6ff;font-size:13px;">
+      <input id="inGroq" type="password" placeholder="Groq API Key (opsional)" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0e111c;color:#f2f6ff;font-size:13px;">
+      <input id="inOR" type="password" placeholder="OpenRouter API Key (opsional)" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0e111c;color:#f2f6ff;font-size:13px;">
+      <button type="button" id="saveKeysBtn" class="btn-sm" style="justify-self:start;border-color:rgba(0,245,255,.4);color:#00f5ff;">Simpan di Browser</button>
+    </div>
+  </div>
   <main id="chatBox">
     <div class="msg assistant">Halo! Mau tanya soal koding, web portofolio, atau debug apa hari ini?</div>
   </main>
@@ -230,9 +239,14 @@
       const loading = addBubble('assistant', '...');
 
       try {
+        const keys = JSON.parse(localStorage.getItem('dms_agent_keys') || '{}');
+        const headers = { 'Content-Type': 'application/json' };
+        if (keys.gemini) headers['x-gemini-key'] = keys.gemini;
+        if (keys.groq) headers['x-groq-key'] = keys.groq;
+        if (keys.or) headers['x-openrouter-key'] = keys.or;
         const res = await fetch('/api/agent', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ messages: history })
         });
         const data = await res.json();
@@ -255,6 +269,33 @@
         sendBtn.disabled = false;
         chatBox.scrollTop = chatBox.scrollHeight;
       }
+    });
+
+    const keyBtn = document.getElementById('keyBtn');
+    const keyPanel = document.getElementById('keyPanel');
+    const saveKeysBtn = document.getElementById('saveKeysBtn');
+    const inGemini = document.getElementById('inGemini');
+    const inGroq = document.getElementById('inGroq');
+    const inOR = document.getElementById('inOR');
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('dms_agent_keys') || '{}');
+      inGemini.value = saved.gemini || '';
+      inGroq.value = saved.groq || '';
+      inOR.value = saved.or || '';
+    } catch (e) {}
+
+    keyBtn.addEventListener('click', () => {
+      keyPanel.style.display = keyPanel.style.display === 'none' ? 'block' : 'none';
+    });
+    saveKeysBtn.addEventListener('click', () => {
+      localStorage.setItem('dms_agent_keys', JSON.stringify({
+        gemini: inGemini.value.trim(),
+        groq: inGroq.value.trim(),
+        or: inOR.value.trim()
+      }));
+      keyPanel.style.display = 'none';
+      providerStatus.textContent = 'Key tersimpan';
     });
   </script>
 </body>

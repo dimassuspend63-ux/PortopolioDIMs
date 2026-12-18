@@ -17,9 +17,12 @@ export default async function handler(req, res) {
   }));
 
   const errors = [];
+  const geminiKey = req.headers['x-gemini-key'] || geminiKey || '';
+  const groqKey = req.headers['x-groq-key'] || groqKey || '';
+  const openrouterKey = req.headers['x-openrouter-key'] || openrouterKey || '';
 
   // 1. Gemini AI Studio
-  if (process.env.GEMINI_API_KEY) {
+  if (geminiKey) {
     try {
       const contents = safeMessages.map((m) => ({
         role: m.role === 'assistant' ? 'model' : 'user',
@@ -27,7 +30,7 @@ export default async function handler(req, res) {
       }));
 
       const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -51,13 +54,13 @@ export default async function handler(req, res) {
   }
 
   // 2. Groq (Failover)
-  if (process.env.GROQ_API_KEY) {
+  if (groqKey) {
     try {
       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.GROQ_API_KEY}`
+          Authorization: `Bearer ${groqKey}`
         },
         body: JSON.stringify({
           model: 'llama-3.3-70b-versatile',
@@ -78,13 +81,13 @@ export default async function handler(req, res) {
   }
 
   // 3. OpenRouter (Failover)
-  if (process.env.OPENROUTER_API_KEY) {
+  if (openrouterKey) {
     try {
       const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`
+          Authorization: `Bearer ${openrouterKey}`
         },
         body: JSON.stringify({
           model: 'meta-llama/llama-3.3-70b-instruct:free',

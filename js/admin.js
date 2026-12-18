@@ -1003,6 +1003,7 @@
   };
 
   if ($('btnCekBug')) $('btnCekBug').addEventListener('click', function () { location.href = '/cekbug'; });
+  if ($('btnAgent')) $('btnAgent').addEventListener('click', function () { location.href = '/agent'; });
 
   if (OWNER_PAGE) {
     document.title = 'Pemilik — DMSdev';

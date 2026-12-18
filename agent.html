@@ -200,6 +200,40 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+
+    .brand { white-space: nowrap; flex-shrink: 0; }
+    .header-actions { flex-shrink: 0; }
+    .btn-sm { white-space: nowrap; }
+    .msg p { margin: 0 0 8px; }
+    .msg p:last-child { margin-bottom: 0; }
+    .msg code {
+      background: rgba(0, 245, 255, 0.12);
+      color: var(--cyan);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88em;
+    }
+    .msg pre {
+      margin: 8px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #07090f;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .msg pre code {
+      background: none;
+      color: #dbeafe;
+      padding: 0;
+    }
+    @media (max-width: 480px) {
+      header { padding: 10px 12px; gap: 6px; }
+      .brand { font-size: 0.9rem; }
+      .status { display: none; }
+      .btn-sm { padding: 5px 8px; font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -447,6 +481,34 @@
     loadCfgToUI();
     });
 
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderMarkdown(text) {
+      const safe = escapeHtml(text);
+      const blocks = [];
+      const withPlaceholders = safe.replace(/```([\w-]*)[\r\n]+([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push(`<pre><code>${code.trim()}</code></pre>`);
+        return `%%CODEBLOCK_${idx}%%`;
+      });
+
+      let out = withPlaceholders
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+      blocks.forEach((b, i) => {
+        out = out.replace(`%%CODEBLOCK_${i}%%`, b);
+      });
+      return out;
+    }
+
     function addBubble(role, text, meta) {
       const div = document.createElement('div');
       div.className = 'msg ' + role;
@@ -537,11 +599,13 @@
         }
 
         if (!reply) throw new Error('Respons AI kosong');
-        loading.textContent = reply;
-        const tag = document.createElement('span');
-        tag.className = 'provider-tag';
-        tag.textContent = label;
-        loading.appendChild(tag);
+        loading.innerHTML = renderMarkdown(reply);
+        if (label) {
+          const tag = document.createElement('span');
+          tag.className = 'provider-tag';
+          tag.textContent = label;
+          loading.appendChild(tag);
+        }
 
         history.push({ role: 'assistant', content: reply });
         providerStatus.textContent = useLocal ? 'Lokal' : (cfg.model || 'Online');

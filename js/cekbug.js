@@ -383,6 +383,28 @@
         if (link) location.href = link.getAttribute('data-href');
       });
     }
+
+    var clearBtn = $('btnClearLogs');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        try {
+          localStorage.removeItem('dms_bug_radar');
+          localStorage.removeItem(LAST_REPORT);
+        } catch (e) {}
+        if ($('bugCount')) $('bugCount').textContent = '0';
+        if ($('statBugs')) $('statBugs').textContent = '0';
+        var list = $('bugList');
+        if (list) {
+          list.innerHTML = '<div class="cekbug-safe">Log bug berhasil dihapus. Tekan Jalankan Cek untuk memindai ulang.</div>';
+        }
+        var msg = $('runMsg');
+        if (msg) {
+          msg.className = 'cekbug-msg ok';
+          msg.textContent = 'Log bug & laporan lama berhasil dihapus.';
+        }
+      });
+    }
+
     var logout = $('btnLogout');
     if (logout) {
       logout.addEventListener('click', function () {

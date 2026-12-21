@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Kumpulan proyek web dan game DMSdev: CyberX, Dark Knight, sistem database, dan Rimba Angker.">
+  <meta name="description" content="Kumpulan proyek web dan game DMSdev: Code → Video v4.2, CyberX, Dark Knight, sistem database, dan Rimba Angker.">
   <link rel="canonical" href="https://portofoliodms.vercel.app/proyek">
   <meta property="og:url" content="https://portofoliodms.vercel.app/proyek">
   <meta property="og:title" content="Proyek — DMSdev">
-  <meta property="og:description" content="Kumpulan proyek web dan game DMSdev: CyberX, Dark Knight, sistem database, dan Rimba Angker.">
+  <meta property="og:description" content="Kumpulan proyek web dan game DMSdev: Code → Video v4.2, CyberX, Dark Knight, sistem database, dan Rimba Angker.">
   <meta name="twitter:title" content="Proyek — DMSdev">
-  <meta name="twitter:description" content="Kumpulan proyek web dan game DMSdev: CyberX, Dark Knight, sistem database, dan Rimba Angker.">
+  <meta name="twitter:description" content="Kumpulan proyek web dan game DMSdev: Code → Video v4.2, CyberX, Dark Knight, sistem database, dan Rimba Angker.">
   <meta name="theme-color" content="#050508">
   <title>Proyek — DMSdev</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@
     <a href="game.html" class="nav-item" data-section="game">Rimba Angker</a>
     <a href="downloader.html" class="nav-item" data-section="downloader">Downloader</a>
     <a href="/agent" class="nav-item" data-section="downloader">AI Agent</a>
-        <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
+    <a href="kontak.html" class="nav-item" data-section="kontak">Kontak</a>
   </nav>
 
   <div class="floating-controls">
@@ -65,10 +65,9 @@
         <h1 data-teks="proyek-6">Proyek Pilihan</h1>
       </div>
 
-      
       <div class="search-box-wrap">
         <span class="search-icon">🔍</span>
-        <input type="search" id="projectSearch" class="project-search-input" placeholder="Cari proyek (misal: Rimba Angker, Web, Database...)" aria-label="Cari proyek">
+        <input type="search" id="projectSearch" class="project-search-input" placeholder="Cari proyek (misal: Code Video, Rimba Angker, Web...)" aria-label="Cari proyek">
       </div>
 
       <div class="filter-bar">
@@ -79,6 +78,24 @@
 
       <div class="project-grid">
         <!--proyek:mulai-->
+        <article class="glass-card project-card tilt-card" data-project-id="code-video" data-category="web">
+          <div class="card-body">
+            <span class="card-cat">WEB APP • VIDEO ENGINE • 2026</span>
+            <h3>Code → Video v4.2 · DMsDev Studio</h3>
+            <p>Aplikasi web lokal (PWA) untuk Termux (Android) yang merender animasi 3D Studio (Three.js) dan 2D Canvas (JavaScript) langsung menjadi MP4 via Node.js + FFmpeg, tanpa dependency npm eksternal.</p>
+            <ul style="margin: 10px 0 12px 18px; padding: 0; font-size: 0.84rem; opacity: 0.88; line-height: 1.55;">
+              <li>Demo 3D <em>Balap Kota Malam</em> dengan mobil sport prosedural &amp; WebGL auto-recovery</li>
+              <li>Checkpoint &amp; resume frame render agar aman saat pindah aplikasi</li>
+              <li>Navbar Liquid Glass interaktif, 3 tema warna (Cyan/Violet, Emerald, Crimson), &amp; auto-installer Termux (<code>install.sh</code>)</li>
+            </ul>
+            <p style="font-size: 0.8rem; opacity: 0.75; margin-bottom: 14px;">JavaScript • Three.js • HTML5 Canvas • Node.js • FFmpeg • PWA</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <a href="https://github.com/dimassuspend63-ux/code-video-studio" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 8px 14px; font-size: 0.82rem;">GitHub Repo</a>
+              <a href="https://github.com/dimassuspend63-ux/code-video-studio/releases/tag/v4.2" target="_blank" rel="noopener noreferrer" class="btn-glass" style="padding: 8px 14px; font-size: 0.82rem;">Release v4.2</a>
+            </div>
+          </div>
+        </article>
+
         <article class="glass-card project-card tilt-card" data-project-id="rimba" data-category="game">
           <img src="assets/foto/icon.rimba.jpg" alt="Rimba Angker" width="1024" height="1024" loading="lazy" decoding="async" class="lightbox-trigger">
           <div class="card-body">
@@ -141,18 +158,18 @@
         <!--proyek:selesai-->
       </div>
     </section>
-  
-      <div id="noProjectMsg" class="glass-card no-results-box" style="display: none;">
-        <p style="margin: 0; font-size: 0.95rem;">Proyek tidak ditemukan. Coba kata kunci lain atau pilih kategori <strong data-teks="proyek-35">Semua</strong>.</p>
-      </div>
+
+    <div id="noProjectMsg" class="glass-card no-results-box" style="display: none;">
+      <p style="margin: 0; font-size: 0.95rem;">Proyek tidak ditemukan. Coba kata kunci lain atau pilih kategori <strong data-teks="proyek-35">Semua</strong>.</p>
+    </div>
 
   </main>
 
   <footer>
     <p><span class="footer-brand"><img src="assets/foto/logo-dmsdev.webp" alt="DMSdev"> © 2026 DMSdev</span> — Dimas Abdurahman. Dibuat dengan kode bersih.</p>
     <p style="font-size: 0.78rem; margin-top: 6px;">PageSpeed mobile (29 Nov 2026): Performa 95 • Aksesibilitas 93 • Praktik Terbaik 96 • SEO 100</p>
-  
-    <p class="status-public-wrap"><span class="public-status-badge off" id="adminStatusBadgePublic">Admin Offline</span></p></footer>
+    <p class="status-public-wrap"><span class="public-status-badge off" id="adminStatusBadgePublic">Admin Offline</span></p>
+  </footer>
 
   <div class="lightbox" id="lightbox">
     <img src="" alt="Preview" id="lightboxImg">
@@ -172,62 +189,61 @@
   <script src="js/bug-radar.js?v=1" defer></script>
   <script src="js/owner-guard.js?v=1" defer></script>
 
-<button type="button" id="dmsSidebarToggle" class="dms-sidebar-toggle" aria-label="Buka Menu Navigasi" aria-expanded="false">
-  <span>☰</span><span>DMSdev</span>
-</button>
-<div id="dmsSidebarBackdrop" class="dms-sidebar-backdrop"></div>
-<aside id="dmsLiquidSidebar" class="dms-liquid-sidebar" aria-label="Sidebar Navigasi">
-  <div class="dms-sidebar-head">
-    <span class="dms-sidebar-brand">DMSdev Menu</span>
-    <button type="button" id="dmsSidebarClose" class="dms-sidebar-close" aria-label="Tutup Menu">✕</button>
-  </div>
-  <nav class="dms-sidebar-links">
-    <a href="index.html">Beranda</a>
-    <a href="tentang.html">Tentang</a>
-    <a href="proyek.html">Proyek</a>
-    <a href="galeri.html">Galeri</a>
-    <a href="game.html">Game</a>
-    <a href="devlog.html">Devlog</a>
-    <a href="downloader.html">Downloader</a>
-    <a href="/agent">AI Agent</a>
-    <a href="kontak.html">Kontak</a>
-  </nav>
-</aside>
-<script>
-(function () {
-  var toggle = document.getElementById('dmsSidebarToggle');
-  var sidebar = document.getElementById('dmsLiquidSidebar');
-  var backdrop = document.getElementById('dmsSidebarBackdrop');
-  var closeBtn = document.getElementById('dmsSidebarClose');
-  if (!toggle || !sidebar || !backdrop) return;
+  <button type="button" id="dmsSidebarToggle" class="dms-sidebar-toggle" aria-label="Buka Menu Navigasi" aria-expanded="false">
+    <span>☰</span><span>DMSdev</span>
+  </button>
+  <div id="dmsSidebarBackdrop" class="dms-sidebar-backdrop"></div>
+  <aside id="dmsLiquidSidebar" class="dms-liquid-sidebar" aria-label="Sidebar Navigasi">
+    <div class="dms-sidebar-head">
+      <span class="dms-sidebar-brand">DMSdev Menu</span>
+      <button type="button" id="dmsSidebarClose" class="dms-sidebar-close" aria-label="Tutup Menu">✕</button>
+    </div>
+    <nav class="dms-sidebar-links">
+      <a href="index.html">Beranda</a>
+      <a href="tentang.html">Tentang</a>
+      <a href="proyek.html">Proyek</a>
+      <a href="galeri.html">Galeri</a>
+      <a href="game.html">Game</a>
+      <a href="devlog.html">Devlog</a>
+      <a href="downloader.html">Downloader</a>
+      <a href="/agent">AI Agent</a>
+      <a href="kontak.html">Kontak</a>
+    </nav>
+  </aside>
+  <script>
+  (function () {
+    var toggle = document.getElementById('dmsSidebarToggle');
+    var sidebar = document.getElementById('dmsLiquidSidebar');
+    var backdrop = document.getElementById('dmsSidebarBackdrop');
+    var closeBtn = document.getElementById('dmsSidebarClose');
+    if (!toggle || !sidebar || !backdrop) return;
 
-  function setOpen(state) {
-    sidebar.classList.toggle('open', state);
-    backdrop.classList.toggle('open', state);
-    toggle.setAttribute('aria-expanded', state ? 'true' : 'false');
-  }
+    function setOpen(state) {
+      sidebar.classList.toggle('open', state);
+      backdrop.classList.toggle('open', state);
+      toggle.setAttribute('aria-expanded', state ? 'true' : 'false');
+    }
 
-  toggle.addEventListener('click', function () {
-    setOpen(!sidebar.classList.contains('open'));
-  });
-  backdrop.addEventListener('click', function () {
-    setOpen(false);
-  });
-  if (closeBtn) {
-    closeBtn.addEventListener('click', function () {
+    toggle.addEventListener('click', function () {
+      setOpen(!sidebar.classList.contains('open'));
+    });
+    backdrop.addEventListener('click', function () {
       setOpen(false);
     });
-  }
-
-  var current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  sidebar.querySelectorAll('.dms-sidebar-links a').forEach(function (a) {
-    var href = (a.getAttribute('href') || '').toLowerCase();
-    if (href === current || (current === '' && href === 'index.html')) {
-      a.classList.add('active');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        setOpen(false);
+      });
     }
-  });
-})();
-</script>
 
+    var current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    sidebar.querySelectorAll('.dms-sidebar-links a').forEach(function (a) {
+      var href = (a.getAttribute('href') || '').toLowerCase();
+      if (href === current || (current === '' && href === 'index.html')) {
+        a.classList.add('active');
+      }
+    });
+  })();
+  </script>
 </body>
 </html>

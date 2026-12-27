@@ -110,6 +110,24 @@
         "NoSQL",
         "Basis Data"
       ]
+    },
+    {
+      "id": "p797f5ced",
+      "gambar": "galeri-media/proyek/p797f5ced-3aeb.webp",
+      "w": 512,
+      "h": 512,
+      "cat": "Aplikasi Perilisan game buatan DMsDev",
+      "judul": "Situs DMsDev Its.io",
+      "desk": "Aplikasi rilis Game DMsDev",
+      "alt": "Logo baru DMsDev",
+      "link_label": "Lihat detail",
+      "link2_label": "",
+      "kategori": "game",
+      "link": "",
+      "link2": "",
+      "kode": "",
+      "alat": "Godot Engine 4",
+      "tags": []
     }
   ]
 }
